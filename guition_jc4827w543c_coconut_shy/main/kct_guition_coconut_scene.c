@@ -31,26 +31,37 @@ static void kct_guition_coconut_update_target_positions(kct_guition_coconut_scen
 static void kct_guition_coconut_mark(kct_guition_coconut_scene *scene,
     kct_guition_coconut_rectangle rectangle)
 {
-    if(rectangle.x_start < 0) {
+    if(rectangle.x_start < 0)
+    {
         rectangle.x_start = 0;
     }
-    if(rectangle.y_start < 0) {
+
+    if(rectangle.y_start < 0)
+    {
         rectangle.y_start = 0;
     }
-    if(rectangle.x_end > KCT_COCONUT_WIDTH) {
+
+    if(rectangle.x_end > KCT_COCONUT_WIDTH)
+    {
         rectangle.x_end = KCT_COCONUT_WIDTH;
     }
-    if(rectangle.y_end > KCT_COCONUT_HEIGHT) {
+
+    if(rectangle.y_end > KCT_COCONUT_HEIGHT)
+    {
         rectangle.y_end = KCT_COCONUT_HEIGHT;
     }
-    if(rectangle.x_start >= rectangle.x_end || rectangle.y_start >= rectangle.y_end) {
+
+    if(rectangle.x_start >= rectangle.x_end || rectangle.y_start >= rectangle.y_end)
+    {
         return;
     }
 
     for(int y = rectangle.y_start / KCT_COCONUT_TILE_HEIGHT;
-        y <= (rectangle.y_end - 1) / KCT_COCONUT_TILE_HEIGHT; y++) {
+        y <= (rectangle.y_end - 1) / KCT_COCONUT_TILE_HEIGHT; y++)
+    {
         for(int x = rectangle.x_start / KCT_COCONUT_TILE_WIDTH;
-            x <= (rectangle.x_end - 1) / KCT_COCONUT_TILE_WIDTH; x++) {
+            x <= (rectangle.x_end - 1) / KCT_COCONUT_TILE_WIDTH; x++)
+        {
             scene->dirty_tiles[y][x] = true;
         }
     }
@@ -65,7 +76,8 @@ static void kct_guition_coconut_mark_ball(kct_guition_coconut_scene *scene)
 
 static void kct_guition_coconut_move_ball(kct_guition_coconut_scene *scene, int x, int y)
 {
-    if(x != scene->ball_x || y != scene->ball_y) {
+    if(x != scene->ball_x || y != scene->ball_y)
+    {
         kct_guition_coconut_mark_ball(scene);
         scene->ball_x = x;
         scene->ball_y = y;
@@ -110,21 +122,27 @@ static bool kct_guition_coconut_set_aim(kct_guition_coconut_scene *scene, int x,
     const int dx = x - KCT_COCONUT_BALL_X;
     const int dy = y - KCT_COCONUT_BALL_Y;
     const int distance_squared = dx * dx + dy * dy;
-    if(dy >= -8 || distance_squared < 14 * 14 || distance_squared > 180 * 180) {
+    if(dy >= -8 || distance_squared < 14 * 14 || distance_squared > 180 * 180)
+    {
         return false;
     }
-    int distance = 1;
-    while(distance * distance < distance_squared) {
+
+    int32_t distance = 1;
+    while(distance * distance < distance_squared)
+    {
         distance++;
     }
+
     // Preserve direction and normalise the marker to the visible semicircle.
     const int aim_x = dx * KCT_COCONUT_AIM_RADIUS / distance;
     const int aim_y = dy * KCT_COCONUT_AIM_RADIUS / distance;
-    if(aim_x != scene->aim_x || aim_y != scene->aim_y) {
+    if(aim_x != scene->aim_x || aim_y != scene->aim_y)
+    {
         scene->aim_x = aim_x;
         scene->aim_y = aim_y;
         kct_guition_coconut_mark(scene, aim_rectangle);
     }
+
     return true;
 }
 
