@@ -160,15 +160,15 @@ static int kct_guition_coconut_target_offset(uint64_t now, unsigned int index)
 {
     const uint64_t phase = (now + (uint64_t)index * 170000u) %
         (2u * target_motion_half_period_microseconds);
-    if(phase < target_motion_half_period_microseconds) {
+    if(phase < target_motion_half_period_microseconds)
+    {
         return -target_motion_amplitude_pixels + (int)(phase *
             (uint64_t)(2 * target_motion_amplitude_pixels) /
             target_motion_half_period_microseconds);
     }
-    return target_motion_amplitude_pixels - (int)((phase -
-        target_motion_half_period_microseconds) *
-        (uint64_t)(2 * target_motion_amplitude_pixels) /
-        target_motion_half_period_microseconds);
+
+    return target_motion_amplitude_pixels - (int)((phase - target_motion_half_period_microseconds) *
+        (uint64_t)(2 * target_motion_amplitude_pixels) / target_motion_half_period_microseconds);
 }
 
 /// @brief Horizontal centre of one moving coconut on the stand.
@@ -183,14 +183,18 @@ static void kct_guition_coconut_update_target_positions(kct_guition_coconut_scen
     uint64_t now)
 {
     bool changed = false;
-    for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++) {
+    for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++)
+    {
         const int x = kct_guition_coconut_target_x(index, now);
-        if(scene->target_positions[index] != x) {
+        if(scene->target_positions[index] != x)
+        {
             scene->target_positions[index] = x;
             changed = true;
         }
     }
-    if(changed) {
+
+    if(changed)
+    {
         kct_guition_coconut_mark(scene, target_motion_rectangle);
     }
 }
@@ -207,9 +211,11 @@ static void kct_guition_coconut_throw(kct_guition_coconut_scene *scene, uint64_t
     scene->power = kct_guition_coconut_power(now - scene->phase_microseconds);
     const int length_squared = scene->aim_x * scene->aim_x + scene->aim_y * scene->aim_y;
     int length = 1;
-    while(length * length < length_squared) {
+    while(length * length < length_squared)
+    {
         length++;
     }
+
     const int range = (int)scene->power * 3;
     const int contact = KCT_COCONUT_TARGET_RADIUS + KCT_COCONUT_BALL_RADIUS;
     scene->target_x = KCT_COCONUT_BALL_X;
@@ -220,41 +226,55 @@ static void kct_guition_coconut_throw(kct_guition_coconut_scene *scene, uint64_t
     for(int step = 1; step <= range; step++) {
         const int x = KCT_COCONUT_BALL_X + scene->aim_x * step / length;
         const int y = KCT_COCONUT_BALL_Y + scene->aim_y * step / length;
-        if(x < 7 || x > 472 || y < 42) {
+        if(x < 7 || x > 472 || y < 42)
+        {
             scene->planned_outcome = KCT_COCONUT_MISS;
             break;
         }
         scene->target_x = x;
         scene->target_y = y;
         travelled = step;
-        if(y <= KCT_COCONUT_TARGET_Y + contact) {
+
+        if(y <= KCT_COCONUT_TARGET_Y + contact)
+        {
             scene->planned_outcome = KCT_COCONUT_MISS;
         }
-        for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++) {
-            if(scene->knocked_down[index]) {
+
+        for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++)
+        {
+            if(scene->knocked_down[index])
+            {
                 continue;
             }
+
             const int dx = x - scene->target_positions[index];
             const int dy = y - KCT_COCONUT_TARGET_Y;
-            if(dx * dx + dy * dy <= contact * contact) {
+
+            if(dx * dx + dy * dy <= contact * contact)
+            {
                 scene->hit_target = (int)index;
                 scene->hit_target_x = scene->target_positions[index];
                 scene->planned_outcome = scene->power >= 45u ? KCT_COCONUT_HIT : KCT_COCONUT_WEAK;
+
                 break;
             }
         }
-        if(scene->hit_target >= 0) {
+
+        if(scene->hit_target >= 0)
+        {
             break;
         }
     }
     // Flight duration follows the actual distance and power-dependent speed.
     const uint64_t speed = 100u + scene->power * 6u;
     scene->flight_microseconds = (uint64_t)travelled * 1000000u / speed;
-    if(scene->flight_microseconds < 100000u) {
+    if(scene->flight_microseconds < 100000u)
+    {
         scene->flight_microseconds = 100000u;
     }
     scene->phase_microseconds = now;
     scene->phase = KCT_COCONUT_FLIGHT;
+
     kct_guition_coconut_mark(scene, aim_rectangle);
     kct_guition_coconut_mark(scene, control_rectangle);
 }
@@ -263,7 +283,8 @@ static void kct_guition_coconut_throw(kct_guition_coconut_scene *scene, uint64_t
 static void kct_guition_coconut_resolve(kct_guition_coconut_scene *scene, uint64_t now)
 {
     scene->outcome = scene->planned_outcome;
-    if(scene->outcome == KCT_COCONUT_HIT) {
+    if(scene->outcome == KCT_COCONUT_HIT)
+    {
         scene->knocked_down[scene->hit_target] = true;
         scene->score++;
         scene->fall_offset = 0;
@@ -272,6 +293,7 @@ static void kct_guition_coconut_resolve(kct_guition_coconut_scene *scene, uint64
     scene->shots[scene->attempts++] = scene->outcome;
     scene->phase = KCT_COCONUT_RESULT;
     scene->phase_microseconds = now;
+
     kct_guition_coconut_mark(scene, score_rectangle);
     kct_guition_coconut_mark(scene, control_rectangle);
     kct_guition_coconut_mark(scene, message_rectangle);
@@ -280,61 +302,84 @@ static void kct_guition_coconut_resolve(kct_guition_coconut_scene *scene, uint64
 /// @brief Advance the power meter, throw and target fall using elapsed microseconds.
 bool kct_guition_coconut_scene_advance(kct_guition_coconut_scene *scene, uint64_t now)
 {
-    if(now < scene->now_microseconds) {
+    if(now < scene->now_microseconds)
+    {
         return false;
     }
+
     if(scene->phase == KCT_COCONUT_READY || scene->phase == KCT_COCONUT_CHARGING ||
-        scene->phase == KCT_COCONUT_FINISHED) {
+        scene->phase == KCT_COCONUT_FINISHED)
+    {
         kct_guition_coconut_update_target_positions(scene, now);
     }
+
     scene->now_microseconds = now;
     const uint64_t elapsed = now - scene->phase_microseconds;
-    switch(scene->phase) {
+    switch(scene->phase)
+    {
         case KCT_COCONUT_READY:
+        {
             break;
-        case KCT_COCONUT_CHARGING: {
+        }
+        case KCT_COCONUT_CHARGING:
+        {
             const unsigned int power = kct_guition_coconut_power(elapsed);
-            if(power != scene->power) {
+            if(power != scene->power)
+            {
                 scene->power = power;
                 kct_guition_coconut_mark(scene, control_rectangle);
             }
+
             break;
         }
-        case KCT_COCONUT_FLIGHT: {
+        case KCT_COCONUT_FLIGHT:
+        {
             const uint64_t flight = elapsed < scene->flight_microseconds ? elapsed :
                 scene->flight_microseconds;
-            const int x = KCT_COCONUT_BALL_X + (int)((int64_t)(scene->target_x - KCT_COCONUT_BALL_X) *
-                (int64_t)flight / (int64_t)scene->flight_microseconds);
-            const int y = KCT_COCONUT_BALL_Y + (int)((int64_t)(scene->target_y - KCT_COCONUT_BALL_Y) *
-                (int64_t)flight / (int64_t)scene->flight_microseconds);
+            const int x = KCT_COCONUT_BALL_X + (int)((int64_t)(scene->target_x -
+                KCT_COCONUT_BALL_X) * (int64_t)flight / (int64_t)scene->flight_microseconds);
+            const int y = KCT_COCONUT_BALL_Y + (int)((int64_t)(scene->target_y -
+                KCT_COCONUT_BALL_Y) * (int64_t)flight / (int64_t)scene->flight_microseconds);
             kct_guition_coconut_move_ball(scene, x, y);
-            if(flight == scene->flight_microseconds) {
+            if(flight == scene->flight_microseconds)
+            {
                 kct_guition_coconut_resolve(scene, now);
             }
+
             break;
         }
         case KCT_COCONUT_RESULT:
-            if(scene->outcome == KCT_COCONUT_HIT) {
+            if(scene->outcome == KCT_COCONUT_HIT)
+            {
                 const int offset = elapsed >= 350000u ? 36 : (int)(elapsed * 36u / 350000u);
-                if(offset != scene->fall_offset) {
+                if(offset != scene->fall_offset)
+                {
                     scene->fall_offset = offset;
                     kct_guition_coconut_mark_target(scene);
                 }
             }
-            if(elapsed >= result_duration_microseconds) {
-                if(scene->attempts == KCT_COCONUT_SHOTS) {
+
+            if(elapsed >= result_duration_microseconds)
+            {
+                if(scene->attempts == KCT_COCONUT_SHOTS)
+                {
                     scene->phase = KCT_COCONUT_FINISHED;
                     kct_guition_coconut_mark(scene, message_rectangle);
                     kct_guition_coconut_mark(scene, control_rectangle);
                     kct_guition_coconut_mark(scene, score_rectangle);
-                } else {
+                }
+                else
+                {
                     kct_guition_coconut_prepare(scene, now);
                 }
             }
             break;
         case KCT_COCONUT_FINISHED:
+        {
             break;
+        }
     }
+
     kct_guition_coconut_rectangle rectangle = {0};
     return kct_guition_coconut_scene_next_dirty(scene, &rectangle);
 }
@@ -343,30 +388,45 @@ bool kct_guition_coconut_scene_advance(kct_guition_coconut_scene *scene, uint64_
 void kct_guition_coconut_scene_touch(kct_guition_coconut_scene *scene,
     bool pressed, uint16_t x, uint16_t y, uint64_t now)
 {
-    if(now < scene->now_microseconds) {
+    if(now < scene->now_microseconds)
+    {
         return;
     }
+
     kct_guition_coconut_scene_advance(scene, now);
-    if(pressed && !scene->touch_pressed) {
+
+    if(pressed && !scene->touch_pressed)
+    {
         const bool throw_pressed = x >= throw_rectangle.x_start && x < throw_rectangle.x_end &&
             y >= throw_rectangle.y_start && y < throw_rectangle.y_end;
-        if(scene->phase == KCT_COCONUT_FINISHED && throw_pressed) {
+        if(scene->phase == KCT_COCONUT_FINISHED && throw_pressed)
+        {
             kct_guition_coconut_scene_initialize(scene, now);
-        } else if(scene->phase == KCT_COCONUT_READY) {
-            if(throw_pressed) {
+        }
+        else if(scene->phase == KCT_COCONUT_READY)
+        {
+            if(throw_pressed)
+            {
                 scene->phase = KCT_COCONUT_CHARGING;
                 scene->phase_microseconds = now;
                 scene->power = 0u;
                 kct_guition_coconut_mark(scene, control_rectangle);
-            } else if(x < KCT_COCONUT_WIDTH && y < KCT_COCONUT_HEIGHT) {
+            }
+            else if(x < KCT_COCONUT_WIDTH && y < KCT_COCONUT_HEIGHT)
+            {
                 scene->aim_drag = kct_guition_coconut_set_aim(scene, x, y);
             }
         }
-    } else if(pressed && scene->aim_drag && scene->phase == KCT_COCONUT_READY &&
-        x < KCT_COCONUT_WIDTH && y < KCT_COCONUT_HEIGHT) {
+    }
+    else if(pressed && scene->aim_drag && scene->phase == KCT_COCONUT_READY &&
+        x < KCT_COCONUT_WIDTH && y < KCT_COCONUT_HEIGHT)
+    {
         kct_guition_coconut_set_aim(scene, x, y);
-    } else if(!pressed && scene->touch_pressed) {
-        if(scene->phase == KCT_COCONUT_CHARGING) {
+    }
+    else if(!pressed && scene->touch_pressed)
+    {
+        if(scene->phase == KCT_COCONUT_CHARGING)
+        {
             kct_guition_coconut_throw(scene, now);
         }
         scene->aim_drag = false;
@@ -377,7 +437,8 @@ void kct_guition_coconut_scene_touch(kct_guition_coconut_scene *scene,
 /// @brief Count a frame only after all of its dirty rectangles were transmitted.
 void kct_guition_coconut_scene_frame_completed(kct_guition_coconut_scene *scene)
 {
-    if(scene->frames_completed < UINT32_MAX) {
+    if(scene->frames_completed < UINT32_MAX)
+    {
         scene->frames_completed++;
     }
 }
@@ -386,24 +447,30 @@ void kct_guition_coconut_scene_frame_completed(kct_guition_coconut_scene *scene)
 bool kct_guition_coconut_scene_update_fps(kct_guition_coconut_scene *scene,
     uint64_t now_microseconds)
 {
-    if(now_microseconds < scene->fps_start_microseconds) {
+    if(now_microseconds < scene->fps_start_microseconds)
+    {
         scene->fps_start_microseconds = now_microseconds;
         scene->frames_completed = 0u;
         scene->frames_per_second = 0u;
         kct_guition_coconut_mark(scene, fps_rectangle);
         return true;
     }
+
     const uint64_t elapsed = now_microseconds - scene->fps_start_microseconds;
-    if(elapsed < 1000000u) {
+    if(elapsed < 1000000u)
+    {
         return false;
     }
+
     const uint32_t fps = (uint32_t)(((uint64_t)scene->frames_completed * 1000000u) / elapsed);
-    if(fps != scene->frames_per_second) {
+    if(fps != scene->frames_per_second)
+    {
         scene->frames_per_second = fps;
         kct_guition_coconut_mark(scene, fps_rectangle);
     }
     scene->frames_completed = 0u;
     scene->fps_start_microseconds = now_microseconds;
+
     return true;
 }
 
@@ -411,20 +478,26 @@ bool kct_guition_coconut_scene_update_fps(kct_guition_coconut_scene *scene,
 bool kct_guition_coconut_scene_next_dirty(const kct_guition_coconut_scene *scene,
     kct_guition_coconut_rectangle *rectangle)
 {
-    for(int y = 0; y < KCT_COCONUT_TILE_ROWS; y++) {
-        for(int x = 0; x < KCT_COCONUT_TILE_COLUMNS; x++) {
-            if(scene->dirty_tiles[y][x]) {
+    for(int y = 0; y < KCT_COCONUT_TILE_ROWS; y++)
+    {
+        for(int x = 0; x < KCT_COCONUT_TILE_COLUMNS; x++)
+        {
+            if(scene->dirty_tiles[y][x])
+            {
                 int end = x + 1;
-                while(end < KCT_COCONUT_TILE_COLUMNS && scene->dirty_tiles[y][end]) {
+                while(end < KCT_COCONUT_TILE_COLUMNS && scene->dirty_tiles[y][end])
+                {
                     end++;
                 }
                 *rectangle = (kct_guition_coconut_rectangle){x * KCT_COCONUT_TILE_WIDTH,
                     y * KCT_COCONUT_TILE_HEIGHT, end * KCT_COCONUT_TILE_WIDTH,
                     (y + 1) * KCT_COCONUT_TILE_HEIGHT};
+
                 return true;
             }
         }
     }
+
     return false;
 }
 
@@ -433,7 +506,8 @@ void kct_guition_coconut_scene_clear_dirty(kct_guition_coconut_scene *scene,
     const kct_guition_coconut_rectangle *rectangle)
 {
     for(int y = rectangle->y_start / KCT_COCONUT_TILE_HEIGHT;
-        y < rectangle->y_end / KCT_COCONUT_TILE_HEIGHT; y++) {
+        y < rectangle->y_end / KCT_COCONUT_TILE_HEIGHT; y++)
+    {
         for(int x = rectangle->x_start / KCT_COCONUT_TILE_WIDTH;
             x < rectangle->x_end / KCT_COCONUT_TILE_WIDTH; x++) {
             scene->dirty_tiles[y][x] = false;
@@ -445,7 +519,8 @@ void kct_guition_coconut_scene_clear_dirty(kct_guition_coconut_scene *scene,
 static void kct_guition_coconut_pixel(const kct_guition_coconut_rectangle *clip,
     uint16_t *pixels, int x, int y, uint16_t colour)
 {
-    if(x >= clip->x_start && x < clip->x_end && y >= clip->y_start && y < clip->y_end) {
+    if(x >= clip->x_start && x < clip->x_end && y >= clip->y_start && y < clip->y_end)
+    {
         const size_t width = (size_t)(clip->x_end - clip->x_start);
         pixels[(size_t)(y - clip->y_start) * width + (size_t)(x - clip->x_start)] = colour;
     }
@@ -459,8 +534,10 @@ static void kct_guition_coconut_fill(const kct_guition_coconut_rectangle *clip,
     const int y_start = rectangle.y_start > clip->y_start ? rectangle.y_start : clip->y_start;
     const int x_end = rectangle.x_end < clip->x_end ? rectangle.x_end : clip->x_end;
     const int y_end = rectangle.y_end < clip->y_end ? rectangle.y_end : clip->y_end;
-    for(int y = y_start; y < y_end; y++) {
-        for(int x = x_start; x < x_end; x++) {
+    for(int y = y_start; y < y_end; y++)
+    {
+        for(int x = x_start; x < x_end; x++)
+        {
             kct_guition_coconut_pixel(clip, pixels, x, y, colour);
         }
     }
@@ -481,13 +558,16 @@ static void kct_guition_coconut_panel(const kct_guition_coconut_rectangle *clip,
 /// @brief Compact uppercase 5 x 7 font; no external graphics dependencies.
 static const uint8_t *kct_guition_coconut_glyph(char character)
 {
-    static const uint8_t digits[10][7] = {
+    static const uint8_t digits[10][7] =
+    {
         {14,17,19,21,25,17,14}, {4,12,4,4,4,4,14}, {14,17,1,2,4,8,31},
         {30,1,1,14,1,1,30}, {2,6,10,18,31,2,2}, {31,16,16,30,1,1,30},
         {14,16,16,30,17,17,14}, {31,1,2,4,8,8,8}, {14,17,17,14,17,17,14},
         {14,17,17,15,1,1,14}
     };
-    static const uint8_t letters[26][7] = {
+
+    static const uint8_t letters[26][7] =
+    {
         {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30}, {14,17,16,16,16,17,14},
         {30,17,17,17,17,17,30}, {31,16,16,30,16,16,31}, {31,16,16,30,16,16,16},
         {14,17,16,23,17,17,15}, {17,17,17,31,17,17,17}, {14,4,4,4,4,4,14},
@@ -498,17 +578,39 @@ static const uint8_t *kct_guition_coconut_glyph(char character)
         {17,17,17,17,17,10,4}, {17,17,17,21,21,21,10}, {17,17,10,4,10,17,17},
         {17,17,10,4,4,4,4}, {31,1,2,4,8,16,31}
     };
-    static const uint8_t blank[7] = {0};
-    static const uint8_t colon[7] = {0,0,4,0,4,0,0};
-    static const uint8_t percent[7] = {17,2,4,4,8,16,17};
-    static const uint8_t bang[7] = {4,4,4,4,4,0,4};
-    if(character >= '0' && character <= '9') {
+
+    static const uint8_t blank[7] =
+    {
+        0
+    };
+
+    static const uint8_t colon[7] =
+    {
+        0,0,4,0,4,0,0
+    };
+
+    static const uint8_t percent[7] =
+    {
+        17,2,4,4,8,16,17
+    };
+
+    static const uint8_t bang[7] =
+    {
+        4,4,4,4,4,0,4
+    };
+
+    if(character >= '0' && character <= '9')
+    {
         return digits[character - '0'];
     }
-    if(character >= 'A' && character <= 'Z') {
+
+    if(character >= 'A' && character <= 'Z')
+    {
         return letters[character - 'A'];
     }
-    switch(character) {
+
+    switch(character)
+    {
         case ':': return colon;
         case '%': return percent;
         case '!': return bang;
@@ -519,15 +621,20 @@ static const uint8_t *kct_guition_coconut_glyph(char character)
 static void kct_guition_coconut_text(const kct_guition_coconut_rectangle *clip,
     uint16_t *pixels, int x, int y, const char *text, int scale, uint16_t colour)
 {
-    for(size_t index = 0u; text[index] != '\0'; index++, x += 6 * scale) {
+    for(size_t index = 0u; text[index] != '\0'; index++, x += 6 * scale)
+    {
         const uint8_t *glyph = kct_guition_coconut_glyph(text[index]);
-        for(int row = 0; row < 7; row++) {
-            for(int column = 0; column < 5; column++) {
-                if((glyph[row] & (1u << (4 - column))) != 0u) {
+        for(int row = 0; row < 7; row++)
+        {
+            for(int column = 0; column < 5; column++)
+            {
+                if((glyph[row] & (1u << (4 - column))) != 0u)
+                {
                     const int left = x + column * scale;
                     const int top = y + row * scale;
                     kct_guition_coconut_fill(clip, pixels,
-                        (kct_guition_coconut_rectangle){left, top, left + scale, top + scale}, colour);
+                        (kct_guition_coconut_rectangle){left, top, left + scale, top + scale},
+                        colour);
                 }
             }
         }
@@ -538,9 +645,12 @@ static void kct_guition_coconut_text(const kct_guition_coconut_rectangle *clip,
 static void kct_guition_coconut_circle(const kct_guition_coconut_rectangle *clip,
     uint16_t *pixels, int x, int y, int radius, uint16_t colour)
 {
-    for(int row = -radius; row <= radius; row++) {
-        for(int column = -radius; column <= radius; column++) {
-            if(column * column + row * row <= radius * radius) {
+    for(int row = -radius; row <= radius; row++)
+    {
+        for(int column = -radius; column <= radius; column++)
+        {
+            if(column * column + row * row <= radius * radius)
+            {
                 kct_guition_coconut_pixel(clip, pixels, x + column, y + row, colour);
             }
         }
@@ -556,17 +666,23 @@ static void kct_guition_coconut_line(const kct_guition_coconut_rectangle *clip,
     const int sx = x < end_x ? 1 : -1;
     const int sy = y < end_y ? 1 : -1;
     int error = dx + dy;
-    for(;;) {
+    for(;;)
+    {
         kct_guition_coconut_pixel(clip, pixels, x, y, colour);
-        if(x == end_x && y == end_y) {
+        if(x == end_x && y == end_y)
+        {
             break;
         }
+
         const int twice = 2 * error;
-        if(twice >= dy) {
+        if(twice >= dy)
+        {
             error += dy;
             x += sx;
         }
-        if(twice <= dx) {
+
+        if(twice <= dx)
+        {
             error += dx;
             y += sy;
         }
@@ -576,18 +692,28 @@ static void kct_guition_coconut_line(const kct_guition_coconut_rectangle *clip,
 /// @brief Paint the fairground stall, wooden shelves and striped awning.
 static void kct_guition_coconut_stall(const kct_guition_coconut_rectangle *clip, uint16_t *pixels)
 {
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 0, 480, 272}, 0x52a5u);
-    for(int x = 0; x < 480; x += 40) {
+    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 0, 480, 272},
+        0x52a5u);
+    for(int x = 0; x < 480; x += 40)
+    {
         kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){x, 34, x + 40, 58},
             (x / 40) % 2 == 0 ? 0xc986u : 0xff99u);
     }
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 58, 480, 126}, 0x39a4u);
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 114, 480, 126}, 0xa3c6u);
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 126, 480, 232}, 0x5b69u);
-    for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++) {
+
+    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 58, 480, 126},
+        0x39a4u);
+    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 114, 480, 126},
+        0xa3c6u);
+    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){0, 126, 480, 232},
+        0x5b69u);
+
+    for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++)
+    {
         const int x = KCT_COCONUT_TARGET_FIRST_X + (int)index * KCT_COCONUT_TARGET_SPACING;
-        kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){x - 3, 98, x + 4, 114}, 0xb589u);
-        kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){x - 11, 101, x + 12, 105}, 0xd66cu);
+        kct_guition_coconut_fill(clip, pixels,
+            (kct_guition_coconut_rectangle){x - 3, 98, x + 4, 114}, 0xb589u);
+        kct_guition_coconut_fill(clip, pixels,
+            (kct_guition_coconut_rectangle){x - 11, 101, x + 12, 105}, 0xd66cu);
     }
 }
 
@@ -595,30 +721,41 @@ static void kct_guition_coconut_stall(const kct_guition_coconut_rectangle *clip,
 static void kct_guition_coconut_targets(const kct_guition_coconut_scene *scene,
     const kct_guition_coconut_rectangle *clip, uint16_t *pixels)
 {
-    for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++) {
+    for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++)
+    {
         const bool falling = scene->phase == KCT_COCONUT_RESULT && scene->outcome == KCT_COCONUT_HIT &&
             scene->hit_target == (int)index && scene->fall_offset < 36;
-        if(scene->knocked_down[index] && !falling) {
+        if(scene->knocked_down[index] && !falling)
+        {
             continue;
         }
+
         const int x = falling ? scene->hit_target_x : scene->target_positions[index];
         const int y = KCT_COCONUT_TARGET_Y + (falling ? scene->fall_offset : 0);
-        if(x + 15 < clip->x_start || x - 15 >= clip->x_end ||
-            y + 15 < clip->y_start || y - 15 >= clip->y_end) {
+        if(x + 15 < clip->x_start || x - 15 >= clip->x_end || y + 15 < clip->y_start ||
+            y - 15 >= clip->y_end)
+        {
             continue;
         }
-        for(int row = -14; row <= 14; row++) {
-            for(int column = -14; column <= 14; column++) {
-                if(row * row + column * column > 14 * 14 || (falling && y + row >= 126)) {
+
+        for(int row = -14; row <= 14; row++)
+        {
+            for(int column = -14; column <= 14; column++)
+            {
+                if(row * row + column * column > 14 * 14 || (falling && y + row >= 126))
+                {
                     continue;
                 }
+
                 uint16_t colour = row * row + column * column > 12 * 12 ? 0x51e3u :
                     ((column + row + 28) % 5 == 0 ? 0xa4a7u : (column < 0 ? 0xb529u : 0x8ae5u));
                 kct_guition_coconut_pixel(clip, pixels, x + column, y + row, colour);
             }
         }
+
         // Three dark eyes distinguish coconuts from the pale throwing ball.
-        if(!falling || y + 7 < 126) {
+        if(!falling || y + 7 < 126)
+        {
             kct_guition_coconut_circle(clip, pixels, x - 4, y - 4, 2, 0x3102u);
             kct_guition_coconut_circle(clip, pixels, x + 4, y - 4, 2, 0x3102u);
             kct_guition_coconut_circle(clip, pixels, x, y + 3, 2, 0x3102u);
@@ -630,9 +767,12 @@ static void kct_guition_coconut_targets(const kct_guition_coconut_scene *scene,
 static void kct_guition_coconut_thrower(const kct_guition_coconut_rectangle *clip, uint16_t *pixels)
 {
     kct_guition_coconut_circle(clip, pixels, 240, 213, 5, 0xf5b0u);
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){232, 218, 249, 227}, 0x1d7fu);
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){233, 227, 239, 232}, 0x1082u);
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){242, 227, 248, 232}, 0x1082u);
+    kct_guition_coconut_fill(clip, pixels,
+        (kct_guition_coconut_rectangle){232, 218, 249, 227}, 0x1d7fu);
+    kct_guition_coconut_fill(clip, pixels,
+        (kct_guition_coconut_rectangle){233, 227, 239, 232}, 0x1082u);
+    kct_guition_coconut_fill(clip, pixels,
+        (kct_guition_coconut_rectangle){242, 227, 248, 232}, 0x1082u);
     kct_guition_coconut_line(clip, pixels, 232, 220, 226, 226, 0xf5b0u);
     kct_guition_coconut_line(clip, pixels, 248, 220, 254, 226, 0xf5b0u);
 }
@@ -650,13 +790,18 @@ static void kct_guition_coconut_ball(const kct_guition_coconut_scene *scene,
 static void kct_guition_coconut_aim(const kct_guition_coconut_scene *scene,
     const kct_guition_coconut_rectangle *clip, uint16_t *pixels)
 {
-    if(scene->phase != KCT_COCONUT_READY && scene->phase != KCT_COCONUT_CHARGING) {
+    if(scene->phase != KCT_COCONUT_READY && scene->phase != KCT_COCONUT_CHARGING)
+    {
         return;
     }
-    for(int y = -53; y <= 0; y++) {
-        for(int x = -53; x <= 53; x++) {
+
+    for(int y = -53; y <= 0; y++)
+    {
+        for(int x = -53; x <= 53; x++)
+        {
             const int distance = x * x + y * y;
-            if(distance >= 50 * 50 && distance <= 53 * 53) {
+            if(distance >= 50 * 50 && distance <= 53 * 53)
+            {
                 kct_guition_coconut_pixel(clip, pixels, KCT_COCONUT_BALL_X + x,
                     KCT_COCONUT_BALL_Y + y, 0xffffu);
             }
@@ -678,11 +823,14 @@ static void kct_guition_coconut_score(const kct_guition_coconut_scene *scene,
     kct_guition_coconut_text(clip, pixels, 8, 5, text, 2, 0xffffu);
     snprintf(text, sizeof(text), "BALLS:%u", KCT_COCONUT_SHOTS - scene->attempts);
     kct_guition_coconut_text(clip, pixels, 120, 5, text, 2, 0xffffu);
-    for(unsigned int index = 0u; index < KCT_COCONUT_SHOTS; index++) {
+
+    for(unsigned int index = 0u; index < KCT_COCONUT_SHOTS; index++)
+    {
         const uint16_t colour = scene->shots[index] == KCT_COCONUT_PENDING ? 0xffffu :
             (scene->shots[index] == KCT_COCONUT_HIT ? 0x07e0u : 0xf800u);
         kct_guition_coconut_circle(clip, pixels, 128 + (int)index * 17, 26, 4, colour);
     }
+
     kct_guition_coconut_text(clip, pixels, 260, 10, "COCONUT SHY", 1, 0xffe0u);
     kct_guition_coconut_panel(clip, pixels, fps_rectangle, 0x18e3u);
     snprintf(text, sizeof(text), "FPS:%u", (unsigned int)(scene->frames_per_second > 999u ?
@@ -696,11 +844,15 @@ static void kct_guition_coconut_message(const kct_guition_coconut_scene *scene,
 {
     char final[24];
     const char *message = NULL;
-    if(scene->phase == KCT_COCONUT_FINISHED) {
+    if(scene->phase == KCT_COCONUT_FINISHED)
+    {
         snprintf(final, sizeof(final), "FINAL: %u OF 3", scene->score);
         message = scene->score == KCT_COCONUT_SHOTS ? "PERFECT: 3 OF 3!" : final;
-    } else if(scene->phase == KCT_COCONUT_RESULT) {
-        switch(scene->outcome) {
+    }
+    else if(scene->phase == KCT_COCONUT_RESULT)
+    {
+        switch(scene->outcome)
+        {
             case KCT_COCONUT_HIT: message = "COCONUT DOWN!"; break;
             case KCT_COCONUT_WEAK: message = "TOO WEAK!"; break;
             case KCT_COCONUT_MISS: message = "MISSED!"; break;
@@ -708,10 +860,12 @@ static void kct_guition_coconut_message(const kct_guition_coconut_scene *scene,
             default: break;
         }
     }
-    if(message != NULL) {
+
+    if(message != NULL)
+    {
         kct_guition_coconut_panel(clip, pixels, message_rectangle, 0x18e3u);
-        kct_guition_coconut_text(clip, pixels, 240 - (int)strlen(message) * 6,
-            132, message, 2, 0xffffu);
+        kct_guition_coconut_text(clip, pixels, 240 - (int)strlen(message) * 6, 132, message,
+            2, 0xffffu);
     }
 }
 
@@ -723,20 +877,30 @@ static void kct_guition_coconut_controls(const kct_guition_coconut_scene *scene,
     char power_text[20];
     snprintf(power_text, sizeof(power_text), "FORCE %u%%", scene->power);
     kct_guition_coconut_text(clip, pixels, 8, 235, power_text, 2, 0xffffu);
-    kct_guition_coconut_panel(clip, pixels, (kct_guition_coconut_rectangle){8, 252, 184, 267}, 0x4208u);
+    kct_guition_coconut_panel(clip, pixels,
+        (kct_guition_coconut_rectangle){8, 252, 184, 267}, 0x4208u);
     const int fill_width = (int)(scene->power * 172u / 100u);
-    kct_guition_coconut_fill(clip, pixels, (kct_guition_coconut_rectangle){10, 254, 10 + fill_width, 265},
+    kct_guition_coconut_fill(clip, pixels,
+        (kct_guition_coconut_rectangle){10, 254, 10 + fill_width, 265},
         scene->power >= 75u ? 0x07e0u : (scene->power >= 45u ? 0xffe0u : 0xf800u));
     const char *hint = "FREE AIM THEN HOLD";
     const char *button = "THROW";
     uint16_t colour = 0x294du;
-    switch(scene->phase) {
-        case KCT_COCONUT_CHARGING: hint = "RELEASE TO THROW"; button = "RELEASE"; colour = 0x9460u; break;
-        case KCT_COCONUT_FLIGHT: hint = "BALL IN FLIGHT"; colour = 0x4208u; break;
-        case KCT_COCONUT_RESULT: hint = "NEXT BALL"; colour = 0x4208u; break;
-        case KCT_COCONUT_FINISHED: hint = "ROUND COMPLETE"; button = "RESTART"; break;
-        default: break;
+
+    switch(scene->phase)
+    {
+        case KCT_COCONUT_CHARGING: hint = "RELEASE TO THROW"; button = "RELEASE"; colour = 0x9460u;
+            break;
+        case KCT_COCONUT_FLIGHT: hint = "BALL IN FLIGHT"; colour = 0x4208u;
+            break;
+        case KCT_COCONUT_RESULT: hint = "NEXT BALL"; colour = 0x4208u;
+            break;
+        case KCT_COCONUT_FINISHED: hint = "ROUND COMPLETE"; button = "RESTART";
+            break;
+        default:
+            break;
     }
+
     kct_guition_coconut_text(clip, pixels, 190, 244, hint, 1, 0xffffu);
     kct_guition_coconut_panel(clip, pixels, throw_rectangle, colour);
     kct_guition_coconut_text(clip, pixels, 415 - (int)strlen(button) * 6, 245, button, 2, 0xffffu);
@@ -749,36 +913,54 @@ bool kct_guition_coconut_scene_render(const kct_guition_coconut_scene *scene,
     if(scene == NULL || rectangle == NULL || pixels == NULL || rectangle->x_start < 0 ||
         rectangle->y_start < 0 || rectangle->x_end > KCT_COCONUT_WIDTH ||
         rectangle->y_end > KCT_COCONUT_HEIGHT || rectangle->x_start >= rectangle->x_end ||
-        rectangle->y_start >= rectangle->y_end) {
+        rectangle->y_start >= rectangle->y_end)
+    {
         return false;
     }
+
     const size_t width = (size_t)(rectangle->x_end - rectangle->x_start);
     const size_t height = (size_t)(rectangle->y_end - rectangle->y_start);
-    if(width * height > pixel_capacity) {
+    if(width * height > pixel_capacity)
+    {
         return false;
     }
+
     kct_guition_coconut_stall(rectangle, pixels);
-    if(rectangle->y_start < 126 && rectangle->y_end > 75) {
+    if(rectangle->y_start < 126 && rectangle->y_end > 75)
+    {
         kct_guition_coconut_targets(scene, rectangle, pixels);
     }
-    if(rectangle->y_start < 204 && rectangle->y_end > 142) {
+
+    if(rectangle->y_start < 204 && rectangle->y_end > 142)
+    {
         kct_guition_coconut_aim(scene, rectangle, pixels);
     }
-    if(rectangle->y_start < 232 && rectangle->y_end > 208) {
+
+    if(rectangle->y_start < 232 && rectangle->y_end > 208)
+    {
         kct_guition_coconut_thrower(rectangle, pixels);
     }
-    if(rectangle->y_start <= scene->ball_y + 8 && rectangle->y_end > scene->ball_y - 8) {
+
+    if(rectangle->y_start <= scene->ball_y + 8 && rectangle->y_end > scene->ball_y - 8)
+    {
         kct_guition_coconut_ball(scene, rectangle, pixels);
     }
-    if(rectangle->y_start < 34) {
+
+    if(rectangle->y_start < 34)
+    {
         kct_guition_coconut_score(scene, rectangle, pixels);
     }
-    if(rectangle->y_start < 153 && rectangle->y_end > 126) {
+
+    if(rectangle->y_start < 153 && rectangle->y_end > 126)
+    {
         kct_guition_coconut_message(scene, rectangle, pixels);
     }
-    if(rectangle->y_end > 232) {
+
+    if(rectangle->y_end > 232)
+    {
         kct_guition_coconut_controls(scene, rectangle, pixels);
     }
+
     return true;
 }
 

@@ -9,10 +9,10 @@
 #pragma once
 
 #include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 
-enum {
+enum
+{
     KCT_COCONUT_WIDTH = 480,
     KCT_COCONUT_HEIGHT = 272,
     KCT_COCONUT_TILE_WIDTH = 32,
@@ -32,7 +32,8 @@ enum {
     KCT_COCONUT_AIM_RADIUS = 52
 };
 
-typedef enum {
+typedef enum
+{
     KCT_COCONUT_READY,
     KCT_COCONUT_CHARGING,
     KCT_COCONUT_FLIGHT,
@@ -40,7 +41,8 @@ typedef enum {
     KCT_COCONUT_FINISHED
 } kct_guition_coconut_phase;
 
-typedef enum {
+typedef enum
+{
     KCT_COCONUT_PENDING,
     KCT_COCONUT_HIT,
     KCT_COCONUT_WEAK,
@@ -49,7 +51,8 @@ typedef enum {
 } kct_guition_coconut_outcome;
 
 /// @brief Half-open rectangle; the right and bottom edges are exclusive.
-typedef struct {
+typedef struct
+{
     int x_start;
     int y_start;
     int x_end;
@@ -57,7 +60,8 @@ typedef struct {
 } kct_guition_coconut_rectangle;
 
 /// @brief All round state is caller-owned; no heap allocation is needed.
-typedef struct {
+typedef struct
+{
     bool dirty_tiles[KCT_COCONUT_TILE_ROWS][KCT_COCONUT_TILE_COLUMNS];
     kct_guition_coconut_phase phase;
     kct_guition_coconut_outcome outcome;
@@ -89,19 +93,25 @@ typedef struct {
 
 void kct_guition_coconut_scene_initialize(kct_guition_coconut_scene *scene,
     uint64_t now_microseconds);
+
 void kct_guition_coconut_scene_touch(kct_guition_coconut_scene *scene,
     bool pressed, uint16_t x_position, uint16_t y_position, uint64_t now_microseconds);
+
 bool kct_guition_coconut_scene_advance(kct_guition_coconut_scene *scene,
     uint64_t now_microseconds);
+
 void kct_guition_coconut_scene_frame_completed(kct_guition_coconut_scene *scene);
+
 bool kct_guition_coconut_scene_update_fps(kct_guition_coconut_scene *scene,
     uint64_t now_microseconds);
+
 bool kct_guition_coconut_scene_next_dirty(const kct_guition_coconut_scene *scene,
     kct_guition_coconut_rectangle *rectangle);
+
 void kct_guition_coconut_scene_clear_dirty(kct_guition_coconut_scene *scene,
     const kct_guition_coconut_rectangle *rectangle);
+
 bool kct_guition_coconut_scene_render(const kct_guition_coconut_scene *scene,
-    const kct_guition_coconut_rectangle *rectangle, uint16_t *pixels,
-    size_t pixel_capacity);
+    const kct_guition_coconut_rectangle *rectangle, uint16_t *pixels, size_t pixel_capacity);
 
 // End of file.
