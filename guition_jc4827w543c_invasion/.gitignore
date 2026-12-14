@@ -1,0 +1,13 @@
+# Local firmware and host test build files.
+.build/
+.host-build/
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+sdkconfig.release
+sdkconfig.release.old
+sdkconfig.debug
+sdkconfig.debug.old
+.DS_Store
