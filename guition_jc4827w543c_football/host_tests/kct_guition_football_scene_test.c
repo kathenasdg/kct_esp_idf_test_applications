@@ -19,7 +19,8 @@ static uint16_t tile_pixels[KCT_FOOTBALL_BUFFER_PIXELS];
 /// @brief Check a condition in Debug and Release builds without assertion macros.
 static void kct_football_test_check(bool condition, const char *description)
 {
-    if(!condition) {
+    if(!condition)
+    {
         fprintf(stderr, "FAIL: %s\n", description);
         exit(EXIT_FAILURE);
     }
@@ -30,7 +31,8 @@ static size_t kct_football_test_flush(kct_guition_football_scene *scene)
 {
     size_t transferred = 0u;
     kct_guition_football_rectangle rectangle = {0};
-    while(kct_guition_football_scene_next_dirty(scene, &rectangle)) {
+    while(kct_guition_football_scene_next_dirty(scene, &rectangle))
+    {
         const size_t width = (size_t)(rectangle.x_end - rectangle.x_start);
         const size_t height = (size_t)(rectangle.y_end - rectangle.y_start);
         kct_football_test_check(rectangle.x_start >= 0 && rectangle.y_start >= 0 &&
@@ -39,7 +41,8 @@ static size_t kct_football_test_flush(kct_guition_football_scene *scene)
             "dirty rectangle is within the screen and transfer buffer");
         kct_football_test_check(kct_guition_football_scene_render(scene, &rectangle,
             tile_pixels, KCT_FOOTBALL_BUFFER_PIXELS), "render dirty region");
-        for(int row = rectangle.y_start; row < rectangle.y_end; row++) {
+        for(int row = rectangle.y_start; row < rectangle.y_end; row++)
+        {
             memcpy(&framebuffer[row * KCT_FOOTBALL_WIDTH + rectangle.x_start],
                 &tile_pixels[(size_t)(row - rectangle.y_start) * width], width * sizeof(uint16_t));
         }
@@ -89,7 +92,8 @@ static void kct_football_test_render(void)
 static int64_t kct_football_test_energy(const kct_guition_football_scene *scene)
 {
     int64_t energy = 0;
-    for(size_t index = 0u; index < scene->football_count; index++) {
+    for(size_t index = 0u; index < scene->football_count; index++)
+    {
         const int64_t x_velocity = scene->footballs[index].x_velocity;
         const int64_t y_velocity = scene->footballs[index].y_velocity;
         energy += x_velocity * x_velocity + y_velocity * y_velocity;
@@ -124,20 +128,25 @@ static void kct_football_test_boundaries(void)
     kct_football_test_check(ball->x_position == 110000000 && ball->y_position == 110000000,
         "long stalls capped to 100 milliseconds");
     kct_guition_football_scene_initialize(&scene, 0u);
-    while(kct_guition_football_scene_add(&scene)) {
+
+    while(kct_guition_football_scene_add(&scene))
+    {
         // Populate all available slots.
     }
     kct_football_test_check(scene.football_count == KCT_FOOTBALL_MAX_COUNT,
         "stress test has all 32 footballs");
     const int64_t initial_energy = kct_football_test_energy(&scene);
     const int64_t minimum_distance = (2LL * KCT_FOOTBALL_RADIUS - 1) * KCT_FOOTBALL_POSITION_SCALE;
-    for(size_t step = 0u; step < 20000u; step++) {
+    for(size_t step = 0u; step < 20000u; step++)
+    {
         kct_guition_football_scene_advance(&scene, 1000u + (step * 7919u) % 110000u);
-        for(size_t index = 0u; index < scene.football_count; index++) {
+        for(size_t index = 0u; index < scene.football_count; index++)
+        {
             ball = &scene.footballs[index];
             kct_football_test_check(ball->x_position >= minimum && ball->x_position <= maximum_x &&
                 ball->y_position >= minimum && ball->y_position <= maximum_y, "all sprite edges remain inside screen");
-            for(size_t other = index + 1u; other < scene.football_count; other++) {
+            for(size_t other = index + 1u; other < scene.football_count; other++)
+            {
                 const int64_t x_distance = (int64_t)scene.footballs[other].x_position - ball->x_position;
                 const int64_t y_distance = (int64_t)scene.footballs[other].y_position - ball->y_position;
                 kct_football_test_check(x_distance * x_distance + y_distance * y_distance >=
@@ -148,7 +157,8 @@ static void kct_football_test_boundaries(void)
     // Rounded integer impulses are not exactly energy conserving for arbitrary contact angles.
     const int64_t final_energy = kct_football_test_energy(&scene);
     kct_football_test_check(final_energy * 100 >= initial_energy * 85 &&
-        final_energy * 100 <= initial_energy * 115, "bounded kinetic energy drift during stress run");
+        final_energy * 100 <= initial_energy * 115,
+        "bounded kinetic energy drift during stress run");
 }
 
 /// @brief Return the squared distance between two fixed-point centres.
@@ -157,6 +167,7 @@ static int64_t kct_football_test_distance_squared(const kct_guition_football *fi
 {
     const int64_t x_distance = (int64_t)second->x_position - first->x_position;
     const int64_t y_distance = (int64_t)second->y_position - first->y_position;
+
     return x_distance * x_distance + y_distance * y_distance;
 }
 
@@ -262,14 +273,19 @@ static void kct_football_test_spawn(void)
     kct_guition_football_scene_initialize(&scene, 0u);
     scene.spawn_sequence = 0u;
     const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    for(size_t index = 1u; index < KCT_FOOTBALL_MAX_COUNT; index++) {
-        kct_football_test_check(kct_guition_football_scene_add(&scene), "spawn into available space");
-        for(size_t previous = 0u; previous < index; previous++) {
+    for(size_t index = 1u; index < KCT_FOOTBALL_MAX_COUNT; index++)
+    {
+        kct_football_test_check(kct_guition_football_scene_add(&scene),
+            "spawn into available space");
+        for(size_t previous = 0u; previous < index; previous++)
+        {
             kct_football_test_check(kct_football_test_distance_squared(&scene.footballs[previous],
-                &scene.footballs[index]) >= diameter * diameter, "new ball has clear circular footprint");
+                &scene.footballs[index]) >= diameter * diameter,
+                "new ball has clear circular footprint");
         }
     }
-    kct_football_test_check(!kct_guition_football_scene_add(&scene), "maximum count still enforced");
+    kct_football_test_check(!kct_guition_football_scene_add(&scene),
+        "maximum count still enforced");
 }
 
 /// @brief Check button hit testing, release gating, overlap and capacity limits.
@@ -289,21 +305,30 @@ static void kct_football_test_touch_and_overlap(void)
     kct_guition_football_scene_touch(&scene, false, 0u, 0u);
     kct_guition_football_scene_touch(&scene, true, 392u, 28u);
     kct_football_test_check(scene.football_count == 1u, "minus button removes one football");
-    for(size_t index = 1u; index < KCT_FOOTBALL_MAX_COUNT; index++) {
+
+    for(size_t index = 1u; index < KCT_FOOTBALL_MAX_COUNT; index++)
+    {
         kct_football_test_check(kct_guition_football_scene_add(&scene), "add until maximum");
     }
+
     kct_football_test_check(!kct_guition_football_scene_add(&scene), "maximum count enforced");
     kct_football_test_flush(&scene);
-    for(size_t frame = 0u; frame < 120u; frame++) {
+
+    for(size_t frame = 0u; frame < 120u; frame++)
+    {
         kct_guition_football_scene_advance(&scene, 16667u);
         kct_football_test_flush(&scene);
     }
-    while(scene.football_count != 0u) {
+
+    while(scene.football_count != 0u)
+    {
         kct_football_test_check(kct_guition_football_scene_remove(&scene), "remove until empty");
         kct_football_test_flush(&scene);
     }
+
     kct_football_test_check(!kct_guition_football_scene_remove(&scene), "minimum count enforced");
-    kct_football_test_check(!kct_guition_football_scene_advance(&scene, 16667u), "zero balls is idle");
+    kct_football_test_check(!kct_guition_football_scene_advance(&scene, 16667u),
+        "zero balls is idle");
 }
 
 /// @brief Verify actual measured frame rate, long samples and timer rollback.
@@ -311,22 +336,29 @@ static void kct_football_test_fps(void)
 {
     kct_guition_football_scene scene;
     kct_guition_football_scene_initialize(&scene, 500u);
-    for(size_t frame = 0u; frame < 60u; frame++) {
+
+    for(size_t frame = 0u; frame < 60u; frame++)
+    {
         kct_guition_football_scene_frame_completed(&scene);
     }
+
     kct_football_test_check(!kct_guition_football_scene_update_fps(&scene, 1000499u),
         "do not publish before one second");
     kct_football_test_check(kct_guition_football_scene_update_fps(&scene, 1000500u) &&
         scene.frames_per_second == 60u, "60 completed frames in one second");
-    for(size_t frame = 0u; frame < 45u; frame++) {
+    
+    for(size_t frame = 0u; frame < 45u; frame++)
+    {
         kct_guition_football_scene_frame_completed(&scene);
     }
+
     kct_football_test_check(kct_guition_football_scene_update_fps(&scene, 2500500u) &&
         scene.frames_per_second == 30u, "45 frames in 1.5 seconds");
     kct_football_test_check(kct_guition_football_scene_update_fps(&scene, 3500500u) &&
         scene.frames_per_second == 0u, "zero completed frames reports zero FPS");
     kct_football_test_check(kct_guition_football_scene_update_fps(&scene, 1u) &&
-        scene.frames_completed == 0u && scene.frames_per_second == 0u, "clock rollback resets counters");
+        scene.frames_completed == 0u && scene.frames_per_second == 0u,
+        "clock rollback resets counters");
 }
 
 int main(void)
@@ -339,6 +371,7 @@ int main(void)
     kct_football_test_touch_and_overlap();
     kct_football_test_fps();
     printf("PASS: football movement, collisions, controls, FPS and incremental rendering\n");
+
     return EXIT_SUCCESS;
 }
 
