@@ -11,6 +11,8 @@ idf_component_register(
     PRIV_REQUIRES kct_device_session kct_timers kct_lvgl_system kct_touch_display_controller kct_device_configuration
         esp_driver_gpio esp_driver_gptimer esp_driver_i2c esp_timer freertos heap esp_hw_support)
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=gnu17 -Wall -Wextra -Werror)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/kct_application_build_configuration.cmake")
+kct_apply_application_build_profile(${COMPONENT_LIB})
 # End of file.
 
 target_compile_definitions(${COMPONENT_LIB} PRIVATE KCT_DESKTOP_GPTIMER_FPS=$<BOOL:${KCT_DESKTOP_GPTIMER_FPS}>

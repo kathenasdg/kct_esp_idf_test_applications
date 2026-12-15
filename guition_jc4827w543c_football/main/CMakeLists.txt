@@ -19,6 +19,8 @@ idf_component_register(
         heap)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=gnu17 -Wall -Wextra -Werror)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/kct_application_build_configuration.cmake")
+kct_apply_application_build_profile(${COMPONENT_LIB})
 target_link_libraries(${COMPONENT_LIB} PRIVATE m)
 
 # End of file.

@@ -10,11 +10,21 @@ set -eu
 
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
-if [ "$#" -ne 0 ]
-then
-    printf '%s\n' 'Usage: build_all.zsh (firmware builds only; no device required)' >&2
-    exit 2
-fi
+. "${script_directory}/scripts/kct_build_profile.zsh"
+kct_select_build_profile debug
+
+while [ "$#" -gt 0 ]
+do
+    case "$1" in
+        --debug) kct_select_build_profile debug; shift ;;
+        --balanced-release) kct_select_build_profile balanced_release; shift ;;
+        --help|-h)
+            printf '%s\n' 'Usage: build_all.zsh [--debug|--balanced-release] (firmware builds only; no device required)'
+            exit 0
+            ;;
+        *) printf 'Unknown argument: %s\n' "$1" >&2; exit 2 ;;
+    esac
+done
 
 if [ -z "${IDF_PATH:-}" ] || [ ! -f "${IDF_PATH}/tools/cmake/project.cmake" ] ||
     ! command -v idf.py >/dev/null 2>&1
@@ -44,14 +54,15 @@ do
     application_name=${application_directory##*/}
     if [ -n "${build_root}" ]
     then
-        build_directory="${build_root}/${application_name}"
+        build_directory="${build_root}/${application_name}${profile_suffix}"
     else
-        build_directory="${application_directory}/.build"
+        build_directory="${application_directory}/.build${profile_suffix}"
     fi
     mkdir -p -- "${build_directory}"
-    printf '\n=== Building %s ===\n' "${application_name}"
+    printf '\n=== Building %s (%s) ===\n' "${application_name}" "${build_profile}"
     if idf.py -C "${application_directory}" -B "${build_directory}" \
-        -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" build
+        -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+        -D "SDKCONFIG=${build_directory}/sdkconfig" build
     then
         passed=$((passed + 1))
     else

@@ -8,7 +8,8 @@
 set -eu
 
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/.build"}
+. "${script_directory}/../scripts/kct_build_profile.zsh"
+kct_select_build_profile debug
 serial_port=""
 build_only=false
 confirm_flash=true
@@ -27,15 +28,19 @@ do
             shift 2
             ;;
         --build-only) build_only=true; shift ;;
+        --debug) kct_select_build_profile debug; shift ;;
+        --balanced-release) kct_select_build_profile balanced_release; shift ;;
         --yes) confirm_flash=false; shift ;;
         --monitor) monitor=true; shift ;;
         --help|-h)
-            printf '%s\n' 'Usage: build.zsh [--port PORT] [--build-only] [--yes] [--monitor]'
+            printf '%s\n' 'Usage: build.zsh [--debug|--balanced-release] [--port PORT] [--build-only] [--yes] [--monitor]'
             exit 0
             ;;
         *) printf 'Unknown argument: %s\n' "$1" >&2; exit 2 ;;
     esac
 done
+
+build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/.build${profile_suffix}"}
 
 if [ -z "${IDF_PATH:-}" ] || ! command -v idf.py >/dev/null 2>&1 || ! command -v python >/dev/null 2>&1
 then
@@ -49,7 +54,8 @@ build_directory=$(CDPATH= cd -- "${build_directory}" && pwd)
 # The firmware configuration is isolated from the repository's normal build.
 # Compile before connecting to the device so failed builds do not reset it.
 idf.py -C "${script_directory}" -B "${build_directory}" \
-    -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" build
+    -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+    -D "SDKCONFIG=${build_directory}/sdkconfig" build
 
 if [ "${build_only}" = true ]
 then
@@ -105,7 +111,8 @@ python -m esptool --chip esp32s3 --port "${serial_port}" "${esptool_command}"
 
 # Flash via the same verified port; do not let idf.py choose another device.
 idf.py -C "${script_directory}" -B "${build_directory}" \
-    -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" \
+    -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+    -D "SDKCONFIG=${build_directory}/sdkconfig" \
     -p "${serial_port}" flash
 
 printf '%s\n' 'Flash complete. Inspect the display for repeating red, green and blue rows.'
@@ -113,7 +120,8 @@ printf '%s\n' 'Flash complete. Inspect the display for repeating red, green and 
 if [ "${monitor}" = true ]
 then
     idf.py -C "${script_directory}" -B "${build_directory}" \
-        -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" \
+        -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+        -D "SDKCONFIG=${build_directory}/sdkconfig" \
         -p "${serial_port}" monitor
 fi
 

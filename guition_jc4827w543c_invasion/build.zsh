@@ -8,7 +8,8 @@
 set -eu
 
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/.build"}
+. "${script_directory}/../scripts/kct_build_profile.zsh"
+kct_select_build_profile debug
 serial_port=""
 build_only=false
 host_test=false
@@ -28,23 +29,27 @@ do
             shift 2
             ;;
         --build-only) build_only=true; shift ;;
+        --debug) kct_select_build_profile debug; shift ;;
+        --balanced-release) kct_select_build_profile balanced_release; shift ;;
         --host-test) host_test=true; shift ;;
         --yes) confirm_flash=false; shift ;;
         --monitor) monitor=true; shift ;;
         --help|-h)
-            printf '%s\n' 'Usage: build.zsh [--port PORT] [--build-only] [--yes] [--monitor] | --host-test'
+            printf '%s\n' 'Usage: build.zsh [--debug|--balanced-release] [--port PORT] [--build-only] [--yes] [--monitor] | build.zsh [--debug|--balanced-release] --host-test'
             exit 0
             ;;
         *) printf 'Unknown argument: %s\n' "$1" >&2; exit 2 ;;
     esac
 done
 
+build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/.build${profile_suffix}"}
+
 # Native logic tests do not need ESP-IDF, a USB port or the device.
 if [ "${host_test}" = true ]
 then
-    host_directory="${script_directory}/.host-build"
+    host_directory="${script_directory}/.host-build${profile_suffix}"
     mkdir -p -- "${host_directory}"
-    "${CC:-cc}" -std=c17 -O2 -Wall -Wextra -Werror -pedantic \
+    "${CC:-cc}" -std=c17 "${host_optimization}" -g -Wall -Wextra -Werror -pedantic \
         -I"${script_directory}/main" \
         "${script_directory}/main/kct_guition_invasion_scene.c" \
         "${script_directory}/main/kct_guition_invasion_sound.c" \
@@ -66,7 +71,8 @@ build_directory=$(CDPATH= cd -- "${build_directory}" && pwd)
 # The firmware configuration is isolated from the repository's normal build.
 # Compile before connecting to the device so failed builds do not reset it.
 idf.py -C "${script_directory}" -B "${build_directory}" \
-    -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" build
+    -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+    -D "SDKCONFIG=${build_directory}/sdkconfig" build
 
 if [ "${build_only}" = true ]
 then
@@ -122,7 +128,8 @@ python -m esptool --chip esp32s3 --port "${serial_port}" "${esptool_command}"
 
 # Flash via the same verified port; do not let idf.py choose another device.
 idf.py -C "${script_directory}" -B "${build_directory}" \
-    -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" \
+    -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+    -D "SDKCONFIG=${build_directory}/sdkconfig" \
     -p "${serial_port}" flash
 
 printf '%s\n' 'Flash complete. Inspect the Invasion game, touch controls and audio.'
@@ -130,7 +137,8 @@ printf '%s\n' 'Flash complete. Inspect the Invasion game, touch controls and aud
 if [ "${monitor}" = true ]
 then
     idf.py -C "${script_directory}" -B "${build_directory}" \
-        -D IDF_TARGET=esp32s3 -D "SDKCONFIG=${build_directory}/sdkconfig" \
+        -D IDF_TARGET=esp32s3 -D "KCT_BUILD_PROFILE=${build_profile}" \
+        -D "SDKCONFIG=${build_directory}/sdkconfig" \
         -p "${serial_port}" monitor
 fi
 

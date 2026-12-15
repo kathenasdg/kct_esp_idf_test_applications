@@ -1,5 +1,8 @@
 # Hidden folders.
 .build/
+.build-release/
+.host-build/
+.host-build-release/
 .vscode/
 
 # Folders
