@@ -94,3 +94,5 @@ bool kct_guition_witch_scene_advance(kct_guition_witch_scene *scene,
 
 int kct_guition_witch_explosion_frame(const kct_guition_witch_scene *scene);
 bool kct_guition_witch_charge_rising(const kct_guition_witch_scene *scene);
+
+// End of file.

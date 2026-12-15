@@ -43,7 +43,8 @@ void kct_guition_witch_scene_initialize(kct_guition_witch_scene *scene, uint64_t
     kct_guition_witch_prepare(scene, now);
 }
 
-/// @brief Direction is a ray from the wand tip through a point on the upper semicircle.
+/// @brief Aim a ray from the fixed spell origin towards a valid point above it.
+/// @details The renderer draws the wand along the first third of this direction.
 static bool kct_guition_witch_set_aim(kct_guition_witch_scene *scene, int x, int y)
 {
     const int dx = x - KCT_WITCH_BOLT_X;
@@ -108,7 +109,9 @@ static int kct_guition_witch_target_x(unsigned int index, uint64_t now)
 static void kct_guition_witch_update_target_positions(kct_guition_witch_scene *scene, uint64_t now)
 {
     for(unsigned int index = 0u; index < KCT_WITCH_TARGETS; index++)
+    {
         scene->target_positions[index] = kct_guition_witch_target_x(index, now);
+    }
 }
 
 /// @brief Trace the spell ray in small increments and stop at the first standing target.
@@ -129,7 +132,8 @@ static void kct_guition_witch_cast(kct_guition_witch_scene *scene, uint64_t now)
     scene->hit_target = -1;
     scene->planned_outcome = KCT_WITCH_SHORT;
     int travelled = 0;
-    for(int step = 1; step <= range; step++) {
+    for(int step = 1; step <= range; step++)
+    {
         const int x = KCT_WITCH_BOLT_X + scene->aim_x * step / length;
         const int y = KCT_WITCH_BOLT_Y + scene->aim_y * step / length;
         if(x < 7 || x > 472 || y < 42)
@@ -325,7 +329,10 @@ void kct_guition_witch_scene_touch(kct_guition_witch_scene *scene,
 int kct_guition_witch_explosion_frame(const kct_guition_witch_scene *scene)
 {
     if(scene->phase != KCT_WITCH_RESULT || scene->outcome != KCT_WITCH_HIT)
+    {
         return -1;
+    }
+
     const uint64_t elapsed = scene->now_microseconds - scene->phase_microseconds;
     return elapsed < 600000u ? (int)(elapsed / 100000u) : -1;
 }
@@ -335,3 +342,5 @@ bool kct_guition_witch_charge_rising(const kct_guition_witch_scene *scene)
     return scene->phase == KCT_WITCH_CHARGING &&
         (scene->now_microseconds - scene->phase_microseconds) % 2000000u < 1000000u;
 }
+
+// End of file.
