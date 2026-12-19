@@ -12,4 +12,36 @@ Applications here are not intended to be production grade, just testers and for 
 educational purposes. File bugs against the applications by all means, as we do wish them to be
 of the highest quality for developers, hobbyists and the curious user.
 
-Phil
+## Test applications
+
+Each application has a README covering purpose, hardware, requirements, build profiles, operation,
+testing and troubleshooting.
+
+| Application | Description |
+| --- | --- |
+| [Coconut Shy](guition_jc4827w543c_coconut_shy/README.md) | A touchscreen fairground game using the KCT native RGB565 renderer. |
+| [Football](guition_jc4827w543c_football/README.md) | A native RGB565 bouncing-football graphics and physics test. |
+| [GUI Desktop](guition_jc4827w543c_gui_desktop/README.md) | A desktop-style touchscreen widget demonstration using the native KCT renderer. |
+| [Invasion](guition_jc4827w543c_invasion/README.md) | An arcade-style touchscreen alien invasion game with native RGB565 graphics. |
+| [LVGL Colour Test Card](guition_jc4827w543c_lvgl_colour_test_card/README.md) | A static, pixel-accurate LVGL display diagnostic for the Guition JC4827W543C. |
+| [LVGL Desktop](guition_jc4827w543c_lvgl_desktop/README.md) | An LVGL desktop-style demonstration of graphical widgets on the Guition display. |
+| [LVGL Football](guition_jc4827w543c_lvgl_football/README.md) | An independent LVGL version of the native bouncing-football test. |
+| [LVGL Rocket Simulator](guition_jc4827w543c_lvgl_rocket_simulator/README.md) | An educational LVGL simulation of fictional rocket fueling, launch, boost and vertical flight. |
+| [LVGL SD Card Lab](guition_jc4827w543c_lvgl_sdcard_test/README.md) | An LVGL microSD mount/unmount and text write/read-back test. |
+| [LVGL RF Observatory](guition_jc4827w543c_lvgl_wireless_monitor/README.md) | An LVGL dashboard for Wi-Fi and ESP-NOW discovery, with Bluetooth frequency reference grids. |
+| [LVGL Witch Pumpkin Shy](guition_jc4827w543c_lvgl_witch_pumpkin_shy/README.md) | A Halloween-themed LVGL aiming game in which a witch casts lightning at pumpkins. |
+| [Penalty Shootout](guition_jc4827w543c_penalty_shootout/README.md) | A two-player touchscreen penalty shootout rendered in native RGB565. |
+| [Pongo](guition_jc4827w543c_pongo/README.md) | A touchscreen paddle-and-ball game against a computer-controlled opponent. |
+| [RGB Lines](guition_jc4827w543c_rgb_lines/README.md) | A static display transport diagnostic that draws repeating red, green and blue stripes. |
+| [Slalom](guition_jc4827w543c_slalom/README.md) | A touchscreen downhill skiing game rendered with the native KCT graphics path. |
+
+Debug is the default build profile; balanced release is optional. The repository's `build_all.zsh`
+discovers all applications. See each README for individual build and hardware test instructions.
+
+## Licence
+
+GPL-3.0-or-later.
+
+Developer: Philip Wyett, Kathenas.
+
+This is a development and hardware test application, not production-grade firmware.
