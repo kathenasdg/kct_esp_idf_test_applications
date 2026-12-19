@@ -14,7 +14,7 @@
 #include "esp_heap_caps.h"
 
 #include "kct_device_configuration.h"
-#include "kct_touch_display_controller.h"
+#include "kct_touch_display_and_mcu_development_devices.h"
 #include "kct_lvgl_system.h"
 #include "kct_lvgl_system_fps_meter.h"
 #include "kct_timers.h"
@@ -29,7 +29,7 @@ enum
     INITIAL_PITCH = 24
 };
 
-static kct_display_with_touch_and_mcu_devices touch_display;
+static kct_touch_display_and_mcu_development_devices touch_display;
 static kct_lvgl_system graphics;
 static kct_lvgl_system_fps_meter fps_meter;
 static uint16_t *cube_pixels;
@@ -93,7 +93,7 @@ static void kct_read_touch(lv_indev_t *input, lv_indev_data_t *data)
         kct_touch_controllers_point points[5] = {0};
         size_t count = 0u;
 
-        result = kct_display_with_touch_and_mcu_devices_read_touch_points(&touch_display, points,
+        result = kct_touch_display_and_mcu_development_devices_read_touch_points(&touch_display, points,
             sizeof(points) / sizeof(points[0]), &count);
         if(result == ESP_OK)
         {
@@ -269,7 +269,7 @@ void app_main(void)
     if(result == ESP_OK)
     {
         hardware_attempted = true;
-        result = kct_display_with_touch_and_mcu_devices_initialize_from_build_profile(&touch_display);
+        result = kct_touch_display_and_mcu_development_devices_initialize_from_build_profile(&touch_display);
     }
     if(result == ESP_OK &&
         (touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
@@ -315,7 +315,7 @@ void app_main(void)
     cube_pixels = NULL;
     if(hardware_attempted)
     {
-        const esp_err_t cleanup = kct_display_with_touch_and_mcu_devices_deinitialize(&touch_display);
+        const esp_err_t cleanup = kct_touch_display_and_mcu_development_devices_deinitialize(&touch_display);
         if(cleanup != ESP_OK) fprintf(stderr, "Touch display cleanup: %s\n", esp_err_to_name(cleanup));
     }
 }

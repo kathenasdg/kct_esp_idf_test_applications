@@ -17,7 +17,7 @@ set(EXTRA_COMPONENT_DIRS
     "${kct_root}/kct_esp_microcontrollers"
     "${kct_root}/kct_io_expanders"
     "${kct_root}/kct_touch_controllers"
-    "${kct_root}/kct_touch_display_controller"
+    "${kct_root}/kct_touch_display_and_mcu_development_devices"
     "${kct_root}/kct_lvgl_system"
     "${kct_root}/kct_audio_devices")
 foreach(kct_component IN LISTS EXTRA_COMPONENT_DIRS)

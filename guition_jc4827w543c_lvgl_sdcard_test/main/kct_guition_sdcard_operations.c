@@ -125,11 +125,11 @@ kct_guition_sdcard_result kct_guition_sdcard_execute(kct_storage_controllers *st
     if(expected != NULL && actual != NULL && kct_guition_sdcard_make_text(fixture, expected, capacity))
     {
         result.stage = KCT_SDCARD_STAGE_WRITE;
-        result.error = kct_storage_controllers_set(storage, fixture->filename, expected);
+        result.error = kct_storage_controllers_write_text(storage, fixture->filename, expected);
         if(result.error == ESP_OK)
         {
             result.stage = KCT_SDCARD_STAGE_READ;
-            result.error = kct_storage_controllers_get(storage, fixture->filename, actual, capacity);
+            result.error = kct_storage_controllers_read_text(storage, fixture->filename, actual, capacity);
             if(result.error == ESP_OK)
             {
                 result.stage = KCT_SDCARD_STAGE_VERIFY;

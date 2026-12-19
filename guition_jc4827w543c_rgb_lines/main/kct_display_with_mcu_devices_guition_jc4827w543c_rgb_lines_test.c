@@ -58,7 +58,7 @@ static esp_err_t kct_guition_draw_rgb_lines(kct_device_session *device_session)
 {
     uint16_t width_pixels = 0u;
     uint16_t height_pixels = 0u;
-    esp_err_t result = kct_display_with_touch_and_mcu_devices_get_dimensions(&device_session->touch_display,
+    esp_err_t result = kct_touch_display_and_mcu_development_devices_get_dimensions(&device_session->touch_display,
         &width_pixels, &height_pixels);
     if(result != ESP_OK) {
         return result;
@@ -74,7 +74,7 @@ static esp_err_t kct_guition_draw_rgb_lines(kct_device_session *device_session)
 
     for(uint16_t row = 0u; row < height_pixels; row++) {
         size_t colour_index = (row / kct_guition_line_height_pixels) % colour_count;
-        result = kct_display_with_touch_and_mcu_devices_fill_rectangle(&device_session->touch_display,
+        result = kct_touch_display_and_mcu_development_devices_fill_rectangle(&device_session->touch_display,
             0u, row, (uint16_t)(width_pixels - 1u), row, line_colours[colour_index]);
         if(result != ESP_OK) {
             fprintf(stderr, "Display write failed at row %u: %s\n",

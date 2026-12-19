@@ -25,7 +25,7 @@
 #include "kct_touch_controllers.h"
 #include "kct_guition_slalom_scene.h"
 #include "kct_guition_slalom_sound.h"
-#include "kct_audio_controllers.h"
+#include "kct_audio_devices.h"
 
 static kct_device_session session = {0};
 // The live scene is protected by a short mutex. Only the graphics task uses its snapshot.
@@ -241,7 +241,7 @@ static esp_err_t kct_guition_slalom_flush(void)
         }
 
         // The KCT display API uses inclusive end coordinates and host-order RGB565.
-        esp_err_t result = kct_display_with_touch_and_mcu_devices_draw_rgb565(&session.touch_display,
+        esp_err_t result = kct_touch_display_and_mcu_development_devices_draw_rgb565(&session.touch_display,
             (uint16_t)rectangle.x_start, (uint16_t)rectangle.y_start,
             (uint16_t)(rectangle.x_end - 1), (uint16_t)(rectangle.y_end - 1),
             render_pixels, pixel_count);
@@ -277,7 +277,7 @@ static esp_err_t kct_guition_slalom_poll_touch(kct_guition_slalom_contact *conta
     {
         return result;
     }
-    result = kct_device_session_get_touch_points(&session, points,
+    result = kct_device_session_read_touch_points(&session, points,
         KCT_SLALOM_MAX_CONTACTS, &point_count);
     *fresh = result == ESP_OK;
 #endif
@@ -559,7 +559,7 @@ void app_main(void)
     }
     uint16_t width_pixels = 0u;
     uint16_t height_pixels = 0u;
-    result = kct_display_with_touch_and_mcu_devices_get_dimensions(&session.touch_display,
+    result = kct_touch_display_and_mcu_development_devices_get_dimensions(&session.touch_display,
         &width_pixels, &height_pixels);
     if(result != ESP_OK || width_pixels != KCT_SLALOM_WIDTH || height_pixels != KCT_SLALOM_HEIGHT)
     {

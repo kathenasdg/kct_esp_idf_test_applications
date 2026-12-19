@@ -11,7 +11,7 @@ idf_component_register(
         "kct_guition_invasion_sound.c"
     PRIV_REQUIRES
         kct_device_session
-        kct_touch_display_controller
+        kct_touch_display_and_mcu_development_devices
         kct_device_configuration
         esp_driver_i2c
         kct_timers

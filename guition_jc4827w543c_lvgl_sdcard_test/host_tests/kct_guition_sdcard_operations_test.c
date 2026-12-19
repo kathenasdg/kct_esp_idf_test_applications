@@ -44,7 +44,7 @@ esp_err_t kct_storage_controllers_deinitialize(kct_storage_controllers *storage)
     return unmount_error;
 }
 
-esp_err_t kct_storage_controllers_set(const kct_storage_controllers *storage, const char *name,
+esp_err_t kct_storage_controllers_write_text(const kct_storage_controllers *storage, const char *name,
     const char *text)
 {
     assert(storage->sdcard.mounted);
@@ -61,7 +61,7 @@ esp_err_t kct_storage_controllers_set(const kct_storage_controllers *storage, co
     return ESP_OK;
 }
 
-esp_err_t kct_storage_controllers_get(const kct_storage_controllers *storage, const char *name,
+esp_err_t kct_storage_controllers_read_text(const kct_storage_controllers *storage, const char *name,
     char *text, size_t capacity)
 {
     assert(storage->sdcard.mounted);

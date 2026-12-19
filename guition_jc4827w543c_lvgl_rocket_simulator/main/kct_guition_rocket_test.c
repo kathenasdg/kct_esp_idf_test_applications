@@ -123,7 +123,7 @@ static void kct_guition_rocket_read_touch(lv_indev_t *input, lv_indev_data_t *da
         kct_touch_controllers_point points[5] = {0};
         size_t count = 0u;
 
-        result = kct_device_session_get_touch_points(&session, points,
+        result = kct_device_session_read_touch_points(&session, points,
             sizeof(points) / sizeof(points[0]), &count);
         if(result == ESP_OK)
         {

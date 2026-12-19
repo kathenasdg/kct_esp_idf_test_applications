@@ -150,15 +150,21 @@ static void kct_guition_colour_card_test_details(void)
 static void kct_guition_colour_card_test_version(void)
 {
     const kct_framework_version version = kct_framework_version_get();
-    char expected[80];
-    const int length = snprintf(expected, sizeof(expected), "kct_framework_by_kathenas: %u.%u.%u.%u.%u",
+    // The core version test checks the exact framework name. Avoid a second hard-coded
+    // branding string here; verify the formatted version suffix and the label's buffer.
+    char expected_number[80];
+    const int number_length = snprintf(expected_number, sizeof(expected_number), "%u.%u.%u.%u.%u",
         version.year, version.month, version.day, version.development_version,
         (unsigned int)version.supported_version);
-    assert(length > 0 && (size_t)length < sizeof(expected));
+    assert(number_length > 0 && (size_t)number_length < sizeof(expected_number));
 
     char displayed[80];
-    assert(kct_framework_version_name(displayed, sizeof(displayed)) == length);
-    assert(strcmp(displayed, expected) == 0);
+    const int name_length = kct_framework_version_name(displayed, sizeof(displayed));
+    assert(name_length > number_length + 2 && (size_t)name_length < sizeof(displayed));
+    assert(name_length == kct_framework_version_name(NULL, 0u));
+    const size_t number_offset = (size_t)(name_length - number_length);
+    assert(displayed[number_offset - 2u] == ':' && displayed[number_offset - 1u] == ' ');
+    assert(strcmp(displayed + number_offset, expected_number) == 0);
     puts(displayed);
 }
 

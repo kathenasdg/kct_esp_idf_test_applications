@@ -99,7 +99,7 @@ static esp_err_t kct_guition_gui_flush(void)
         }
 
         // The KCT display API uses inclusive end coordinates and host-order RGB565.
-        esp_err_t result = kct_display_with_touch_and_mcu_devices_draw_rgb565(&session.touch_display,
+        esp_err_t result = kct_touch_display_and_mcu_development_devices_draw_rgb565(&session.touch_display,
             (uint16_t)rectangle.x_start, (uint16_t)rectangle.y_start,
             (uint16_t)(rectangle.x_end - 1), (uint16_t)(rectangle.y_end - 1),
             render_pixels, pixel_count);
@@ -133,7 +133,7 @@ static esp_err_t kct_guition_gui_poll_touch(void)
 
     kct_touch_controllers_point points[5] = {0};
     size_t point_count = 0u;
-    result = kct_device_session_get_touch_points(&session, points,
+    result = kct_device_session_read_touch_points(&session, points,
         sizeof(points) / sizeof(points[0]), &point_count);
     if(result != ESP_OK)
     {
@@ -289,7 +289,7 @@ void app_main(void)
 
     uint16_t width_pixels = 0u;
     uint16_t height_pixels = 0u;
-    result = kct_display_with_touch_and_mcu_devices_get_dimensions(&session.touch_display,
+    result = kct_touch_display_and_mcu_development_devices_get_dimensions(&session.touch_display,
         &width_pixels, &height_pixels);
     if(result != ESP_OK || width_pixels != KCT_GUI_WIDTH || height_pixels != KCT_GUI_HEIGHT)
     {

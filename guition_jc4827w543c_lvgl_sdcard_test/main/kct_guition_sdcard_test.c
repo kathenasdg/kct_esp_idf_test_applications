@@ -471,7 +471,7 @@ static void kct_guition_sdcard_repaint(void)
     // The framework deliberately latches a failed flush. Clear that latch only at this
     // controlled recovery boundary and restore any display content skipped after the fault.
     graphics.last_error = ESP_OK;
-    esp_err_t error = kct_display_with_touch_and_mcu_devices_set_backlight(&session.touch_display, true);
+    esp_err_t error = kct_touch_display_and_mcu_development_devices_set_backlight(&session.touch_display, true);
     if(error == ESP_OK)
     {
         lv_obj_invalidate(lv_screen_active());

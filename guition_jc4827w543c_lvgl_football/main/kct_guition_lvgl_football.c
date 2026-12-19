@@ -91,7 +91,7 @@ static void kct_read_touch(lv_indev_t *input, lv_indev_data_t *data)
     if(result == ESP_OK && (status & 0x80u) != 0u) {
         kct_touch_controllers_point points[5] = {0};
         size_t count = 0u;
-        result = kct_device_session_get_touch_points(&session, points,
+        result = kct_device_session_read_touch_points(&session, points,
             sizeof(points) / sizeof(points[0]), &count);
         if(result == ESP_OK) {
             touch_pressed = false;

@@ -18,7 +18,7 @@ set(EXTRA_COMPONENT_DIRS
     "${kct_root}/kct_esp_microcontrollers"
     "${kct_root}/kct_io_expanders"
     "${kct_root}/kct_touch_controllers"
-    "${kct_root}/kct_touch_display_controller")
+    "${kct_root}/kct_touch_display_and_mcu_development_devices")
 foreach(kct_component IN LISTS EXTRA_COMPONENT_DIRS)
     if(NOT EXISTS "${kct_component}/CMakeLists.txt")
         message(FATAL_ERROR "Missing component: ${kct_component}. Keep kct_esp_idf_core_components next to kct_esp_idf_test_applications.")
