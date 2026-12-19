@@ -25,7 +25,9 @@ testing and troubleshooting.
 | [Invasion](guition_jc4827w543c_invasion/README.md) | An arcade-style touchscreen alien invasion game with native RGB565 graphics. |
 | [LVGL Colour Test Card](guition_jc4827w543c_lvgl_colour_test_card/README.md) | A static, pixel-accurate LVGL display diagnostic for the Guition JC4827W543C. |
 | [LVGL Desktop](guition_jc4827w543c_lvgl_desktop/README.md) | An LVGL desktop-style demonstration of graphical widgets on the Guition display. |
+| [LVGL Escapism](guition_jc4827w543c_lvgl_escapism/README.md) | An original colourful brick-breaking arcade game with four nebula sectors and full-width paddle steering. |
 | [LVGL Football](guition_jc4827w543c_lvgl_football/README.md) | An independent LVGL version of the native bouncing-football test. |
+| [LVGL Prism Drop](guition_jc4827w543c_lvgl_prism_drop/README.md) | An original falling-block puzzle with mixed crystal pieces, colourful UI, animated row clears and evenly spaced touch arrows. |
 | [LVGL Rocket Simulator](guition_jc4827w543c_lvgl_rocket_simulator/README.md) | An educational LVGL simulation of fictional rocket fueling, launch, boost and vertical flight. |
 | [LVGL SD Card Lab](guition_jc4827w543c_lvgl_sdcard_test/README.md) | An LVGL microSD mount/unmount and text write/read-back test. |
 | [LVGL RF Observatory](guition_jc4827w543c_lvgl_wireless_monitor/README.md) | An LVGL dashboard for Wi-Fi and ESP-NOW discovery, with Bluetooth frequency reference grids. |
