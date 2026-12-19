@@ -4,6 +4,7 @@
 .host-build/
 .host-build-release/
 .vscode/
+.VCCodeCounter/
 
 # Folders
 build/
