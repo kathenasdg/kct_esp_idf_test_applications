@@ -159,9 +159,9 @@ static void kct_guition_colour_card_test_version(void)
     assert(number_length > 0 && (size_t)number_length < sizeof(expected_number));
 
     char displayed[80];
-    const int name_length = kct_framework_version_name(displayed, sizeof(displayed));
+    const int name_length = kct_framework_version_format_name(displayed, sizeof(displayed));
     assert(name_length > number_length + 2 && (size_t)name_length < sizeof(displayed));
-    assert(name_length == kct_framework_version_name(NULL, 0u));
+    assert(name_length == kct_framework_version_format_name(NULL, 0u));
     const size_t number_offset = (size_t)(name_length - number_length);
     assert(displayed[number_offset - 2u] == ':' && displayed[number_offset - 1u] == ' ');
     assert(strcmp(displayed + number_offset, expected_number) == 0);

@@ -27,8 +27,8 @@ endforeach()
 set(COMPONENTS main)
 
 # The hardware test must not inherit a generic or unrelated board profile.
-set(KCT_DISPLAY_WITH_MCU_CONFIGURATION_DEVICE "guition_jc4827w543c" CACHE STRING "Display profile" FORCE)
-set(KCT_MCU_DEVELOPMENT_DEVICES_DEVICE "guition_jc4827w543c" CACHE STRING "MCU profile" FORCE)
+set(KCT_DISPLAY_WITH_MCU_DEVICES_PROFILE "guition_jc4827w543c" CACHE STRING "Display profile" FORCE)
+set(KCT_MCU_DEVELOPMENT_DEVICES_PROFILE "guition_jc4827w543c" CACHE STRING "MCU profile" FORCE)
 set(KCT_DISPLAY_BACKENDS "qspi" CACHE STRING "Display backend" FORCE)
 set(KCT_ENABLE_WIRELESS_CHECKS OFF CACHE BOOL "Wireless checks" FORCE)
 set(KCT_ENABLE_EXECUTION_PROFILING OFF CACHE BOOL "Execution profiling" FORCE)

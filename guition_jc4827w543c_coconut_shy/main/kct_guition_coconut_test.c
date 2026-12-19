@@ -287,7 +287,7 @@ void app_main(void)
         render_bytes, heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
         heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
 
-    result = kct_device_session_initialize(&session, false);
+    result = kct_device_session_initialize_from_build_profile(&session, false);
     if(result != ESP_OK)
     {
         fprintf(stderr, "FAIL: device session initialisation: %s\n", esp_err_to_name(result));

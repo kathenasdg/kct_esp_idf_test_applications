@@ -99,7 +99,7 @@ static bool kct_guition_colour_card_label(lv_obj_t *parent, const char *text, in
 static esp_err_t kct_guition_colour_card_create_ui(void)
 {
     char version_name[80];
-    const int length = kct_framework_version_name(version_name, sizeof(version_name));
+    const int length = kct_framework_version_format_name(version_name, sizeof(version_name));
     if(length < 0 || (size_t)length >= sizeof(version_name))
     {
         return ESP_ERR_INVALID_SIZE;
@@ -213,7 +213,7 @@ void app_main(void)
     while(result == ESP_OK)
     {
         uint32_t delay_ms = 1u;
-        result = kct_lvgl_system_process_deadline(&graphics, &delay_ms);
+        result = kct_lvgl_system_process_with_extended_delay(&graphics, &delay_ms);
         if(result != ESP_OK && graphics.last_error != ESP_OK)
         {
             // Synchronous transfers are selected in CMake; retry one complete frame after

@@ -708,7 +708,7 @@ static esp_err_t run(kct_timer *timer)
     {
         kct_lvgl_system_fps_meter_begin(&fps_meter, (int64_t)kct_timer_now());
         uint32_t delay = 1;
-        esp_err_t e = kct_lvgl_system_process_deadline(&graphics, &delay);
+        esp_err_t e = kct_lvgl_system_process_with_extended_delay(&graphics, &delay);
         if(e != ESP_OK)
         {
             return e;
@@ -739,7 +739,7 @@ void app_main(void)
     if(e == ESP_OK)
     {
         session_attempted = true;
-        e = kct_device_session_initialize(&session, false);
+        e = kct_device_session_initialize_from_build_profile(&session, false);
     }
     if(e == ESP_OK && (session.touch_display.detected_touch_controller !=
         KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||

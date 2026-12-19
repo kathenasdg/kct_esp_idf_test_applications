@@ -25,7 +25,7 @@ static bool short_read;
 static unsigned int writes;
 static unsigned int reads;
 
-esp_err_t kct_storage_controllers_initialize(kct_storage_controllers *storage)
+esp_err_t kct_storage_controllers_initialize_from_build_profile(kct_storage_controllers *storage)
 {
     storage->sdcard.mounted = mount_error == ESP_OK;
     storage->sdcard.bus_owned = storage->sdcard.mounted || retain_bus;

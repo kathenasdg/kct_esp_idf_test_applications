@@ -438,7 +438,7 @@ static void kct_guition_sdcard_start_ui(bool restarting)
         }
         if(error == ESP_OK)
         {
-            error = kct_device_session_initialize(&session, false);
+            error = kct_device_session_initialize_from_build_profile(&session, false);
         }
         if(error == ESP_OK &&
             session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911)

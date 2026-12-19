@@ -296,7 +296,7 @@ static esp_err_t kct_run(kct_timer *timer)
     for(;;) {
         kct_lvgl_system_fps_meter_begin(&fps_meter, (int64_t)kct_timer_now());
         uint32_t delay_ms = 1u;
-        esp_err_t result = kct_lvgl_system_process_deadline(&graphics, &delay_ms);
+        esp_err_t result = kct_lvgl_system_process_with_extended_delay(&graphics, &delay_ms);
         if(result != ESP_OK) return result;
         result = kct_lvgl_system_complete_flush(&graphics);
         if(result != ESP_OK) return result;
@@ -320,7 +320,7 @@ void app_main(void)
     esp_err_t result = kct_guition_validate_profile();
     if(result == ESP_OK) {
         session_attempted = true;
-        result = kct_device_session_initialize(&session, false);
+        result = kct_device_session_initialize_from_build_profile(&session, false);
     }
     if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
         KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||

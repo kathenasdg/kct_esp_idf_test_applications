@@ -44,7 +44,7 @@ Framework version appears in the top-right corner.
 - Compatible KCT Framework Core Components and Guition board profiles.
 - Guition JC4827W543C and a USB connection for flashing.
 - Core components with the macro-free `kct_framework_version` component
-  (`kct_framework_version_name(char *, size_t)`). Apply the matching core version patch first if
+  (`kct_framework_version_format_name(char *, size_t)`). Apply the matching core version patch first if
   needed.
 - Core LVGL system and its managed LVGL dependency.
 
@@ -91,7 +91,7 @@ The card appears automatically; no user input is required. Touch, SD-card storag
 wireless radios are not initialised. No external graphics assets are needed.
 
 The header displays the full KCT Framework name and version in the top-right corner using
-`kct_framework_version_name()`. The application does not hard-code the release date or revision.
+`kct_framework_version_format_name()`. The application does not hard-code the release date or revision.
 Rebuilding after an update to the core version constant updates this displayed value automatically.
 
 The card is generated once in a 261,120-byte native RGB565 image buffer (480 x 272 x 2 bytes)

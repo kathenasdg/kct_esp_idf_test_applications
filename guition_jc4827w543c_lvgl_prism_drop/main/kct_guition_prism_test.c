@@ -611,7 +611,7 @@ static esp_err_t kct_guition_prism_run(kct_timer *timer)
     for(;;)
     {
         uint32_t delay = 1u;
-        esp_err_t error = kct_lvgl_system_process_deadline(&graphics, &delay);
+        esp_err_t error = kct_lvgl_system_process_with_extended_delay(&graphics, &delay);
         if(error != ESP_OK)
         {
             return error;
@@ -639,7 +639,7 @@ void app_main(void)
     if(result == ESP_OK)
     {
         session_attempted = true;
-        result = kct_device_session_initialize(&session, false);
+        result = kct_device_session_initialize_from_build_profile(&session, false);
     }
     if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
         KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 || session.touch_display.detected_touch_i2c_address != 0x5du ||

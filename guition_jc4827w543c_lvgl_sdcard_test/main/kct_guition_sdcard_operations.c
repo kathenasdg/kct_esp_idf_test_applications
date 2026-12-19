@@ -87,7 +87,7 @@ kct_guition_sdcard_result kct_guition_sdcard_execute(kct_storage_controllers *st
         if(command == KCT_SDCARD_MOUNT)
         {
             result.stage = KCT_SDCARD_STAGE_MOUNT;
-            result.error = kct_storage_controllers_initialize(storage);
+            result.error = kct_storage_controllers_initialize_from_build_profile(storage);
         }
         else
         {

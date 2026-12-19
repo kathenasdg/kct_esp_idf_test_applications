@@ -248,7 +248,7 @@ static esp_err_t kct_run(kct_timer *timer)
         if(result != ESP_OK) return result;
         kct_lvgl_system_fps_meter_begin(&fps_meter, (int64_t)kct_timer_now());
         uint32_t delay_ms = 1u;
-        result = kct_lvgl_system_process_deadline(&graphics, &delay_ms);
+        result = kct_lvgl_system_process_with_extended_delay(&graphics, &delay_ms);
         if(result != ESP_OK) return result;
         result = kct_lvgl_system_complete_flush(&graphics);
         if(result != ESP_OK) return result;

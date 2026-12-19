@@ -102,7 +102,7 @@ void app_main(void)
         return;
     }
 
-    result = kct_device_session_initialize(&session, false);
+    result = kct_device_session_initialize_from_build_profile(&session, false);
     if(result != ESP_OK) {
         fprintf(stderr, "FAIL: device session initialisation: %s\n", esp_err_to_name(result));
         // Startup may have acquired hardware before it failed.
