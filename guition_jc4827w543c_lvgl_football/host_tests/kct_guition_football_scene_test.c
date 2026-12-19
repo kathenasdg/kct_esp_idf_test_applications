@@ -30,14 +30,20 @@ static void kct_football_test_boundaries(void)
 {
     kct_guition_football_scene scene;
     kct_guition_football_scene_initialize(&scene);
+    kct_football_test_check(KCT_FOOTBALL_DIAMETER == 32 && KCT_FOOTBALL_RADIUS == 16,
+        "32 x 32 sprite with a 16-pixel collision radius");
     const int32_t minimum = KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    const int32_t maximum_x = (KCT_FOOTBALL_WIDTH - 1 - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
-    const int32_t maximum_y = (KCT_FOOTBALL_HEIGHT - 1 - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t maximum_x = (KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t maximum_y = (KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
     kct_guition_football *ball = &scene.footballs[0];
     *ball = (kct_guition_football){minimum + 1000000, minimum + 1000000, -100, -100};
     kct_guition_football_scene_advance(&scene, 10000u);
     kct_football_test_check(ball->x_position == minimum && ball->y_position == minimum &&
         ball->x_velocity == 100 && ball->y_velocity == 100, "exact top-left corner bounce");
+    *ball = (kct_guition_football){maximum_x - 1000000, maximum_y - 1000000, 100, 100};
+    kct_guition_football_scene_advance(&scene, 10000u);
+    kct_football_test_check(ball->x_position == maximum_x && ball->y_position == maximum_y &&
+        ball->x_velocity == -100 && ball->y_velocity == -100, "exact bottom-right 32-pixel sprite contact");
     *ball = (kct_guition_football){maximum_x - 1000000, maximum_y - 1000000, 100, 100};
     kct_guition_football_scene_advance(&scene, 30000u);
     kct_football_test_check(ball->x_position == maximum_x - 2000000 &&
@@ -58,7 +64,7 @@ static void kct_football_test_boundaries(void)
     kct_football_test_check(scene.football_count == KCT_FOOTBALL_MAX_COUNT,
         "stress test has all 32 footballs");
     const int64_t initial_energy = kct_football_test_energy(&scene);
-    const int64_t minimum_distance = (2LL * KCT_FOOTBALL_RADIUS - 1) * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t minimum_distance = (KCT_FOOTBALL_DIAMETER - 1LL) * KCT_FOOTBALL_POSITION_SCALE;
     for(size_t step = 0u; step < 20000u; step++) {
         kct_guition_football_scene_advance(&scene, 1000u + (step * 7919u) % 110000u);
         for(size_t index = 0u; index < scene.football_count; index++) {
@@ -102,7 +108,7 @@ static void kct_football_test_pair(kct_guition_football_scene *scene,
 static void kct_football_test_collisions(void)
 {
     kct_guition_football_scene scene;
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
     kct_guition_football *first = &scene.footballs[0];
     kct_guition_football *second = &scene.footballs[1];
 
@@ -157,7 +163,7 @@ static void kct_football_test_collision_stress(void)
     kct_guition_football *first = &scene.footballs[0];
     kct_guition_football *second = &scene.footballs[1];
     const int32_t minimum = KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
 
     kct_football_test_pair(&scene, (kct_guition_football){100000000, 100000000, 2000, 0},
         (kct_guition_football){300000000, 100000000, -2000, 0});
@@ -187,7 +193,7 @@ static void kct_football_test_spawn(void)
     kct_guition_football_scene scene;
     kct_guition_football_scene_initialize(&scene);
     scene.spawn_sequence = 0u;
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
     for(size_t index = 1u; index < KCT_FOOTBALL_MAX_COUNT; index++) {
         kct_football_test_check(kct_guition_football_scene_add(&scene), "spawn into available space");
         for(size_t previous = 0u; previous < index; previous++) {

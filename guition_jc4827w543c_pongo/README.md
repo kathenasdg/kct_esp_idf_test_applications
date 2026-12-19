@@ -128,3 +128,5 @@ GPL-3.0-or-later.
 Developer: Philip Wyett, Kathenas.
 
 This is a development and hardware test application, not production-grade firmware.
+
+No assets, levels, branding or music from an existing commercial game are used.

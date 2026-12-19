@@ -88,6 +88,44 @@ static void kct_football_test_render(void)
         "reject undersized pixel buffer");
 }
 
+/// @brief Verify all sprite pixels fit an exact 32 x 32 half-open box at the last screen row/column.
+static void kct_football_test_sprite_size(void)
+{
+    kct_guition_football_scene scene;
+    kct_guition_football_scene_initialize(&scene, 0u);
+    const int x = KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_RADIUS;
+    const int y = KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_RADIUS;
+    scene.footballs[0].x_position = x * KCT_FOOTBALL_POSITION_SCALE;
+    scene.footballs[0].y_position = y * KCT_FOOTBALL_POSITION_SCALE;
+
+    const kct_guition_football_rectangle screen = {0, 0, KCT_FOOTBALL_WIDTH, KCT_FOOTBALL_HEIGHT};
+    kct_football_test_check(kct_guition_football_scene_render(&scene, &screen, framebuffer,
+        KCT_FOOTBALL_WIDTH * KCT_FOOTBALL_HEIGHT), "render at bottom-right contact");
+    scene.football_count = 0u;
+    kct_football_test_check(kct_guition_football_scene_render(&scene, &screen, reference_pixels,
+        KCT_FOOTBALL_WIDTH * KCT_FOOTBALL_HEIGHT), "render empty comparison");
+    // Removing the ball changes the HUD count and minus button above row 48.
+    for(int row = 48; row < KCT_FOOTBALL_HEIGHT; row++)
+    {
+        for(int column = 0; column < KCT_FOOTBALL_WIDTH; column++)
+        {
+            if(row < KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_DIAMETER ||
+                column < KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_DIAMETER)
+            {
+                const int index = row * KCT_FOOTBALL_WIDTH + column;
+                kct_football_test_check(framebuffer[index] == reference_pixels[index],
+                    "no sprite pixels outside exact 32 x 32 rectangle");
+            }
+        }
+    }
+    kct_football_test_check(framebuffer[y * KCT_FOOTBALL_WIDTH + KCT_FOOTBALL_WIDTH - 1] == 0x1082u &&
+        framebuffer[(KCT_FOOTBALL_HEIGHT - 1) * KCT_FOOTBALL_WIDTH + x] == 0x1082u,
+        "sprite reaches the final screen row and column");
+    const int corner = (KCT_FOOTBALL_HEIGHT - 1) * KCT_FOOTBALL_WIDTH + KCT_FOOTBALL_WIDTH - 1;
+    kct_football_test_check(framebuffer[corner] == reference_pixels[corner],
+        "new sprite corners remain transparent");
+}
+
 /// @brief Compute twice the total unit-mass kinetic energy in integer velocity units.
 static int64_t kct_football_test_energy(const kct_guition_football_scene *scene)
 {
@@ -106,14 +144,20 @@ static void kct_football_test_boundaries(void)
 {
     kct_guition_football_scene scene;
     kct_guition_football_scene_initialize(&scene, 0u);
+    kct_football_test_check(KCT_FOOTBALL_DIAMETER == 32 && KCT_FOOTBALL_RADIUS == 16,
+        "32 x 32 sprite with a 16-pixel collision radius");
     const int32_t minimum = KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    const int32_t maximum_x = (KCT_FOOTBALL_WIDTH - 1 - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
-    const int32_t maximum_y = (KCT_FOOTBALL_HEIGHT - 1 - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t maximum_x = (KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t maximum_y = (KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
     kct_guition_football *ball = &scene.footballs[0];
     *ball = (kct_guition_football){minimum + 1000000, minimum + 1000000, -100, -100};
     kct_guition_football_scene_advance(&scene, 10000u);
     kct_football_test_check(ball->x_position == minimum && ball->y_position == minimum &&
         ball->x_velocity == 100 && ball->y_velocity == 100, "exact top-left corner bounce");
+    *ball = (kct_guition_football){maximum_x - 1000000, maximum_y - 1000000, 100, 100};
+    kct_guition_football_scene_advance(&scene, 10000u);
+    kct_football_test_check(ball->x_position == maximum_x && ball->y_position == maximum_y &&
+        ball->x_velocity == -100 && ball->y_velocity == -100, "exact bottom-right 32-pixel sprite contact");
     *ball = (kct_guition_football){maximum_x - 1000000, maximum_y - 1000000, 100, 100};
     kct_guition_football_scene_advance(&scene, 30000u);
     kct_football_test_check(ball->x_position == maximum_x - 2000000 &&
@@ -136,7 +180,7 @@ static void kct_football_test_boundaries(void)
     kct_football_test_check(scene.football_count == KCT_FOOTBALL_MAX_COUNT,
         "stress test has all 32 footballs");
     const int64_t initial_energy = kct_football_test_energy(&scene);
-    const int64_t minimum_distance = (2LL * KCT_FOOTBALL_RADIUS - 1) * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t minimum_distance = (KCT_FOOTBALL_DIAMETER - 1LL) * KCT_FOOTBALL_POSITION_SCALE;
     for(size_t step = 0u; step < 20000u; step++)
     {
         kct_guition_football_scene_advance(&scene, 1000u + (step * 7919u) % 110000u);
@@ -185,7 +229,7 @@ static void kct_football_test_pair(kct_guition_football_scene *scene,
 static void kct_football_test_collisions(void)
 {
     kct_guition_football_scene scene;
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
     kct_guition_football *first = &scene.footballs[0];
     kct_guition_football *second = &scene.footballs[1];
 
@@ -242,7 +286,7 @@ static void kct_football_test_collision_stress(void)
     kct_guition_football *first = &scene.footballs[0];
     kct_guition_football *second = &scene.footballs[1];
     const int32_t minimum = KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
 
     kct_football_test_pair(&scene, (kct_guition_football){100000000, 100000000, 2000, 0},
         (kct_guition_football){300000000, 100000000, -2000, 0});
@@ -272,7 +316,7 @@ static void kct_football_test_spawn(void)
     kct_guition_football_scene scene;
     kct_guition_football_scene_initialize(&scene, 0u);
     scene.spawn_sequence = 0u;
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
     for(size_t index = 1u; index < KCT_FOOTBALL_MAX_COUNT; index++)
     {
         kct_football_test_check(kct_guition_football_scene_add(&scene),
@@ -364,6 +408,7 @@ static void kct_football_test_fps(void)
 int main(void)
 {
     kct_football_test_render();
+    kct_football_test_sprite_size();
     kct_football_test_boundaries();
     kct_football_test_collisions();
     kct_football_test_collision_stress();

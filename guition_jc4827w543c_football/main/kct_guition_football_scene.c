@@ -17,45 +17,44 @@ static const kct_guition_football_rectangle count_rectangle = {164, 8, 306, 48};
 static const kct_guition_football_rectangle minus_rectangle = {368, 8, 416, 48};
 static const kct_guition_football_rectangle plus_rectangle = {424, 8, 472, 48};
 
-// Original 33 x 33 pixel-art football. A dot is transparent.
+// 32 x 32 pixel-art football. A dot is transparent.
 static const char football_sprite[KCT_FOOTBALL_DIAMETER][KCT_FOOTBALL_DIAMETER + 1] =
 {
-    "...............kkk...............",
-    "...........kkkkkkkkkkk...........",
-    ".........kwkkkkkkkkkkkwk.........",
-    ".......kwwwkkkkkkkkkkkwwwk.......",
-    "......kwwwwwwkkkkkkkwwwwwwk......",
-    ".....wwwwwwwwwkkkkkwwwwwwwww.....",
-    "....kwwwwwwwwwwwkwwwwwwwwwwwk....",
-    "...kkkwwwwwwwwwwswwwwwwwwwwkkk...",
-    "...kkkwwwwwwwwwwswwwwwwwwwwkkk...",
-    "..kkkkwwwwwwwwwwswwwwwwwwwwkkkk..",
-    "..kkkkwwwwwwwwwwkwwwwwwwwwwkkkk..",
-    ".kkkkkkwwwwwwwwkkkwwwwwwwwkkkkkk.",
-    ".kkkkkkwwwwwwkkkkkkkwwwwwwkkkkkk.",
-    ".kkkkkksswwwkkkkkkkkkwwwsskkkkkk.",
-    ".kkkkkwwwskkkkkkkkkkkkkswwwkkkkk.",
-    "kkkkkwwwwwkkkkkkkkkkkkkwwwwwkkkkk",
-    "kkkkwwwwwwwkkkkkkkkkkkwwwwwwwkkkk",
-    "kwkwwwwwwwwkkkkkkkkkkkwwwwwwwsksk",
-    ".wwwwwwwwwwkkkkkkkkkkkwwwwwwwsss.",
-    ".wwwwwwwwwwkkkkkkkkkkkwwwwwwwsss.",
-    ".kwwwwwwwwwwkkkkkkkkkwwwwwwwwssk.",
-    ".kwwwwwwwwwwkkkkkkkkkwwwwwwwsssk.",
-    "..wwwwwwwwwswwwwwwwwwswwwwwwsss..",
-    "..kwwwwwwwwswwwwwwwwwswwwwwsssk..",
-    "...wkkkkkkkwwwwwwwwwwwkkkkkkks...",
-    "...kkkkkkkkwwwwwwwwwwwkkkkkkkk...",
-    "....kkkkkkkkwwwwwwwwwkkkkkkkk....",
-    ".....kkkkkkkwwwwwwwwwkkkkkkk.....",
-    "......kkkkkkkwwwwwwwkkkkkkk......",
-    ".......kkkkkkssssssskkkkkk.......",
-    ".........kkkssssssssskkk.........",
-    "...........kkssssssskk...........",
-    "...............kkk...............",
+    "...............kk...............",
+    "...........kkkkkkkkkk...........",
+    ".........kwkkkkkkkkkkwk.........",
+    ".......kwwwkkkkkkkkkkwwwk.......",
+    "......kwwwwwwkkkkkkwwwwwwk......",
+    ".....wwwwwwwwwkkkkwwwwwwwww.....",
+    "....kwwwwwwwwwwwwwwwwwwwwwwk....",
+    "...kkkwwwwwwwwwwwwwwwwwwwwkkk...",
+    "...kkkwwwwwwwwwwwwwwwwwwwwkkk...",
+    "..kkkkwwwwwwwwwwwwwwwwwwwwkkkk..",
+    "..kkkkwwwwwwwwwwwwwwwwwwwwkkkk..",
+    ".kkkkkkwwwwwwwwkkwwwwwwwwkkkkkk.",
+    ".kkkkkkwwwwwwkkkkkkwwwwwwkkkkkk.",
+    ".kkkkkksswwwkkkkkkkkwwwsskkkkkk.",
+    ".kkkkkwwwskkkkkkkkkkkkswwwkkkkk.",
+    "kkkkkwwwwwkkkkkkkkkkkkwwwwwkkkkk",
+    "kwkwwwwwwwwkkkkkkkkkkwwwwwwwsksk",
+    ".wwwwwwwwwwkkkkkkkkkkwwwwwwwsss.",
+    ".wwwwwwwwwwkkkkkkkkkkwwwwwwwsss.",
+    ".kwwwwwwwwwwkkkkkkkkwwwwwwwwssk.",
+    ".kwwwwwwwwwwkkkkkkkkwwwwwwwsssk.",
+    "..wwwwwwwwwswwwwwwwwswwwwwwsss..",
+    "..kwwwwwwwwswwwwwwwwswwwwwsssk..",
+    "...wkkkkkkkwwwwwwwwwwkkkkkkks...",
+    "...kkkkkkkkwwwwwwwwwwkkkkkkkk...",
+    "....kkkkkkkkwwwwwwwwkkkkkkkk....",
+    ".....kkkkkkkwwwwwwwwkkkkkkk.....",
+    "......kkkkkkkwwwwwwkkkkkkk......",
+    ".......kkkkkksssssskkkkkk.......",
+    ".........kkksssssssskkk.........",
+    "...........kksssssskk...........",
+    "...............kk...............",
 };
 
-/// @brief Mark all tiles touched by an inclusive sprite or half-open UI rectangle.
+/// @brief Mark all tiles touched by a half-open sprite or UI rectangle.
 static void kct_guition_football_mark(kct_guition_football_scene *scene,
     kct_guition_football_rectangle rectangle)
 {
@@ -104,8 +103,8 @@ static kct_guition_football_rectangle kct_guition_football_bounds(
     const int y = football->y_position / KCT_FOOTBALL_POSITION_SCALE;
 
     return (kct_guition_football_rectangle){x - KCT_FOOTBALL_RADIUS,
-        y - KCT_FOOTBALL_RADIUS, x + KCT_FOOTBALL_RADIUS + 1,
-        y + KCT_FOOTBALL_RADIUS + 1};
+        y - KCT_FOOTBALL_RADIUS, x + KCT_FOOTBALL_RADIUS,
+        y + KCT_FOOTBALL_RADIUS};
 }
 
 /// @brief Update the count and both button enabled states.
@@ -120,7 +119,7 @@ static void kct_guition_football_mark_controls(kct_guition_football_scene *scene
 static bool kct_guition_football_spawn_available(const kct_guition_football_scene *scene,
     int32_t x_position, int32_t y_position)
 {
-    const int64_t diameter = 2LL * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int64_t diameter = (int64_t)KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
     for(size_t index = 0u; index < scene->football_count; index++) {
         const int64_t x_distance = (int64_t)scene->footballs[index].x_position - x_position;
         const int64_t y_distance = (int64_t)scene->footballs[index].y_position - y_position;
@@ -144,10 +143,10 @@ static bool kct_guition_football_find_spawn(const kct_guition_football_scene *sc
 
     // A finer fallback grid avoids introducing an overlapping ball into a crowded scene.
     const int grid_spacing_pixels = 8;
-    for(int y = KCT_FOOTBALL_RADIUS; y < KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_RADIUS;
+    for(int y = KCT_FOOTBALL_RADIUS; y <= KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_RADIUS;
         y += grid_spacing_pixels)
     {
-        for(int x = KCT_FOOTBALL_RADIUS; x < KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_RADIUS;
+        for(int x = KCT_FOOTBALL_RADIUS; x <= KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_RADIUS;
             x += grid_spacing_pixels)
         {
             const int32_t x_position = x * KCT_FOOTBALL_POSITION_SCALE;
@@ -177,10 +176,10 @@ bool kct_guition_football_scene_add(kct_guition_football_scene *scene)
     kct_guition_football candidate = {0};
     kct_guition_football *football = &candidate;
     football->x_position = (int32_t)(KCT_FOOTBALL_RADIUS +
-        (224u + sequence * 73u) % (KCT_FOOTBALL_WIDTH - 2u * KCT_FOOTBALL_RADIUS)) *
+        (224u + sequence * 73u) % (KCT_FOOTBALL_WIDTH - KCT_FOOTBALL_DIAMETER)) *
         KCT_FOOTBALL_POSITION_SCALE;
     football->y_position = (int32_t)(KCT_FOOTBALL_RADIUS +
-        (120u + sequence * 43u) % (KCT_FOOTBALL_HEIGHT - 2u * KCT_FOOTBALL_RADIUS)) *
+        (120u + sequence * 43u) % (KCT_FOOTBALL_HEIGHT - KCT_FOOTBALL_DIAMETER)) *
         KCT_FOOTBALL_POSITION_SCALE;
     football->x_velocity = (int32_t)(110u + (sequence % 7u) * 17u);
     football->y_velocity = (int32_t)(95u + (sequence % 5u) * 19u);
@@ -266,7 +265,7 @@ static void kct_guition_football_advance_axis(int32_t *position, int32_t *veloci
     int extent, uint64_t elapsed_microseconds)
 {
     const int32_t minimum = KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    const int32_t maximum = (extent - 1 - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t maximum = (extent - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
     int64_t next = (int64_t)*position + (int64_t)*velocity * (int64_t)elapsed_microseconds;
 
     while(next < minimum || next > maximum)
@@ -294,7 +293,7 @@ static void kct_guition_football_advance_axis(int32_t *position, int32_t *veloci
 static void kct_guition_football_constrain_axis(int32_t *position, int32_t *velocity, int extent)
 {
     const int32_t minimum = KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
-    const int32_t maximum = (extent - 1 - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t maximum = (extent - KCT_FOOTBALL_RADIUS) * KCT_FOOTBALL_POSITION_SCALE;
 
     if(*position <= minimum)
     {
@@ -317,7 +316,7 @@ static void kct_guition_football_constrain_axis(int32_t *position, int32_t *velo
 /// @brief Resolve one equal-mass circular contact using an elastic normal impulse.
 static bool kct_guition_football_collide(kct_guition_football *first, kct_guition_football *second)
 {
-    const int32_t diameter = 2 * KCT_FOOTBALL_RADIUS * KCT_FOOTBALL_POSITION_SCALE;
+    const int32_t diameter = KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_POSITION_SCALE;
     const int32_t x_distance = second->x_position - first->x_position;
     const int32_t y_distance = second->y_position - first->y_position;
 
@@ -330,7 +329,7 @@ static bool kct_guition_football_collide(kct_guition_football *first, kct_guitio
     const float x_pixels = (float)x_distance / KCT_FOOTBALL_POSITION_SCALE;
     const float y_pixels = (float)y_distance / KCT_FOOTBALL_POSITION_SCALE;
     const float squared_distance = x_pixels * x_pixels + y_pixels * y_pixels;
-    const float contact_distance = 2.0f * KCT_FOOTBALL_RADIUS;
+    const float contact_distance = (float)KCT_FOOTBALL_DIAMETER;
 
     if(squared_distance > contact_distance * contact_distance)
     {
