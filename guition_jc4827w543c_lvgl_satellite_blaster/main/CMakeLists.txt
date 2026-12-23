@@ -6,11 +6,11 @@
 
 idf_component_register(
     SRCS
-        "kct_guition_starlink_blaster_audio.c"
-        "kct_guition_starlink_blaster_sound.c"
-        "kct_guition_starlink_blaster_test.c"
-        "kct_guition_starlink_blaster_game.c"
-        "kct_guition_starlink_blaster_art.c"
+        "kct_guition_satellite_blaster_audio.c"
+        "kct_guition_satellite_blaster_sound.c"
+        "kct_guition_satellite_blaster_test.c"
+        "kct_guition_satellite_blaster_game.c"
+        "kct_guition_satellite_blaster_art.c"
     PRIV_REQUIRES
         kct_audio_devices
         freertos

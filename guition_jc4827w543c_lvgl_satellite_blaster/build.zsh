@@ -51,12 +51,12 @@ then
     mkdir -p -- "${host_directory}"
     "${CC:-cc}" -std=c17 "${host_optimization}" -g -Wall -Wextra -Werror -pedantic \
         -I"${script_directory}/main" \
-        "${script_directory}/main/kct_guition_starlink_blaster_game.c" \
-        "${script_directory}/host_tests/kct_guition_starlink_blaster_game_test.c" \
-        "${script_directory}/main/kct_guition_starlink_blaster_art.c" \
-        "${script_directory}/main/kct_guition_starlink_blaster_sound.c" \
-        -lm -o "${host_directory}/kct_guition_starlink_blaster_game_test"
-    "${host_directory}/kct_guition_starlink_blaster_game_test"
+        "${script_directory}/main/kct_guition_satellite_blaster_game.c" \
+        "${script_directory}/host_tests/kct_guition_satellite_blaster_game_test.c" \
+        "${script_directory}/main/kct_guition_satellite_blaster_art.c" \
+        "${script_directory}/main/kct_guition_satellite_blaster_sound.c" \
+        -lm -o "${host_directory}/kct_guition_satellite_blaster_game_test"
+    "${host_directory}/kct_guition_satellite_blaster_game_test"
     exit 0
 fi
 
@@ -133,7 +133,7 @@ idf.py -C "${script_directory}" -B "${build_directory}" \
     -D "SDKCONFIG=${build_directory}/sdkconfig" \
     -p "${serial_port}" flash
 
-printf '%s\n' 'Flash complete. Inspect Starlink Blaster and the touch controls.'
+printf '%s\n' 'Flash complete. Inspect Satellite Blaster and the touch controls.'
 
 if [ "${monitor}" = true ]
 then

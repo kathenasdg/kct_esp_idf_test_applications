@@ -1,17 +1,17 @@
-/// @file kct_guition_starlink_blaster_sound.c
+/// @file kct_guition_satellite_blaster_sound.c
 /// @brief Procedural thrusters, pulse lasers, impact noise and three-note cues.
 /// License: GPL-3.0-or-later
 
-#include "kct_guition_starlink_blaster_sound.h"
+#include "kct_guition_satellite_blaster_sound.h"
 
-static int kct_star_wave(uint32_t *phase, unsigned hz)
+static int kct_satellite_wave(uint32_t *phase, unsigned hz)
 {
-    *phase += hz * (UINT32_MAX / KCT_STAR_AUDIO_RATE);
+    *phase += hz * (UINT32_MAX / KCT_SATELLITE_AUDIO_RATE);
     const int ramp = (int)(*phase >> 19);
     return ramp < 4096 ? ramp - 2048 : 6143 - ramp;
 }
 
-void kct_star_sound_render(kct_star_sound_state *s, const kct_star_sound_command *c,
+void kct_satellite_sound_render(kct_satellite_sound_state *s, const kct_satellite_sound_command *c,
     int16_t *pcm, size_t frames)
 {
     if(c->shots != s->shots) s->shot_left = 3969;
@@ -29,11 +29,11 @@ void kct_star_sound_render(kct_star_sound_state *s, const kct_star_sound_command
         int sample = 0;
         if(c->engine && !c->muted && s->gain < 256) ++s->gain;
         if(!c->engine && s->gain > 0) --s->gain;
-        if(s->gain) sample += kct_star_wave(&s->engine, 89) * s->gain / 512;
+        if(s->gain) sample += kct_satellite_wave(&s->engine, 89) * s->gain / 512;
         if(s->shot_left)
         {
             const int left = --s->shot_left;
-            sample += kct_star_wave(&s->laser, 310 + left / 3) * left / 2400;
+            sample += kct_satellite_wave(&s->laser, 310 + left / 3) * left / 2400;
         }
         if(s->burst_left)
         {
@@ -46,7 +46,7 @@ void kct_star_sound_render(kct_star_sound_state *s, const kct_star_sound_command
             const int left = --s->cue_left;
             const unsigned note = left / 5292;
             const unsigned hz = c->descending ? 196 + 98 * note : 784 - 130 * note;
-            sample += kct_star_wave(&s->tone, hz) * (left % 5292) / 3600;
+            sample += kct_satellite_wave(&s->tone, hz) * (left % 5292) / 3600;
         }
         pcm[2*i] = pcm[2*i+1] = (int16_t)sample;
     }

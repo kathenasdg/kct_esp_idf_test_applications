@@ -1,4 +1,4 @@
-# Starlink Blaster
+# Satellite Blaster
 
 Pilot an orbital cleanup ship through five sectors. Shoot derelict satellites
 before they reach you. The flight model uses inertia, drag and a wrapping

@@ -43,7 +43,7 @@ if(NOT DEFINED ENV{IDF_PATH} OR NOT EXISTS "$ENV{IDF_PATH}/tools/cmake/project.c
 endif()
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(kct_guition_lvgl_starlink_blaster)
+project(kct_guition_lvgl_satellite_blaster)
 
 if(NOT IDF_TARGET STREQUAL "esp32s3")
     message(FATAL_ERROR "The Guition JC4827W543C test requires ESP32-S3.")

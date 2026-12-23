@@ -29,8 +29,8 @@ testing and troubleshooting.
 | [LVGL Football](guition_jc4827w543c_lvgl_football/README.md) | An independent LVGL version of the native bouncing-football test. |
 | [LVGL Prism Drop](guition_jc4827w543c_lvgl_prism_drop/README.md) | An original falling-block puzzle with mixed crystal pieces, colourful UI, animated row clears and evenly spaced touch arrows. |
 | [LVGL Rocket Simulator](guition_jc4827w543c_lvgl_rocket_simulator/README.md) | An educational LVGL simulation of fictional rocket fueling, launch, boost and vertical flight. |
+| [LVGL Satellite Blaster](guition_jc4827w543c_lvgl_satellite_blaster/README.md) | A colourful arcade game with multi-touch controls and sound effects. Pilot a spaceship and destroy 70 derelict satellites across five increasingly difficult levels. |
 | [LVGL SD Card Lab](guition_jc4827w543c_lvgl_sdcard_test/README.md) | An LVGL microSD mount/unmount and text write/read-back test. |
-| [LVGL Starlink Blaster](guition_jc4827w543c_lvgl_starlink_blaster/README.md) | A colourful arcade game with multi-touch controls and sound effects. Pilot a spaceship and destroy 70 derelict satellites across five increasingly difficult levels. |
 | [LVGL RF Observatory](guition_jc4827w543c_lvgl_wireless_monitor/README.md) | An LVGL dashboard for Wi-Fi and ESP-NOW discovery, with Bluetooth frequency reference grids. |
 | [LVGL Witch Pumpkin Shy](guition_jc4827w543c_lvgl_witch_pumpkin_shy/README.md) | A Halloween-themed LVGL aiming game in which a witch casts lightning at pumpkins. |
 | [Penalty Shootout](guition_jc4827w543c_penalty_shootout/README.md) | A two-player touchscreen penalty shootout rendered in native RGB565. |
