@@ -40,7 +40,7 @@ do
     esac
 done
 
-build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/.build${profile_suffix}"}
+build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/${firmware_build_directory_name}"}
 
 if [ -z "${IDF_PATH:-}" ] || ! command -v idf.py >/dev/null 2>&1 || ! command -v python >/dev/null 2>&1
 then

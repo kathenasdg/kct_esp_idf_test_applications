@@ -1,8 +1,18 @@
 # Local firmware and host test build files.
-.build/
-.host-build/
 build/
+build-release/
+host-build/
+host-build-release/
+build-no-bt/
 managed_components/
+
+# Legacy build folders (ignored until cleaned).
+.build/
+.build-release/
+.host-build/
+.host-build-release/
+.build-no-bt/
+
 dependencies.lock
 sdkconfig
 sdkconfig.old

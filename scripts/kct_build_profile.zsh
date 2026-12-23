@@ -24,6 +24,9 @@ kct_select_build_profile()
             return 2
             ;;
     esac
+
+    firmware_build_directory_name="build${profile_suffix}"
+    host_build_directory_name="host-build${profile_suffix}"
 }
 
 # End of file.

@@ -62,8 +62,8 @@ Source the ESP-IDF environment (`export.sh`) and change to the application direc
 
 | Build profile | Optimisation | Build directory |
 | --- | --- | --- |
-| Debug (default) | `-Og -g` | `.build/` |
-| Balanced release | `-O2 -g` | `.build-release/` |
+| Debug (default) | `-Og -g` | `build/` |
+| Balanced release | `-O2 -g` | `build-release/` |
 
 ```sh
 ./build.zsh --build-only

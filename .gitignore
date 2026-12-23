@@ -1,14 +1,14 @@
-# Hidden folders.
-.build/
-.build-release/
-.host-build/
-.host-build-release/
+# Generated build folders.
+build/
+build-release/
+host-build/
+host-build-release/
+build-no-bt/
+managed_components/
+
+# Tool-managed hidden folders.
 .vscode/
 .VCCodeCounter/
-
-# Folders
-build/
-managed_components/
 
 # Hidden files.
 .DS_Store

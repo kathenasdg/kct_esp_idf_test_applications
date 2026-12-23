@@ -42,7 +42,7 @@ do
     esac
 done
 
-build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/.build${profile_suffix}"}
+build_directory=${KCT_HARDWARE_TEST_BUILD_DIR:-"${script_directory}/${firmware_build_directory_name}"}
 
 # Native logic tests do not need ESP-IDF, a USB port or the device.
 if [ "${host_test}" = true ]
@@ -53,7 +53,7 @@ then
         printf '%s\n' 'Keep kct_esp_idf_core_components next to kct_esp_idf_test_applications.' >&2
         exit 1
     fi
-    host_directory="${script_directory}/.host-build${profile_suffix}"
+    host_directory="${script_directory}/${host_build_directory_name}"
     mkdir -p -- "${host_directory}"
     "${CC:-cc}" -std=c17 "${host_optimization}" -g -Wall -Wextra -Werror -pedantic \
         -I"${script_directory}/main" \

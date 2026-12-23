@@ -69,8 +69,8 @@ directory.
 
 | Build profile | Optimisation | Build directory |
 | --- | --- | --- |
-| Debug (default) | `-Og -g` | `.build/` |
-| Balanced release | `-O2 -g` | `.build-release/` |
+| Debug (default) | `-Og -g` | `build/` |
+| Balanced release | `-O2 -g` | `build-release/` |
 
 ```sh
 ./build.zsh --build-only

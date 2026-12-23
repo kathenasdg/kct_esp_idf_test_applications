@@ -55,8 +55,8 @@ Source the ESP-IDF environment (`export.sh`) and change to the application direc
 
 | Build profile | Optimisation | Build directory |
 | --- | --- | --- |
-| Debug (default) | `-Og -g` | `.build/` |
-| Balanced release | `-O2 -g` | `.build-release/` |
+| Debug (default) | `-Og -g` | `build/` |
+| Balanced release | `-O2 -g` | `build-release/` |
 
 ```sh
 ./build.zsh --build-only
@@ -179,7 +179,7 @@ performance. Run the hardware checklist separately.
   directory. CMake rejects configurations with `CONFIG_BT_ENABLED` set.
 
   ```sh
-  KCT_HARDWARE_TEST_BUILD_DIR="$PWD/.build-no-bt" ./build.zsh --build-only
+  KCT_HARDWARE_TEST_BUILD_DIR="$PWD/build-no-bt" ./build.zsh --build-only
   ```
 
 - **Missing country selection menu:** expected with this checkout. The radio uses `01` if the symbol

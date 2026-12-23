@@ -55,8 +55,8 @@ Source the ESP-IDF environment (`export.sh`) and change to the application direc
 
 | Build profile | Optimisation | Build directory |
 | --- | --- | --- |
-| Debug (default) | `-Og -g` | `.build/` |
-| Balanced release | `-O2 -g` | `.build-release/` |
+| Debug (default) | `-Og -g` | `build/` |
+| Balanced release | `-O2 -g` | `build-release/` |
 
 ```sh
 ./build.zsh --build-only
@@ -151,7 +151,7 @@ This is software recovery from reported controller or filesystem errors. It cann
 supply-voltage dips or hardware resets on card insertion and it cannot detect a silently failed
 panel with no reported bus error. If the MCU reboots or the display still blanks, capture the serial
 log through the removal/reinsertion sequence using `./build.zsh --port PORT --monitor` when
-flashing, or `idf.py -B .build -p PORT monitor` for an already-flashed debug build. Use the actual
+flashing, or `idf.py -B build -p PORT monitor` for an already-flashed debug build. Use the actual
 port and profile's build directory. Do not disable brownout protection.
 
 ## Test procedure

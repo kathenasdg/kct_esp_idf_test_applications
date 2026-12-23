@@ -22,7 +22,7 @@ Source ESP-IDF's `export.sh`, then run the following from this application direc
 ```
 
 Debug (`-Og -g`) is the default; balanced release (`-O2 -g`) is optional. The profiles use separate
-`.build` and `.build-release` directories and SDK configurations. To build and flash the verified
+`build` and `build-release` directories and SDK configurations. To build and flash the verified
 connected board:
 
 ```sh

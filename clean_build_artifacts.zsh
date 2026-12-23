@@ -16,7 +16,7 @@ green_text='\033[32m'
 end_colour_text='\033[0m'
 
 # If script run with 'sh', inform to execute directly or invoke with 'zsh'.
-if ! [ "$ZSH_VERSION" ]
+if ! [ "${ZSH_VERSION:-}" ]
 then
     printf "\n%b=== WARNING ===%b\n" "${yellow_text}" "${end_colour_text}"
     printf "\nPlease do not use %bsh%b to run this script %b%s%b. Run directly \
@@ -30,25 +30,31 @@ fi
 
 cd -- "$(dirname -- "$0")"
 
-find . -type d \( \
+# Remove current build folders and leftovers from the old hidden layout.
+# Do not descend into generated trees or Git's internal metadata.
+find . -name ".git" -prune -o -type d \( \
+    -name "build" -o \
+    -name "build-release" -o \
+    -name "host-build" -o \
+    -name "host-build-release" -o \
+    -name "build-no-bt" -o \
     -name ".build" -o \
     -name ".build-release" -o \
-    -name "build" -o \
-    -name "managed_components" \
-\) -prune -print -exec rm -R -- {} +
-
-find . -type d \( \
-    -name "build" -o \
+    -name ".host-build" -o \
+    -name ".host-build-release" -o \
+    -name ".build-no-bt" -o \
     -name "managed_components" \
 \) -prune -print -exec rm -rf -- {} +
 
-find . -type f \( \
+find . -name ".git" -prune -o -type f \( \
     -name "dependencies.lock" -o \
     -name "sdkconfig" -o \
     -name "sdkconfig.old" -o \
     -name "sdkconfig.release" -o \
     -name "sdkconfig.release.old" -o \
+    -name "sdkconfig.debug" -o \
+    -name "sdkconfig.debug.old" -o \
     -name ".DS_Store" \
-\) -print -delete
+\) -print -exec rm -f -- {} +
 
 # End of file.

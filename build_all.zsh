@@ -34,7 +34,7 @@ then
 fi
 
 # An optional separate build root permits clean regression builds without disturbing
-# the normal per-application .build directories. Never share a CMake cache across apps.
+# the normal per-application build directories. Never share a CMake cache across apps.
 build_root=${KCT_HARDWARE_TEST_BUILD_ROOT:-}
 if [ -n "${build_root}" ]
 then
@@ -56,7 +56,7 @@ do
     then
         build_directory="${build_root}/${application_name}${profile_suffix}"
     else
-        build_directory="${application_directory}/.build${profile_suffix}"
+        build_directory="${application_directory}/${firmware_build_directory_name}"
     fi
     mkdir -p -- "${build_directory}"
     printf '\n=== Building %s (%s) ===\n' "${application_name}" "${build_profile}"
