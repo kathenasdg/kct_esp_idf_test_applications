@@ -41,6 +41,18 @@ testing and troubleshooting.
 Debug is the default build profile; balanced release is optional. The repository's `build_all.zsh`
 discovers all applications. See each README for individual build and hardware test instructions.
 
+## Support
+
+Releases of the KCT Framework comes in a few forms.
+
+- `production` branch - Should build and be useable, but has developer support only and only in as
+  much the developer has time to do so. No support of a product be that Free and Open Source
+  Software (FOSS) or commercial will be entered into when based on the branch.
+- `tags` and `releases` - Will be supported as much as I am able. These releases will be supported
+  for a period of one year unless marked as a Long Term Support (LTS) which will be supported for
+  5 years from the date of release.
+- Other support options will be entered into upon written agreement.
+
 ## Licence
 
 GPL-3.0-or-later.
