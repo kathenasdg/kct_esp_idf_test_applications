@@ -168,25 +168,58 @@ static void kct_guition_colour_card_test_version(void)
     puts(displayed);
 }
 
-int main(void)
+/// @brief Check full-frame equivalence across strip boundaries, including short final strips.
+static void kct_guition_colour_card_test_strips(void)
 {
+    const unsigned int width = KCT_COLOUR_CARD_WIDTH;
+    const unsigned int height = KCT_COLOUR_CARD_HEIGHT;
+    static const unsigned int sizes[] = {1, 2, 4, 8, 16, 17, 31, KCT_COLOUR_CARD_HEIGHT};
     storage[0] = 0x1234u;
     storage[KCT_COLOUR_CARD_PIXELS + 1u] = 0x5678u;
     pixels[0] = 0xabcdu;
-
-    assert(!kct_guition_colour_card_render(NULL, KCT_COLOUR_CARD_PIXELS));
-    assert(!kct_guition_colour_card_render(pixels, KCT_COLOUR_CARD_PIXELS - 1u));
+    assert(!kct_guition_colour_card_render(NULL, width, 0, 1));
+    assert(!kct_guition_colour_card_render(pixels, width - 1, 0, 1));
+    assert(!kct_guition_colour_card_render(pixels, width, 0, 0));
+    assert(!kct_guition_colour_card_render(pixels, width, height, 1));
+    assert(!kct_guition_colour_card_render(pixels, SIZE_MAX, height - 1, 2));
+    assert(!kct_guition_colour_card_render(pixels, SIZE_MAX, 1, UINT32_MAX));
     assert(pixels[0] == 0xabcdu);
 
-    assert(kct_guition_colour_card_render(pixels, KCT_COLOUR_CARD_PIXELS));
-    assert(storage[0] == 0x1234u && storage[KCT_COLOUR_CARD_PIXELS + 1u] == 0x5678u);
+    for(size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i)
+    {
+        for(unsigned int j = 0; j < KCT_COLOUR_CARD_PIXELS; ++j) pixels[j] = 0x10a2u;
+        for(unsigned int y = 0; y < height; y += sizes[i])
+        {
+            const unsigned int rows = sizes[i] < height - y ? sizes[i] : height - y;
+            uint16_t *strip = pixels + y * width;
+            const uint16_t guard = strip[rows * width];
+            assert(kct_guition_colour_card_render(strip, rows * width, y, rows));
+            assert(strip[rows * width] == guard);
+        }
+        // FNV-1a over numeric RGB565 values from the archive's original renderer.
+        uint32_t checksum = 2166136261u;
+        for(unsigned int j = 0; j < KCT_COLOUR_CARD_PIXELS; ++j)
+        {
+            checksum = (checksum ^ pixels[j]) * 16777619u;
+        }
+        assert(checksum == 0xe0e6deaau);
+        assert(storage[0] == 0x1234u && storage[KCT_COLOUR_CARD_PIXELS + 1u] == 0x5678u);
+    }
+}
 
+int main(void)
+{
+    kct_guition_colour_card_test_strips();
     kct_guition_colour_card_test_bars();
     kct_guition_colour_card_test_ramps();
     kct_guition_colour_card_test_details();
     kct_guition_colour_card_test_version();
 
-    puts("RGB565 colour bars, ramps, geometry, memory bounds and version integration: PASS.");
+    // Different caption pixels on adjacent rows must survive repeated ramp lines.
+    pixels[KCT_COLOUR_CARD_WIDTH + 10] = 0x1234;
+    assert(kct_guition_colour_card_render(pixels, 2 * KCT_COLOUR_CARD_WIDTH, KCT_COLOUR_CARD_RAMP_Y, 2));
+    assert(pixels[KCT_COLOUR_CARD_WIDTH + 10] == 0x1234);
+    puts("RGB565 strips, bars, ramps, geometry, memory bounds and version integration: PASS.");
     return 0;
 }
 

@@ -39,10 +39,9 @@ enum
     KCT_COLOUR_CARD_DETAIL_PITCH = 118
 };
 
-/// @brief Generate a complete native RGB565 test card, without scaling or external assets.
-/// @param pixels Caller-owned buffer of at least KCT_COLOUR_CARD_PIXELS uint16_t values.
-/// @param capacity Capacity in pixels, not bytes.
-/// @return True on success; false for a null or undersized buffer.
-bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity);
+/// @brief Overlay diagnostics on full-width native RGB565 rows already painted by LVGL.
+/// @param capacity Number of available pixels. Margins and caption areas are preserved.
+bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned int first,
+    unsigned int rows);
 
 // End of file.

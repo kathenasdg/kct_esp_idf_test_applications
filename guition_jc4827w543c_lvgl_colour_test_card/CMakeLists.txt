@@ -34,6 +34,8 @@ set(KCT_ENABLE_WIRELESS_CHECKS OFF CACHE BOOL "Wireless checks" FORCE)
 set(KCT_ENABLE_EXECUTION_PROFILING OFF CACHE BOOL "Execution profiling" FORCE)
 set(KCT_DISPLAY_NATIVE_ASYNC OFF CACHE BOOL "Native asynchronous transfers" FORCE)
 
+# Use the framework size profile for LVGL, keeping the application profile independent.
+set(KCT_GRAPHICS_COMPILER_OPTIMIZATION "size" CACHE STRING "LVGL compilation preference")
 set(KCT_LVGL_ASYNC_FLUSH OFF CACHE BOOL "Synchronous LVGL flushes" FORCE)
 set(KCT_LVGL_INTERNAL_FIRST OFF CACHE BOOL "Prefer PSRAM for LVGL drawing" FORCE)
 

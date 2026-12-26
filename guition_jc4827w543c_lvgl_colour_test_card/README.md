@@ -94,13 +94,6 @@ The header displays the full KCT Framework name and version in the top-right cor
 `kct_framework_version_format_name()`. The application does not hard-code the release date or revision.
 Rebuilding after an update to the core version constant updates this displayed value automatically.
 
-The card is generated once in a 261,120-byte native RGB565 image buffer (480 x 272 x 2 bytes)
-allocated in PSRAM and drawn by LVGL at its original size, without scaling, alpha blending or colour
-correction. LVGL labels are confined to reserved margins around the patterns. The KCT framework
-owns and manages the display transport and the LVGL draw buffer separately. After the first frame,
-only ordinary LVGL timers are processed; the test card does not animate or repeatedly regenerate its
-pixels. One complete repaint is attempted after a reported synchronous display transfer error.
-
 This is a visual hardware diagnostic, not a colorimetric measurement, official broadcast reference
 pattern, gamma calibration or guarantee of panel accuracy.
 
@@ -128,7 +121,8 @@ Run independently of the device and ESP-IDF using a native C compiler:
 ./build.zsh --balanced-release --host-test
 ```
 
-Native tests exercise pixel values, channel code coverage, frame geometry, small buffer rejection,
+Native tests check eight strip sizes against the original full-frame checksum. They exercise
+pixel values, channel code coverage, frame geometry, small buffer rejection,
 memory boundaries and integration with the real framework version formatter. They do not exercise
 actual LVGL rendering, panel transmission or hardware colour reproduction.
 
