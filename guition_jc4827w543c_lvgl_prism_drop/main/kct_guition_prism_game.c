@@ -3,6 +3,8 @@
 ///
 /// @brief Deterministic bag, movement, collisions, row clears and game timing.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

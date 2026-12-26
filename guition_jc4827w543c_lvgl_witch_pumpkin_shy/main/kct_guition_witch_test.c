@@ -3,6 +3,8 @@
 ///
 /// @brief LVGL witch pumpkin blast on the Guition JC4827W543C.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

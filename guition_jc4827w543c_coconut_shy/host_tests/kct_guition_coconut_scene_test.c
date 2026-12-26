@@ -3,6 +3,8 @@
 ///
 /// @brief Native regression tests for coconut shy mechanics, touch and rendering.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

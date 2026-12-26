@@ -3,6 +3,8 @@
 ///
 /// @brief Define the slalom course, skier, controls and rendering functions.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

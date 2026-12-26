@@ -1,7 +1,15 @@
+///
 /// @file kct_guition_football_scene.h
+///
 /// @brief Football positions, velocities and collisions.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
+
 #pragma once
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

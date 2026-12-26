@@ -1,11 +1,17 @@
 ///
 /// @file kct_guition_lvgl_test.c
+///
 /// @brief Native terminal and completed-refresh FPS regression checks.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "kct_guition_lvgl_terminal.h"
 #include "kct_lvgl_system_fps_meter.h"
 

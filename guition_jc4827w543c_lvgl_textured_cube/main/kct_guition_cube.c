@@ -2,6 +2,9 @@
 /// @file kct_guition_cube.c
 ///
 /// @brief Allocation-free orthographic texture mapping with integer arithmetic.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

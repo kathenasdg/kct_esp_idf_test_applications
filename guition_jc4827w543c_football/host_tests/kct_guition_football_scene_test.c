@@ -3,6 +3,8 @@
 ///
 /// @brief Verify football movement, collisions, input, FPS and dirty-tile compositing natively.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

@@ -3,6 +3,8 @@
 ///
 /// @brief Move and collide football sprites, track completed frames and render changed RGB565 tiles.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

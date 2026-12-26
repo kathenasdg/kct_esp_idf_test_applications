@@ -3,6 +3,8 @@
 ///
 /// @brief Integer PCM synthesis for charging, lightning and pumpkin impacts.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

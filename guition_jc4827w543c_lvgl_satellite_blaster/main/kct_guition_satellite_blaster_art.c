@@ -1,6 +1,12 @@
+///
 /// @file kct_guition_satellite_blaster_art.c
+///
 /// @brief Original orbital scenery, solar arrays and rotating interceptor.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #include <math.h>
 #include <string.h>

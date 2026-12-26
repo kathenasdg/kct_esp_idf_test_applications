@@ -2,6 +2,9 @@
 /// @file kct_guition_lvgl_textured_cube.c
 ///
 /// @brief Guition JC4827W543C LVGL textured cube and two touch rotation sliders.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

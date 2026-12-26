@@ -1,7 +1,16 @@
+///
+/// @file kct_guition_football_scene_test.c
+///
 /// @brief Native tests for the retained football physics.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
+
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "kct_guition_football_scene.h"
 
 /// @brief Check a condition in Debug and Release builds without assertion macros.

@@ -2,6 +2,9 @@
 /// @file kct_guition_cube.h
 ///
 /// @brief Fixed-point textured cube renderer, independent of ESP-IDF and LVGL.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

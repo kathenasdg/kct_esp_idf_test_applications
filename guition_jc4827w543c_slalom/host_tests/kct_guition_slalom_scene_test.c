@@ -3,6 +3,8 @@
 ///
 /// @brief Test slalom courses, steering, falls, timing, rendering and audio.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

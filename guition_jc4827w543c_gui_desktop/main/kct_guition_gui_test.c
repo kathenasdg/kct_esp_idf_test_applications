@@ -3,6 +3,8 @@
 ///
 /// @brief Exercise the Guition NV3041A display, GT911 touch and hardware-backed timing.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

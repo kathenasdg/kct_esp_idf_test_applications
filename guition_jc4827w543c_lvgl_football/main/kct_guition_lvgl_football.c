@@ -1,14 +1,22 @@
+///
 /// @file kct_guition_lvgl_football.c
+///
 /// @brief LVGL football animation and touch controls for the Guition JC4827W543C.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
+
 #include "driver/i2c_master.h"
 #include "esp_err.h"
 #include "esp_heap_caps.h"
 #include "esp_memory_utils.h"
+
 #include "kct_device_configuration.h"
 #include "kct_device_session.h"
 #include "kct_lvgl_system.h"

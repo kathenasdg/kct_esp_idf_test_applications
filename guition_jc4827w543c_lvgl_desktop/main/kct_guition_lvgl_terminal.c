@@ -3,6 +3,8 @@
 ///
 /// @brief Safe, bounded desktop commands without arbitrary shell execution.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

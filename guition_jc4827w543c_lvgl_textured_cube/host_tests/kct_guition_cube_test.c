@@ -2,6 +2,9 @@
 /// @file kct_guition_cube_test.c
 ///
 /// @brief Host tests for projection, texture addressing and pixel buffer boundaries.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

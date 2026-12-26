@@ -3,6 +3,8 @@
 ///
 /// @brief Hardware-independent coconut shy game and RGB565 renderer.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

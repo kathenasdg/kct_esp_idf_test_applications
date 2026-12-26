@@ -1,6 +1,12 @@
+///
 /// @file kct_guition_satellite_blaster_sound.c
+///
 /// @brief Procedural thrusters, pulse lasers, impact noise and three-note cues.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #include "kct_guition_satellite_blaster_sound.h"
 

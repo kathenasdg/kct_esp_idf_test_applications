@@ -3,6 +3,8 @@
 ///
 /// @brief Native RGB565 artwork for the LVGL backdrop, board and preview.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

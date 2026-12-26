@@ -3,6 +3,8 @@
 ///
 /// @brief Application-local recovery policy for transient display and input faults.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

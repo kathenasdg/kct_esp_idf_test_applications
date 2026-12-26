@@ -3,6 +3,8 @@
 ///
 /// @brief Native tests of game rules, timing and RGB565 artwork.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

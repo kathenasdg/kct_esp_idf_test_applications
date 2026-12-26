@@ -3,6 +3,8 @@
 ///
 /// @brief Host tests using a fake KCT storage facade; no real card is accessed.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

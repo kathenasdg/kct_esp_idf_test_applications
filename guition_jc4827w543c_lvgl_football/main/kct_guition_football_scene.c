@@ -1,9 +1,16 @@
+///
 /// @file kct_guition_football_scene.c
+///
 /// @brief Original football physics, independent of LVGL and hardware.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #include <math.h>
 #include <string.h>
+
 #include "kct_guition_football_scene.h"
 
 /// @brief Check for an occupied spawn location using the circular sprite footprint.

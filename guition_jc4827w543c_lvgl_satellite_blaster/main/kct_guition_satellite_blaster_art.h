@@ -1,6 +1,12 @@
+///
 /// @file kct_guition_satellite_blaster_art.h
+///
 /// @brief RGB565 canvas artwork.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #pragma once
 #include "kct_guition_satellite_blaster_game.h"

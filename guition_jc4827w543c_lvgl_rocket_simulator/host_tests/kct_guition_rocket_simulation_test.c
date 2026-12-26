@@ -3,6 +3,8 @@
 ///
 /// @brief Native tests for rocket state transitions, SI physics and time integration.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

@@ -3,6 +3,8 @@
 ///
 /// @brief Native LVGL 9 black-and-gold desktop and hardware integration test.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

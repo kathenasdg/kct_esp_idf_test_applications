@@ -3,6 +3,8 @@
 ///
 /// @brief Sector layouts, swept collision, paddle steering, scoring and lives.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

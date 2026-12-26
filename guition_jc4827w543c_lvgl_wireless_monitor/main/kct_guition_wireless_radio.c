@@ -3,6 +3,8 @@
 ///
 /// @brief Passive protocol discovery and bounded cross-task metadata delivery.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

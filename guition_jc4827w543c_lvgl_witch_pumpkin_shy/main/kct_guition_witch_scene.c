@@ -3,6 +3,8 @@
 ///
 /// @brief Hardware-independent witch pumpkin blast gameplay.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

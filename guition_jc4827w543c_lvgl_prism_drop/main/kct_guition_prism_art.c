@@ -3,6 +3,8 @@
 ///
 /// @brief Original jewel-like block art, landing outlines and animated row sweeps.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

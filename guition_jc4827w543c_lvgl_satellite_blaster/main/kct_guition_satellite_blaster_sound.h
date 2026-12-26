@@ -1,6 +1,12 @@
+///
 /// @file kct_guition_satellite_blaster_sound.h
+///
 /// @brief Stereo synthesizer for the Guition board.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #pragma once
 

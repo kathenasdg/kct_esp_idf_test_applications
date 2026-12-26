@@ -3,6 +3,8 @@
 ///
 /// @brief Define the stereo PCM sound generator and its buffer requirements.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

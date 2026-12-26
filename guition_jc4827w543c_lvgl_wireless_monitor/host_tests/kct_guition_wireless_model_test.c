@@ -3,6 +3,8 @@
 ///
 /// @brief Native regression tests for wireless metadata and frequency mapping.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

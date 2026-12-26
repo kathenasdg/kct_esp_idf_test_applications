@@ -3,6 +3,8 @@
 ///
 /// @brief Original RGB565 nebula art and arcade colour palette.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

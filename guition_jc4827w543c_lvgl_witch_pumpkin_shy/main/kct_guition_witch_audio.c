@@ -3,6 +3,8 @@
 ///
 /// @brief Keep blocking I2S transfers outside the LVGL owner task.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

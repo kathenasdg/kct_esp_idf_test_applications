@@ -3,6 +3,8 @@
 ///
 /// @brief Generate ski turns, falls and crowd-like cheering without audio files.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

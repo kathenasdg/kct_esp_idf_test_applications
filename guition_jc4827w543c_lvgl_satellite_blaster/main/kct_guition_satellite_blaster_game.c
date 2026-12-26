@@ -1,9 +1,16 @@
+///
 /// @file kct_guition_satellite_blaster_game.c
+///
 /// @brief Fixed 10 ms steps. Positions in pixels, velocities in pixels per second.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #include <math.h>
 #include <string.h>
+
 #include "kct_guition_satellite_blaster_game.h"
 
 const kct_satellite_sector kct_satellite_sectors[KCT_SATELLITE_LEVELS] =

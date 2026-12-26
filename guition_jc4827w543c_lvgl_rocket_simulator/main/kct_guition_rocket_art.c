@@ -1,7 +1,9 @@
 ///
 /// @file kct_guition_rocket_art.c
 ///
-/// @brief Original generated rocket sprites (tools/generate_art.py).
+/// @brief Original generated rocket sprites.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
 ///
 /// License: GPL-3.0-or-later
 ///

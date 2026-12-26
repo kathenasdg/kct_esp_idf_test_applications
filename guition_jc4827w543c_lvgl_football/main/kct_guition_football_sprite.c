@@ -1,7 +1,15 @@
+///
 /// @file kct_guition_football_sprite.c
+///
 /// @brief 32 x 32 football art as a shared LVGL image in flash.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
+
 #include "lvgl.h"
+
 #include "kct_guition_football_scene.h"
 
 // ARGB8888 pixels are stored in B, G, R, A order on the ESP32-S3.
@@ -9,6 +17,7 @@
 #define K 0x10, 0x10, 0x10, 0xff
 #define W 0xff, 0xff, 0xff, 0xff
 #define S 0xad, 0xae, 0xad, 0xff
+
 _Alignas(4) static const uint8_t football_pixels[] = {
     T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, K, K, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T,
     T, T, T, T, T, T, T, T, T, T, T, K, K, K, K, K, K, K, K, K, K, T, T, T, T, T, T, T, T, T, T, T,

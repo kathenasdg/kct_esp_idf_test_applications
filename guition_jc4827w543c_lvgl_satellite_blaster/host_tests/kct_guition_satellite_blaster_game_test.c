@@ -1,6 +1,12 @@
+///
 /// @file kct_guition_satellite_blaster_game_test.c
+///
 /// @brief Exercise all sectors with simulated touch input and render into guarded buffers.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
+///
 
 #include <assert.h>
 #include <math.h>

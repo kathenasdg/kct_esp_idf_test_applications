@@ -3,6 +3,8 @@
 ///
 /// @brief Fixed-step educational rocket ascent, propulsion, drag and gravity.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

@@ -3,6 +3,8 @@
 ///
 /// @brief Initialise the hardware and run the Invasion game.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

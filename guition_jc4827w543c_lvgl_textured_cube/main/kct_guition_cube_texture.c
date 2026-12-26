@@ -2,6 +2,9 @@
 /// @file kct_guition_cube_texture.c
 ///
 /// @brief Shared RGB565 Kathenas logo texture, generated from the supplied WebP.
+///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later (code); original artwork retained as supplied.
 ///
 
