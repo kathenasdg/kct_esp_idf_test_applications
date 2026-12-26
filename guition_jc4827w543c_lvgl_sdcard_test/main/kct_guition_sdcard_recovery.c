@@ -3,6 +3,8 @@
 ///
 /// @brief Input filtering and bounded display recovery decisions.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 

@@ -3,6 +3,8 @@
 ///
 /// @brief Execute SD-card lifecycle and verified text-file writes.
 ///
+/// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
+///
 /// License: GPL-3.0-or-later
 ///
 
