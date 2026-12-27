@@ -116,7 +116,9 @@ bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene, kct_gu
 
                 *rectangle = (kct_guition_gui_rectangle)
                 {
-                    x * KCT_GUI_TILE_WIDTH, y * KCT_GUI_TILE_HEIGHT, end * KCT_GUI_TILE_WIDTH,
+                    x * KCT_GUI_TILE_WIDTH,
+                    y * KCT_GUI_TILE_HEIGHT,
+                    end * KCT_GUI_TILE_WIDTH,
                     (y + 1) * KCT_GUI_TILE_HEIGHT
                 };
 
