@@ -138,8 +138,7 @@ static void test_walls_and_paddle(void)
     assert(game.velocity_x > 0.0f && game.velocity_y < 0.0f && game.chain == 0u);
 }
 
-static void hit_from_below(kct_guition_escapism_game *game, unsigned int row, unsigned int column,
-    uint64_t now)
+static void hit_from_below(kct_guition_escapism_game *game, unsigned int row, unsigned int column, uint64_t now)
 {
     const kct_guition_escapism_rectangle rect = kct_guition_escapism_brick_rectangle(row, column);
     game->ball_x = rect.x + rect.width / 2.0f;
@@ -290,8 +289,7 @@ static void test_stress(void)
                     {
                         continue;
                     }
-                    const kct_guition_escapism_rectangle rect =
-                        kct_guition_escapism_brick_rectangle(row, column);
+                    const kct_guition_escapism_rectangle rect = kct_guition_escapism_brick_rectangle(row, column);
                     const float radius = KCT_ESCAPISM_BALL_RADIUS - 0.01f;
                     assert(game.ball_x + radius <= rect.x || game.ball_x - radius >= rect.x + rect.width ||
                         game.ball_y + radius <= rect.y || game.ball_y - radius >= rect.y + rect.height);

@@ -28,6 +28,7 @@ void witch_sound_render(witch_sound_state *s, const witch_sound_command *c, int1
         FIRE_FRAMES = WITCH_AUDIO_RATE * 36 / 100,
         HIT_FRAMES = WITCH_AUDIO_RATE * 24 / 100
     };
+
     if(s->noise == 0u)
     {
         s->noise = 0x6d2b79f5u;
@@ -75,17 +76,14 @@ void witch_sound_render(witch_sound_state *s, const witch_sound_command *c, int1
             if(s->fire_left)
             {
                 const unsigned age = FIRE_FRAMES - s->fire_left;
-                const int envelope = (int)((uint64_t)s->fire_left * s->fire_left *
-                    19000u / FIRE_FRAMES / FIRE_FRAMES);
-                const int crack = age < WITCH_AUDIO_RATE / 35 ? noise :
-                    (noise / 3 + s->filtered_noise * 2 / 3);
+                const int envelope = (int)((uint64_t)s->fire_left * s->fire_left * 19000u / FIRE_FRAMES / FIRE_FRAMES);
+                const int crack = age < WITCH_AUDIO_RATE / 35 ? noise : (noise / 3 + s->filtered_noise * 2 / 3);
                 sample += crack * envelope / 32768 + triangle(s->rumble_phase) * envelope / 65536;
                 s->fire_left--;
             }
             if(s->hit_left)
             {
-                const int env = (int)((uint64_t)s->hit_left * s->hit_left *
-                    12000u / HIT_FRAMES / HIT_FRAMES);
+                const int env = (int)((uint64_t)s->hit_left * s->hit_left * 12000u / HIT_FRAMES / HIT_FRAMES);
                 sample += (noise / 2 + s->filtered_noise / 2) * env / 32768;
                 s->hit_left--;
             }

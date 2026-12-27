@@ -80,8 +80,7 @@ unsigned int kct_guition_rocket_boost_percent(const kct_guition_rocket_simulatio
     return (unsigned int)lround(100.0 * simulation->boost_propellant_kg / boost_capacity_kg);
 }
 
-void kct_guition_rocket_simulation_initialize(kct_guition_rocket_simulation *simulation,
-    uint64_t now_microseconds)
+void kct_guition_rocket_simulation_initialize(kct_guition_rocket_simulation *simulation, uint64_t now_microseconds)
 {
     memset(simulation, 0, sizeof(*simulation));
     simulation->phase = KCT_ROCKET_EMPTY;
@@ -128,8 +127,8 @@ bool kct_guition_rocket_simulation_command(kct_guition_rocket_simulation *simula
                 return true;
             }
 
-            if(simulation->phase == KCT_ROCKET_POWERED && !simulation->boost_active &&
-                !simulation->boost_separated && simulation->boost_propellant_kg > 0.0)
+            if(simulation->phase == KCT_ROCKET_POWERED && !simulation->boost_active && !simulation->boost_separated &&
+                simulation->boost_propellant_kg > 0.0)
             {
                 simulation->boost_active = true;
                 simulation->boost_armed = true;
@@ -151,8 +150,7 @@ bool kct_guition_rocket_simulation_command(kct_guition_rocket_simulation *simula
 }
 
 /// @brief Consume no more than the remaining propellant and return mean step thrust.
-static double kct_guition_rocket_burn(double *propellant_kg, double thrust_n,
-    double specific_impulse_s)
+static double kct_guition_rocket_burn(double *propellant_kg, double thrust_n, double specific_impulse_s)
 {
     const double effective_exhaust_velocity = specific_impulse_s * standard_gravity;
     const double requested_kg = thrust_n * step_seconds / effective_exhaust_velocity;
@@ -167,13 +165,12 @@ void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulatio
     if(simulation->phase == KCT_ROCKET_FUELING)
     {
         // Visualised loading of abstract propellant, not a real fueling procedure.
-        simulation->main_propellant_kg = fmin(main_capacity_kg,
-            simulation->main_propellant_kg + main_capacity_kg * step_seconds / 24.0);
-        simulation->boost_propellant_kg = fmin(boost_capacity_kg,
-            simulation->boost_propellant_kg + boost_capacity_kg * step_seconds / 24.0);
+        simulation->main_propellant_kg =
+            fmin(main_capacity_kg, simulation->main_propellant_kg + main_capacity_kg * step_seconds / 24.0);
+        simulation->boost_propellant_kg =
+            fmin(boost_capacity_kg, simulation->boost_propellant_kg + boost_capacity_kg * step_seconds / 24.0);
 
-        if(simulation->main_propellant_kg >= main_capacity_kg &&
-            simulation->boost_propellant_kg >= boost_capacity_kg)
+        if(simulation->main_propellant_kg >= main_capacity_kg && simulation->boost_propellant_kg >= boost_capacity_kg)
         {
             simulation->phase = KCT_ROCKET_READY;
         }
@@ -185,8 +182,7 @@ void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulatio
 
     if(simulation->phase == KCT_ROCKET_COUNTDOWN)
     {
-        simulation->countdown_seconds = fmax(0.0, simulation->countdown_seconds - step_seconds /
-            KCT_ROCKET_TIME_SCALE);
+        simulation->countdown_seconds = fmax(0.0, simulation->countdown_seconds - step_seconds / KCT_ROCKET_TIME_SCALE);
         if(simulation->countdown_seconds <= 1e-9)
         {
             simulation->countdown_seconds = 0.0;
@@ -208,8 +204,8 @@ void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulatio
     simulation->boost_thrust_n = 0.0;
     if(simulation->phase == KCT_ROCKET_POWERED)
     {
-        simulation->main_thrust_n = kct_guition_rocket_burn(&simulation->main_propellant_kg,
-            main_nominal_thrust_n, main_specific_impulse_s);
+        simulation->main_thrust_n =
+            kct_guition_rocket_burn(&simulation->main_propellant_kg, main_nominal_thrust_n, main_specific_impulse_s);
 
         if(simulation->boost_active)
         {
@@ -224,8 +220,8 @@ void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulatio
     const double density = kct_guition_rocket_density(simulation->altitude_m);
     const double velocity = simulation->velocity_mps;
     const double drag = 0.5 * density * drag_coefficient * drag_area_m2 * velocity * fabs(velocity);
-    simulation->acceleration_mps2 = (simulation->thrust_n - drag) / mean_mass -
-        kct_guition_rocket_gravity(simulation->altitude_m);
+    simulation->acceleration_mps2 =
+        (simulation->thrust_n - drag) / mean_mass - kct_guition_rocket_gravity(simulation->altitude_m);
     simulation->velocity_mps += simulation->acceleration_mps2 * step_seconds;
     simulation->altitude_m += (velocity + simulation->velocity_mps) * 0.5 * step_seconds;
     simulation->mission_seconds += step_seconds;
@@ -241,8 +237,7 @@ void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulatio
         simulation->mass_kg = kct_guition_rocket_mass(simulation);
     }
 
-    if(simulation->phase == KCT_ROCKET_POWERED && simulation->main_propellant_kg == 0.0 &&
-        !simulation->boost_active)
+    if(simulation->phase == KCT_ROCKET_POWERED && simulation->main_propellant_kg == 0.0 && !simulation->boost_active)
     {
         simulation->phase = KCT_ROCKET_COAST;
     }
@@ -264,15 +259,14 @@ void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulatio
         simulation->boost_armed = false;
     }
 
-    simulation->dynamic_pressure_pa = 0.5 * kct_guition_rocket_density(simulation->altitude_m) *
-        simulation->velocity_mps * simulation->velocity_mps;
-    simulation->maximum_dynamic_pressure_pa = fmax(simulation->maximum_dynamic_pressure_pa,
-        simulation->dynamic_pressure_pa);
+    simulation->dynamic_pressure_pa =
+        0.5 * kct_guition_rocket_density(simulation->altitude_m) * simulation->velocity_mps * simulation->velocity_mps;
+    simulation->maximum_dynamic_pressure_pa =
+        fmax(simulation->maximum_dynamic_pressure_pa, simulation->dynamic_pressure_pa);
     simulation->maximum_altitude_m = fmax(simulation->maximum_altitude_m, simulation->altitude_m);
 }
 
-void kct_guition_rocket_simulation_advance(kct_guition_rocket_simulation *simulation,
-    uint64_t now_microseconds)
+void kct_guition_rocket_simulation_advance(kct_guition_rocket_simulation *simulation, uint64_t now_microseconds)
 {
     if(now_microseconds < simulation->last_microseconds)
     {

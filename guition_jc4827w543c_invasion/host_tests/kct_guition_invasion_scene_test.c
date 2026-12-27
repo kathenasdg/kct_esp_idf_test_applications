@@ -67,7 +67,8 @@ static void test_controls(void)
     assert(!s.player_shots[0].active);
     move_and_fire(&s, 470, 200);
     assert(s.firing && s.target_x == 460);
-    for(int i = 0; i < 50; ++i) kct_guition_invasion_scene_advance(&s, 10000);
+    for(int i = 0; i < 50; ++i)
+        kct_guition_invasion_scene_advance(&s, 10000);
     assert(s.ship_x == 460);
     assert(s.player_shots[0].active);
     assert(kct_guition_invasion_scene_take_sound(&s) == KCT_INVASION_SOUND_NONE);
@@ -121,8 +122,7 @@ static void test_fire_controls(void)
 static void test_fire_guard(void)
 {
     game s;
-    const int right = KCT_INVASION_FIRE_X + KCT_INVASION_FIRE_WIDTH +
-        KCT_INVASION_FIRE_GUARD_PIXELS;
+    const int right = KCT_INVASION_FIRE_X + KCT_INVASION_FIRE_WIDTH + KCT_INVASION_FIRE_GUARD_PIXELS;
     const int top = KCT_INVASION_FIRE_Y - KCT_INVASION_FIRE_GUARD_PIXELS;
     const int fire_right = KCT_INVASION_FIRE_X + KCT_INVASION_FIRE_WIDTH;
     const int fire_bottom = KCT_INVASION_FIRE_Y + KCT_INVASION_FIRE_HEIGHT;
@@ -139,8 +139,8 @@ static void test_fire_guard(void)
     {
         for(int x = 0; x < right; ++x)
         {
-            const bool in_button = x >= KCT_INVASION_FIRE_X && x < fire_right &&
-                y >= KCT_INVASION_FIRE_Y && y < fire_bottom;
+            const bool in_button =
+                x >= KCT_INVASION_FIRE_X && x < fire_right && y >= KCT_INVASION_FIRE_Y && y < fire_bottom;
             touch(&s, true, (uint16_t)x, (uint16_t)y);
             assert(s.target_x == 240 && s.firing == in_button);
             touch(&s, false, 0, 0);
@@ -168,7 +168,8 @@ static void test_fire_guard(void)
     touch(&s, false, 0, 0);
 
     // A misplaced firing finger must not override a steering finger.
-    const kct_guition_invasion_contact contacts[] = {
+    const kct_guition_invasion_contact contacts[] =
+    {
         {(uint16_t)(right - 1), 250, 1}, {350, 200, 0}
     };
     kct_guition_invasion_scene_touch_report(&s, contacts, 2);
@@ -367,8 +368,7 @@ static void compare_render(game *s)
 
         for(int y = r.y_start; y < r.y_end; ++y)
         {
-            memcpy(partial + y * KCT_INVASION_WIDTH + r.x_start,
-                tile + (y - r.y_start) * w, (size_t)w * sizeof(*tile));
+            memcpy(partial + y * KCT_INVASION_WIDTH + r.x_start, tile + (y - r.y_start) * w, (size_t)w * sizeof(*tile));
         }
 
         kct_guition_invasion_scene_clear_dirty(s, &r);
@@ -544,17 +544,17 @@ static void test_sound(void)
     {
         memset(pcm, 0, sizeof(pcm));
         pcm[KCT_INVASION_AUDIO_MAX_FRAMES * 2] = 1234;
-        size_t n = kct_guition_invasion_sound_render((kct_guition_invasion_sound)sound,
-            pcm, KCT_INVASION_AUDIO_MAX_FRAMES);
+        size_t n =
+            kct_guition_invasion_sound_render((kct_guition_invasion_sound)sound, pcm, KCT_INVASION_AUDIO_MAX_FRAMES);
         assert(n > 0 && n <= KCT_INVASION_AUDIO_MAX_FRAMES);
-        assert(pcm[0] == 0 && pcm[2*n - 1] == 0);
+        assert(pcm[0] == 0 && pcm[2 * n - 1] == 0);
         bool nonzero = false;
 
         for(size_t i = 0; i < n; ++i)
         {
-            assert(pcm[2*i] == pcm[2*i+1]);
-            assert(pcm[2*i] >= -4000 && pcm[2*i] <= 4000);
-            nonzero |= pcm[2*i] != 0;
+            assert(pcm[2 * i] == pcm[2 * i + 1]);
+            assert(pcm[2 * i] >= -4000 && pcm[2 * i] <= 4000);
+            nonzero |= pcm[2 * i] != 0;
         }
 
         assert(nonzero && pcm[KCT_INVASION_AUDIO_MAX_FRAMES * 2] == 1234);

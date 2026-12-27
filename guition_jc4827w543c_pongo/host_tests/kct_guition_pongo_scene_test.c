@@ -32,8 +32,8 @@ static unsigned flush(kct_guition_pongo_scene *scene)
 
         for(int y = r.y_start; y < r.y_end; ++y)
         {
-            memcpy(incremental + y * KCT_PONGO_WIDTH + r.x_start,
-                tile + (y - r.y_start) * width, width * sizeof(uint16_t));
+            memcpy(incremental + y * KCT_PONGO_WIDTH + r.x_start, tile + (y - r.y_start) * width,
+                width * sizeof(uint16_t));
         }
 
         kct_guition_pongo_scene_clear_dirty(scene, &r);
@@ -91,25 +91,38 @@ static void test_bounces(void)
 {
     kct_guition_pongo_scene s;
     start(&s);
-    s.ball_x = 29.0f; s.ball_y = s.player_y; s.vx = -300.0f; s.vy = 0.0f;
+    s.ball_x = 29.0f;
+    s.ball_y = s.player_y;
+    s.vx = -300.0f;
+    s.vy = 0.0f;
     advance(&s, 5);
     assert(s.vx > 300.0f && s.ball_x >= 28.0f);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_PADDLE);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_NONE);
-    s.ball_x = 451.0f; s.ball_y = s.cpu_y; s.vx = 300.0f; s.vy = 0.0f;
+    s.ball_x = 451.0f;
+    s.ball_y = s.cpu_y;
+    s.vx = 300.0f;
+    s.vy = 0.0f;
     advance(&s, 5);
     assert(s.vx < -300.0f && s.ball_x <= 452.0f);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_PADDLE);
-    s.ball_x = 200.0f; s.ball_y = 44.5f; s.vx = 190.0f; s.vy = -220.0f;
+    s.ball_x = 200.0f;
+    s.ball_y = 44.5f;
+    s.vx = 190.0f;
+    s.vy = -220.0f;
     advance(&s, 5);
     assert(s.vy > 0 && s.ball_y >= 44.0f);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_WALL);
-    s.ball_y = 259.5f; s.vy = 220.0f;
+    s.ball_y = 259.5f;
+    s.vy = 220.0f;
     advance(&s, 5);
     assert(s.vy < 0 && s.ball_y <= 260.0f);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_WALL);
     // A ball that has already missed the paddle cannot bounce off its back.
-    s.ball_x = 20.0f; s.ball_y = s.player_y; s.vx = -190.0f; s.vy = 0.0f;
+    s.ball_x = 20.0f;
+    s.ball_y = s.player_y;
+    s.vx = -190.0f;
+    s.vy = 0.0f;
     advance(&s, 5);
     assert(s.vx < 0);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_NONE);
@@ -123,7 +136,8 @@ static void test_scoring_and_restart(void)
 
     for(unsigned point = 1; point <= KCT_PONGO_WIN_SCORE; ++point)
     {
-        s.ball_x = 483.5f; s.vx = 190.0f;
+        s.ball_x = 483.5f;
+        s.vx = 190.0f;
         advance(&s, 5);
         assert(s.player_score == point);
         assert(kct_guition_pongo_scene_take_sound(&s) ==
@@ -134,7 +148,6 @@ static void test_scoring_and_restart(void)
             assert(s.phase == KCT_PONGO_SERVE);
             advance(&s, 800);
         }
-
     }
 
     assert(s.phase == KCT_PONGO_FINISHED && s.player_score == 5);
@@ -149,7 +162,8 @@ static void test_scoring_and_restart(void)
     for(unsigned point = 1; point <= 5; ++point)
     {
         advance(&s, 800);
-        s.ball_x = -3.5f; s.vx = -190.0f;
+        s.ball_x = -3.5f;
+        s.vx = -190.0f;
         advance(&s, 5);
         assert(s.cpu_score == point);
 
@@ -163,7 +177,6 @@ static void test_scoring_and_restart(void)
             assert(s.phase == KCT_PONGO_FINISHED);
             assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_LOSS);
         }
-
     }
     advance(&s, 800);
     assert(s.phase == KCT_PONGO_FINISHED && s.cpu_score == 5);
@@ -172,7 +185,8 @@ static void test_scoring_and_restart(void)
 static void test_timing_and_invalid_rectangles(void)
 {
     kct_guition_pongo_scene a, b;
-    start(&a); b = a;
+    start(&a);
+    b = a;
     kct_guition_pongo_scene_advance(&a, 16000);
     kct_guition_pongo_scene_advance(&a, 4000);
     advance(&b, 20);
@@ -250,7 +264,8 @@ static void test_mute_button(void)
     kct_guition_pongo_scene_touch(&s, true, 20, 150);
     assert(s.phase == KCT_PONGO_SERVE && s.muted);
     advance(&s, 800);
-    s.ball_y = 44.5f; s.vy = -220.0f;
+    s.ball_y = 44.5f;
+    s.vy = -220.0f;
     advance(&s, 5);
     assert(kct_guition_pongo_scene_take_sound(&s) == KCT_PONGO_SOUND_NONE);
     // Sliding from the court into the button must not toggle mute.
@@ -259,7 +274,8 @@ static void test_mute_button(void)
     kct_guition_pongo_scene_touch(&s, false, 0, 0);
     kct_guition_pongo_scene_touch(&s, true, x, y);
     assert(!s.muted && s.phase == KCT_PONGO_PLAYING);
-    s.ball_y = 259.5f; s.vy = 220.0f;
+    s.ball_y = 259.5f;
+    s.vy = 220.0f;
     advance(&s, 5);
     assert(s.pending_sound == KCT_PONGO_SOUND_WALL);
     kct_guition_pongo_scene_touch(&s, false, 0, 0);
@@ -286,23 +302,22 @@ static void test_audio_pcm(void)
 
     for(int event = KCT_PONGO_SOUND_WALL; event <= KCT_PONGO_SOUND_LOSS; ++event)
     {
-        for(size_t i = 0; i < sizeof(pcm)/sizeof(pcm[0]); ++i)
+        for(size_t i = 0; i < sizeof(pcm) / sizeof(pcm[0]); ++i)
         {
             pcm[i] = 12345;
         }
 
-        size_t frames = kct_guition_pongo_sound_render((kct_guition_pongo_sound)event,
-            pcm, KCT_PONGO_AUDIO_MAX_FRAMES);
+        size_t frames = kct_guition_pongo_sound_render((kct_guition_pongo_sound)event, pcm, KCT_PONGO_AUDIO_MAX_FRAMES);
         assert(frames == KCT_PONGO_AUDIO_RATE * duration_ms[event] / 1000u);
         assert(pcm[0] == 0 && pcm[2 * frames - 1] == 0 && pcm[2 * frames] == 12345);
         bool positive = false, negative = false;
 
         for(size_t i = 0; i < frames; ++i)
         {
-            assert(pcm[2*i] == pcm[2*i+1]);
-            assert(pcm[2*i] >= -4000 && pcm[2*i] <= 4000);
-            positive |= pcm[2*i] > 100;
-            negative |= pcm[2*i] < -100;
+            assert(pcm[2 * i] == pcm[2 * i + 1]);
+            assert(pcm[2 * i] >= -4000 && pcm[2 * i] <= 4000);
+            positive |= pcm[2 * i] > 100;
+            negative |= pcm[2 * i] < -100;
         }
 
         assert(positive && negative);

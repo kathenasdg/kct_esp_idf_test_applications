@@ -17,12 +17,15 @@ static int kct_satellite_wave(uint32_t *phase, unsigned hz)
     return ramp < 4096 ? ramp - 2048 : 6143 - ramp;
 }
 
-void kct_satellite_sound_render(kct_satellite_sound_state *s, const kct_satellite_sound_command *c,
-    int16_t *pcm, size_t frames)
+void kct_satellite_sound_render(kct_satellite_sound_state *s, const kct_satellite_sound_command *c, int16_t *pcm,
+    size_t frames)
 {
-    if(c->shots != s->shots) s->shot_left = 3969;
-    if(c->bursts != s->bursts) s->burst_left = 11025;
-    if(c->cues != s->cues) s->cue_left = 15876;
+    if(c->shots != s->shots)
+        s->shot_left = 3969;
+    if(c->bursts != s->bursts)
+        s->burst_left = 11025;
+    if(c->cues != s->cues)
+        s->cue_left = 15876;
     s->shots = c->shots;
     s->bursts = c->bursts;
     s->cues = c->cues;
@@ -33,9 +36,12 @@ void kct_satellite_sound_render(kct_satellite_sound_state *s, const kct_satellit
     for(size_t i = 0; i < frames; ++i)
     {
         int sample = 0;
-        if(c->engine && !c->muted && s->gain < 256) ++s->gain;
-        if(!c->engine && s->gain > 0) --s->gain;
-        if(s->gain) sample += kct_satellite_wave(&s->engine, 89) * s->gain / 512;
+        if(c->engine && !c->muted && s->gain < 256)
+            ++s->gain;
+        if(!c->engine && s->gain > 0)
+            --s->gain;
+        if(s->gain)
+            sample += kct_satellite_wave(&s->engine, 89) * s->gain / 512;
         if(s->shot_left)
         {
             const int left = --s->shot_left;
@@ -54,7 +60,7 @@ void kct_satellite_sound_render(kct_satellite_sound_state *s, const kct_satellit
             const unsigned hz = c->descending ? 196 + 98 * note : 784 - 130 * note;
             sample += kct_satellite_wave(&s->tone, hz) * (left % 5292) / 3600;
         }
-        pcm[2*i] = pcm[2*i+1] = (int16_t)sample;
+        pcm[2 * i] = pcm[2 * i + 1] = (int16_t)sample;
     }
 }
 

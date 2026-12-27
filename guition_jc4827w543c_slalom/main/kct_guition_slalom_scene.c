@@ -120,8 +120,10 @@ static void prepare_level(game *s, unsigned level)
         // Later courses vary both the distance between flags and their position.
         const int spread = level == 1 ? 0 : (int)(level * 7u);
         const int jitter = spread ? (int)(random_next(s) % (unsigned)(2 * spread + 1)) - spread : 0;
-        s->flags[i] = (kct_guition_slalom_flag){(uint16_t)crossing,
-            (int16_t)(240 - side * (level == 1 ? 8 : 3) + jitter), (int8_t)side};
+        s->flags[i] = (kct_guition_slalom_flag)
+        {
+            (uint16_t)crossing, (int16_t)(240 - side * (level == 1 ? 8 : 3) + jitter), (int8_t)side
+        };
         crossing += gap_min[level - 1] + random_next(s) % (gap_max[level - 1] - gap_min[level - 1] + 1u);
     }
     s->finish_tick = s->flags[s->flag_count - 1].crossing_tick + KCT_SLALOM_FINISH_GAP_TICKS;
@@ -173,8 +175,8 @@ void kct_guition_slalom_scene_touch_report(game *s, const kct_guition_slalom_con
     s->mute_down = mute;
     if(playfield && !s->contact_down && s->phase != KCT_SLALOM_PLAYING)
     {
-        unsigned level = s->phase == KCT_SLALOM_LEVEL_COMPLETE ? s->level + 1 :
-            (s->phase == KCT_SLALOM_FINISHED ? 1 : s->level);
+        unsigned level =
+            s->phase == KCT_SLALOM_LEVEL_COMPLETE ? s->level + 1 : (s->phase == KCT_SLALOM_FINISHED ? 1 : s->level);
         prepare_level(s, level);
         s->phase = KCT_SLALOM_PLAYING;
         slider = NULL;
@@ -214,17 +216,17 @@ void kct_guition_slalom_scene_touch_report(game *s, const kct_guition_slalom_con
 
 static int flag_y(const game *s, unsigned index)
 {
-    return KCT_SLALOM_SKIER_Y + ((int)s->flags[index].crossing_tick - (int)s->course_ticks) *
-        (int)slope_speed[s->level - 1] / KCT_SLALOM_TICKS_PER_SECOND;
+    return KCT_SLALOM_SKIER_Y +
+        ((int)s->flags[index].crossing_tick - (int)s->course_ticks) * (int)slope_speed[s->level - 1] /
+        KCT_SLALOM_TICKS_PER_SECOND;
 }
 
 static int finish_y(const game *s)
 {
-    const int distance = ((int)s->finish_tick - (int)s->course_ticks) *
-        (int)slope_speed[s->level - 1];
+    const int distance = ((int)s->finish_tick - (int)s->course_ticks) * (int)slope_speed[s->level - 1];
     // Keep the line below the skier until the crossing tick.
-    return KCT_SLALOM_SKIER_Y + (distance > 0 ? distance + KCT_SLALOM_TICKS_PER_SECOND - 1 : distance) /
-        KCT_SLALOM_TICKS_PER_SECOND;
+    return KCT_SLALOM_SKIER_Y +
+        (distance > 0 ? distance + KCT_SLALOM_TICKS_PER_SECOND - 1 : distance) / KCT_SLALOM_TICKS_PER_SECOND;
 }
 
 static void mark_finish(game *s)
@@ -393,13 +395,12 @@ void kct_guition_slalom_scene_snapshot(game *scene, game *snapshot)
     memset(scene->dirty_tiles, 0, sizeof(scene->dirty_tiles));
 }
 
-bool kct_guition_slalom_scene_next_dirty(const kct_guition_slalom_scene *scene,
-    kct_guition_slalom_rectangle *rectangle)
+bool kct_guition_slalom_scene_next_dirty(const kct_guition_slalom_scene *scene, kct_guition_slalom_rectangle *rectangle)
 {
     for(int y = 0; y < KCT_SLALOM_TILE_ROWS; ++y)
     {
         for(int x = 0; x < KCT_SLALOM_TILE_COLUMNS; ++x)
-    {
+        {
             if(!scene->dirty_tiles[y][x])
             {
                 continue;
@@ -409,8 +410,11 @@ bool kct_guition_slalom_scene_next_dirty(const kct_guition_slalom_scene *scene,
             {
                 ++end;
             }
-            *rectangle = (kct_guition_slalom_rectangle){x * KCT_SLALOM_TILE_WIDTH,
-                y * KCT_SLALOM_TILE_HEIGHT, end * KCT_SLALOM_TILE_WIDTH, (y + 1) * KCT_SLALOM_TILE_HEIGHT};
+            *rectangle = (kct_guition_slalom_rectangle)
+            {
+                x * KCT_SLALOM_TILE_WIDTH, y * KCT_SLALOM_TILE_HEIGHT, end * KCT_SLALOM_TILE_WIDTH,
+                (y + 1) * KCT_SLALOM_TILE_HEIGHT
+            };
             return true;
         }
     }
@@ -419,16 +423,14 @@ bool kct_guition_slalom_scene_next_dirty(const kct_guition_slalom_scene *scene,
 
 static bool valid_rectangle(const kct_guition_slalom_rectangle *r)
 {
-    return r && r->x_start >= 0 && r->y_start >= 0 && r->x_end <= KCT_SLALOM_WIDTH &&
-        r->y_end <= KCT_SLALOM_HEIGHT && r->x_start < r->x_end && r->y_start < r->y_end;
+    return r && r->x_start >= 0 && r->y_start >= 0 && r->x_end <= KCT_SLALOM_WIDTH && r->y_end <= KCT_SLALOM_HEIGHT &&
+        r->x_start < r->x_end && r->y_start < r->y_end;
 }
 
-void kct_guition_slalom_scene_clear_dirty(kct_guition_slalom_scene *scene,
-    const kct_guition_slalom_rectangle *r)
+void kct_guition_slalom_scene_clear_dirty(kct_guition_slalom_scene *scene, const kct_guition_slalom_rectangle *r)
 {
-    if(!valid_rectangle(r) || r->x_start % KCT_SLALOM_TILE_WIDTH ||
-        r->x_end % KCT_SLALOM_TILE_WIDTH || r->y_start % KCT_SLALOM_TILE_HEIGHT ||
-        r->y_end % KCT_SLALOM_TILE_HEIGHT)
+    if(!valid_rectangle(r) || r->x_start % KCT_SLALOM_TILE_WIDTH || r->x_end % KCT_SLALOM_TILE_WIDTH ||
+        r->y_start % KCT_SLALOM_TILE_HEIGHT || r->y_end % KCT_SLALOM_TILE_HEIGHT)
     {
         return;
     }
@@ -442,7 +444,8 @@ void kct_guition_slalom_scene_clear_dirty(kct_guition_slalom_scene *scene,
 }
 
 // A small bitmap alphabet keeps the renderer independent of a font library.
-static const uint8_t glyphs[36][7] = {
+static const uint8_t glyphs[36][7] =
+{
     {14,17,19,21,25,17,14},{4,12,4,4,4,4,14},{14,17,1,2,4,8,31},
     {30,1,1,14,1,1,30},{2,6,10,18,31,2,2},{31,16,16,30,1,1,30},
     {14,16,16,30,17,17,14},{31,1,2,4,8,8,8},{14,17,17,14,17,17,14},
@@ -477,8 +480,7 @@ static void fill(const canvas *c, int x, int y, int w, int h, uint16_t colour)
     }
     for(int row = y0; row < y1; ++row)
     {
-        uint16_t *out = c->pixels + (size_t)(row - c->clip->y_start) * c->stride +
-            (size_t)(x0 - c->clip->x_start);
+        uint16_t *out = c->pixels + (size_t)(row - c->clip->y_start) * c->stride + (size_t)(x0 - c->clip->x_start);
         for(int col = x0; col < x1; ++col)
         {
             *out++ = colour;
@@ -495,8 +497,7 @@ static void text(const canvas *c, int x, int y, int scale, const char *s, uint16
 {
     for(; *s; ++s, x += 6 * scale)
     {
-        int index = *s >= '0' && *s <= '9' ? *s - '0' :
-            (*s >= 'A' && *s <= 'Z' ? *s - 'A' + 10 : -1);
+        int index = *s >= '0' && *s <= '9' ? *s - '0' : (*s >= 'A' && *s <= 'Z' ? *s - 'A' + 10 : -1);
         if(index < 0)
         {
             continue;
@@ -650,7 +651,8 @@ bool kct_guition_slalom_scene_render(const game *s, const rect *r, uint16_t *pix
     char message[64];
     snprintf(message, sizeof(message), "LEVEL %u OF 4", s->level);
     text(&c, 7, 4, 1, message, white);
-    unsigned seconds = (s->limit_ticks - s->elapsed_ticks + KCT_SLALOM_TICKS_PER_SECOND - 1u) / KCT_SLALOM_TICKS_PER_SECOND;
+    unsigned seconds =
+        (s->limit_ticks - s->elapsed_ticks + KCT_SLALOM_TICKS_PER_SECOND - 1u) / KCT_SLALOM_TICKS_PER_SECOND;
     snprintf(message, sizeof(message), "TIME %03u", seconds);
     text(&c, 7, 16, 1, message, seconds <= 5 ? 0xff20 : white);
     snprintf(message, sizeof(message), "FLAGS %03u OF %03u", s->next_flag, s->flag_count);
@@ -702,7 +704,8 @@ bool kct_guition_slalom_scene_render(const game *s, const rect *r, uint16_t *pix
         {
             centred(&c, 240, 140, 1, "FOLLOW THE FLAG ARROWS", white);
             centred(&c, 240, 151, 1, "RELEASE SLIDER TO GO STRAIGHT", white);
-            snprintf(message, sizeof(message), "ALLOW FEWER THAN %u PERCENT ERRORS", (unsigned)KCT_SLALOM_ERROR_PERCENT);
+            snprintf(message, sizeof(message), "ALLOW FEWER THAN %u PERCENT ERRORS",
+                (unsigned)KCT_SLALOM_ERROR_PERCENT);
             centred(&c, 240, 162, 1, message, white);
         }
         else
@@ -711,8 +714,8 @@ bool kct_guition_slalom_scene_render(const game *s, const rect *r, uint16_t *pix
             centred(&c, 240, 151, 1, message, white);
             if(s->phase == KCT_SLALOM_TOO_MANY_ERRORS)
             {
-                snprintf(message, sizeof(message), "ERRORS %u  MAXIMUM ALLOWED %u",
-                    s->missed + s->falls, maximum_errors(s));
+                snprintf(message, sizeof(message), "ERRORS %u  MAXIMUM ALLOWED %u", s->missed + s->falls,
+                    maximum_errors(s));
                 centred(&c, 240, 162, 1, message, 0xff20);
             }
         }

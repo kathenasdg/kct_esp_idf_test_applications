@@ -34,10 +34,9 @@ static void kct_guition_coconut_check_render(kct_guition_coconut_scene *scene)
     unsigned int rectangles = 0u;
     while(kct_guition_coconut_scene_next_dirty(scene, &rectangle))
     {
-        kct_unit_test_check(++rectangles <= KCT_COCONUT_TILE_ROWS * KCT_COCONUT_TILE_COLUMNS,
-            "dirty queue terminates");
-        kct_unit_test_check(kct_guition_coconut_scene_render(scene, &rectangle, tile_pixels,
-            KCT_COCONUT_BUFFER_PIXELS), "render tile");
+        kct_unit_test_check(++rectangles <= KCT_COCONUT_TILE_ROWS * KCT_COCONUT_TILE_COLUMNS, "dirty queue terminates");
+        kct_unit_test_check(kct_guition_coconut_scene_render(scene, &rectangle, tile_pixels, KCT_COCONUT_BUFFER_PIXELS),
+            "render tile");
         const size_t width = (size_t)(rectangle.x_end - rectangle.x_start);
         for(int y = rectangle.y_start; y < rectangle.y_end; y++)
         {
@@ -49,13 +48,14 @@ static void kct_guition_coconut_check_render(kct_guition_coconut_scene *scene)
 
     const kct_guition_coconut_rectangle full = {0, 0, KCT_COCONUT_WIDTH, KCT_COCONUT_HEIGHT};
     kct_unit_test_check(kct_guition_coconut_scene_render(scene, &full, reference_pixels,
-        sizeof(reference_pixels) / sizeof(reference_pixels[0])), "render reference");
+                            sizeof(reference_pixels) / sizeof(reference_pixels[0])),
+        "render reference");
     for(size_t i = 0u; i < sizeof(reference_pixels) / sizeof(reference_pixels[0]); i++)
     {
         if(incremental_pixels[i] != reference_pixels[i])
         {
-            fprintf(stderr, "Pixel mismatch at (%zu,%zu), phase %d\n", i % KCT_COCONUT_WIDTH,
-                i / KCT_COCONUT_WIDTH, (int)scene->phase);
+            fprintf(stderr, "Pixel mismatch at (%zu,%zu), phase %d\n", i % KCT_COCONUT_WIDTH, i / KCT_COCONUT_WIDTH,
+                (int)scene->phase);
             exit(EXIT_FAILURE);
         }
     }
@@ -67,8 +67,7 @@ static void kct_guition_coconut_aim(kct_guition_coconut_scene *scene, int x, int
     kct_guition_coconut_scene_touch(scene, false, 0u, 0u, now + 1000u);
 }
 
-static void kct_guition_coconut_hold(kct_guition_coconut_scene *scene, uint64_t now,
-    uint64_t duration)
+static void kct_guition_coconut_hold(kct_guition_coconut_scene *scene, uint64_t now, uint64_t duration)
 {
     kct_guition_coconut_scene_touch(scene, true, 410u, 250u, now);
     kct_unit_test_check(scene->phase == KCT_COCONUT_CHARGING, "begin charging");
@@ -101,8 +100,7 @@ static void kct_guition_coconut_test_touch_power(void)
     const int default_aim_x = scene.aim_x;
     const int default_aim_y = scene.aim_y;
     kct_guition_coconut_aim(&scene, 10, 10, 1000u);
-    kct_unit_test_check(scene.aim_x == default_aim_x && scene.aim_y == default_aim_y,
-        "ignore unrelated touch");
+    kct_unit_test_check(scene.aim_x == default_aim_x && scene.aim_y == default_aim_y, "ignore unrelated touch");
     kct_guition_coconut_scene_touch(&scene, true, 210u, 158u, 3000u);
     kct_unit_test_check(scene.aim_x < 0 && scene.aim_y < 0, "aim left");
     kct_guition_coconut_scene_touch(&scene, true, 270u, 158u, 4000u);
@@ -118,16 +116,14 @@ static void kct_guition_coconut_test_touch_power(void)
     kct_guition_coconut_scene_advance(&scene, 2010000u);
     kct_unit_test_check(scene.power == 0u, "power cycles");
     kct_guition_coconut_scene_touch(&scene, false, 0u, 0u, 2810000u);
-    kct_unit_test_check(scene.power == 80u && scene.phase == KCT_COCONUT_FLIGHT,
-        "release samples actual timer");
+    kct_unit_test_check(scene.power == 80u && scene.phase == KCT_COCONUT_FLIGHT, "release samples actual timer");
     kct_unit_test_check(scene.target_x > 240, "right aim determines trajectory");
     kct_guition_coconut_scene_touch(&scene, false, 0u, 0u, 2820000u);
     kct_unit_test_check(scene.attempts == 0u, "attempt not counted until crossing");
 }
 
 /// @brief Aim freely towards the current centre of one moving coconut.
-static void kct_guition_coconut_aim_target(kct_guition_coconut_scene *scene, unsigned int index,
-    uint64_t now)
+static void kct_guition_coconut_aim_target(kct_guition_coconut_scene *scene, unsigned int index, uint64_t now)
 {
     kct_guition_coconut_scene_advance(scene, now);
     const int dx = kct_guition_coconut_target_x_at(now, index) - KCT_COCONUT_BALL_X;
@@ -138,8 +134,7 @@ static void kct_guition_coconut_aim_target(kct_guition_coconut_scene *scene, uns
         length++;
     }
 
-    kct_guition_coconut_aim(scene, KCT_COCONUT_BALL_X + dx * 90 / length,
-        KCT_COCONUT_BALL_Y + dy * 90 / length, now);
+    kct_guition_coconut_aim(scene, KCT_COCONUT_BALL_X + dx * 90 / length, KCT_COCONUT_BALL_Y + dy * 90 / length, now);
 }
 
 static void kct_guition_coconut_test_outcomes(void)
@@ -154,8 +149,7 @@ static void kct_guition_coconut_test_outcomes(void)
     kct_guition_coconut_aim(&scene, 380, 140, 1000u);
     kct_guition_coconut_hold(&scene, 10000u, 1000000u);
     kct_guition_coconut_scene_advance(&scene, 2000000u);
-    kct_unit_test_check(scene.outcome == KCT_COCONUT_MISS && scene.score == 0u,
-        "free aim can still miss completely");
+    kct_unit_test_check(scene.outcome == KCT_COCONUT_MISS && scene.score == 0u, "free aim can still miss completely");
 
     kct_guition_coconut_scene_initialize(&scene, 0u);
     kct_guition_coconut_aim_target(&scene, 3u, 1000u);
@@ -176,12 +170,11 @@ static void kct_guition_coconut_test_outcomes(void)
         kct_guition_coconut_aim_target(&scene, index, 1000u);
         kct_guition_coconut_hold(&scene, 10000u, 1000000u);
         kct_guition_coconut_scene_advance(&scene, 2000000u);
-        kct_unit_test_check(scene.outcome == KCT_COCONUT_HIT && scene.score == 1u &&
-            scene.knocked_down[index], "aim can hit each coconut");
+        kct_unit_test_check(scene.outcome == KCT_COCONUT_HIT && scene.score == 1u && scene.knocked_down[index],
+            "aim can hit each coconut");
         for(unsigned int other = 0u; other < KCT_COCONUT_TARGETS; other++)
         {
-            kct_unit_test_check(scene.knocked_down[other] == (other == index),
-            "one coconut per shot");
+            kct_unit_test_check(scene.knocked_down[other] == (other == index), "one coconut per shot");
         }
     }
 }
@@ -241,16 +234,16 @@ static void kct_guition_coconut_test_round(void)
         kct_guition_coconut_scene_touch(&scene, false, 0u, 0u, now);
     }
 
-    kct_unit_test_check(scene.phase == KCT_COCONUT_FINISHED && scene.attempts == 3u &&
-        scene.score == 2u && scene.knocked_down[0] && scene.knocked_down[7],
+    kct_unit_test_check(scene.phase == KCT_COCONUT_FINISHED && scene.attempts == 3u && scene.score == 2u &&
+            scene.knocked_down[0] && scene.knocked_down[7],
         "three-ball round ends");
     kct_guition_coconut_scene_advance(&scene, now + 5000000u);
     kct_unit_test_check(scene.attempts == 3u, "no fourth attempt");
     now += 5000000u;
     kct_guition_coconut_scene_touch(&scene, true, 410u, 250u, now + 1000u);
     kct_guition_coconut_check_render(&scene);
-    kct_unit_test_check(scene.phase == KCT_COCONUT_READY && scene.attempts == 0u &&
-        scene.score == 0u, "replay clears score and attempts");
+    kct_unit_test_check(scene.phase == KCT_COCONUT_READY && scene.attempts == 0u && scene.score == 0u,
+        "replay clears score and attempts");
 
     for(unsigned int index = 0u; index < KCT_COCONUT_TARGETS; index++)
     {
@@ -278,8 +271,7 @@ static void kct_guition_coconut_test_perfect_round(void)
         kct_guition_coconut_scene_advance(&scene, now);
     }
 
-    kct_unit_test_check(scene.phase == KCT_COCONUT_FINISHED && scene.score == 3u,
-        "perfect score three of three");
+    kct_unit_test_check(scene.phase == KCT_COCONUT_FINISHED && scene.score == 3u, "perfect score three of three");
 }
 
 static void kct_guition_coconut_test_fps_and_bounds(void)
@@ -293,14 +285,14 @@ static void kct_guition_coconut_test_fps_and_bounds(void)
     }
 
     kct_unit_test_check(!kct_guition_coconut_scene_update_fps(&scene, 999999u), "wait full second");
-    kct_unit_test_check(kct_guition_coconut_scene_update_fps(&scene, 1000100u) &&
-        scene.frames_per_second == 60u, "measure FPS");
-    kct_unit_test_check(kct_guition_coconut_scene_update_fps(&scene, 0u) &&
-        scene.frames_per_second == 0u, "clock rollback resets FPS");
+    kct_unit_test_check(kct_guition_coconut_scene_update_fps(&scene, 1000100u) && scene.frames_per_second == 60u,
+        "measure FPS");
+    kct_unit_test_check(kct_guition_coconut_scene_update_fps(&scene, 0u) && scene.frames_per_second == 0u,
+        "clock rollback resets FPS");
     const kct_guition_coconut_rectangle invalid = {-1, 0, 1, 1};
     const kct_guition_coconut_rectangle valid = {0, 0, 32, 16};
-    kct_unit_test_check(!kct_guition_coconut_scene_render(&scene, &invalid, tile_pixels,
-        KCT_COCONUT_BUFFER_PIXELS), "reject outside screen");
+    kct_unit_test_check(!kct_guition_coconut_scene_render(&scene, &invalid, tile_pixels, KCT_COCONUT_BUFFER_PIXELS),
+        "reject outside screen");
     kct_unit_test_check(!kct_guition_coconut_scene_render(&scene, &valid, tile_pixels, 511u),
         "reject undersized buffer");
 }

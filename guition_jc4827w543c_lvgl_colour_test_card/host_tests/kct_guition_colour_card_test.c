@@ -46,8 +46,7 @@ static void kct_guition_colour_card_test_bars(void)
 
     for(unsigned int bar = 0u; bar < KCT_COLOUR_CARD_BAR_COUNT; bar++)
     {
-        for(unsigned int y = KCT_COLOUR_CARD_BAR_Y;
-            y < KCT_COLOUR_CARD_BAR_Y + KCT_COLOUR_CARD_BAR_HEIGHT; y++)
+        for(unsigned int y = KCT_COLOUR_CARD_BAR_Y; y < KCT_COLOUR_CARD_BAR_Y + KCT_COLOUR_CARD_BAR_HEIGHT; y++)
         {
             for(unsigned int x = KCT_COLOUR_CARD_LEFT + bar * KCT_COLOUR_CARD_BAR_WIDTH;
                 x < KCT_COLOUR_CARD_LEFT + (bar + 1u) * KCT_COLOUR_CARD_BAR_WIDTH; x++)
@@ -112,16 +111,15 @@ static void kct_guition_colour_card_test_details(void)
     {
         for(unsigned int x = 0u; x < KCT_COLOUR_CARD_DETAIL_WIDTH; x++)
         {
-            assert(pixel(KCT_COLOUR_CARD_LEFT + x, KCT_COLOUR_CARD_DETAIL_Y + y) ==
-                (((x + y) % 2u) != 0u ? 0xffffu : 0u));
-            assert(pixel(KCT_COLOUR_CARD_LEFT + KCT_COLOUR_CARD_DETAIL_PITCH + x,
-                KCT_COLOUR_CARD_DETAIL_Y + y) ==
+            assert(
+                pixel(KCT_COLOUR_CARD_LEFT + x, KCT_COLOUR_CARD_DETAIL_Y + y) == (((x + y) % 2u) != 0u ? 0xffffu : 0u));
+            assert(pixel(KCT_COLOUR_CARD_LEFT + KCT_COLOUR_CARD_DETAIL_PITCH + x, KCT_COLOUR_CARD_DETAIL_Y + y) ==
                 (((y < KCT_COLOUR_CARD_DETAIL_HEIGHT / 2u ? x : y) % 2u) != 0u ? 0xffffu : 0u));
         }
     }
 
-    const unsigned int cx = KCT_COLOUR_CARD_LEFT + 2u * KCT_COLOUR_CARD_DETAIL_PITCH +
-        KCT_COLOUR_CARD_DETAIL_WIDTH / 2u;
+    const unsigned int cx =
+        KCT_COLOUR_CARD_LEFT + 2u * KCT_COLOUR_CARD_DETAIL_PITCH + KCT_COLOUR_CARD_DETAIL_WIDTH / 2u;
     const unsigned int cy = KCT_COLOUR_CARD_DETAIL_Y + KCT_COLOUR_CARD_DETAIL_HEIGHT / 2u;
     assert(pixel(cx, cy) == 0xffffu);
     assert(pixel(cx + 9u, cy + 9u) == 0xffffu);
@@ -153,9 +151,8 @@ static void kct_guition_colour_card_test_version(void)
     // The core version test checks the exact framework name. Avoid a second hard-coded
     // branding string here; verify the formatted version suffix and the label's buffer.
     char expected_number[80];
-    const int number_length = snprintf(expected_number, sizeof(expected_number), "%u.%u.%u.%u.%u",
-        version.year, version.month, version.day, version.development_version,
-        (unsigned int)version.supported_version);
+    const int number_length = snprintf(expected_number, sizeof(expected_number), "%u.%u.%u.%u.%u", version.year,
+        version.month, version.day, version.development_version, (unsigned int)version.supported_version);
     assert(number_length > 0 && (size_t)number_length < sizeof(expected_number));
 
     char displayed[80];
@@ -187,7 +184,8 @@ static void kct_guition_colour_card_test_strips(void)
 
     for(size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); ++i)
     {
-        for(unsigned int j = 0; j < KCT_COLOUR_CARD_PIXELS; ++j) pixels[j] = 0x10a2u;
+        for(unsigned int j = 0; j < KCT_COLOUR_CARD_PIXELS; ++j)
+            pixels[j] = 0x10a2u;
         for(unsigned int y = 0; y < height; y += sizes[i])
         {
             const unsigned int rows = sizes[i] < height - y ? sizes[i] : height - y;

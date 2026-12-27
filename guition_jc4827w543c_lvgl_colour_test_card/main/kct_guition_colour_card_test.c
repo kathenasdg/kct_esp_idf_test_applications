@@ -53,8 +53,8 @@ static esp_err_t kct_guition_colour_card_validate_profile(void)
         configuration.panel_width_pixels != KCT_COLOUR_CARD_WIDTH ||
         configuration.panel_height_pixels != KCT_COLOUR_CARD_HEIGHT ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO ||
-        kct_device_configuration_check_active_peripherals(kct_device_configuration_get_profiles(),
-            false, false, false, NULL) != KCT_DEVICE_CONFIGURATION_VALID)
+        kct_device_configuration_check_active_peripherals(kct_device_configuration_get_profiles(), false, false, false,
+            NULL) != KCT_DEVICE_CONFIGURATION_VALID)
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -63,13 +63,14 @@ static esp_err_t kct_guition_colour_card_validate_profile(void)
 }
 
 /// @brief Queue text directly on the active layer without creating caption widgets.
-static void kct_guition_colour_card_caption(lv_layer_t *layer, const char *text,
-    int x, int y, int width, lv_text_align_t align, const lv_font_t *font)
+static void kct_guition_colour_card_caption(lv_layer_t *layer, const char *text, int x, int y, int width,
+    lv_text_align_t align, const lv_font_t *font)
 {
     // One synchronous draw buffer means the next strip starts at completed_rows.
     const int end = y + lv_font_get_line_height(font) - 1;
     const unsigned int rows = graphics.draw_buffer_bytes / (KCT_COLOUR_CARD_WIDTH * sizeof(uint16_t));
-    if(end < (int)completed_rows || y >= (int)(completed_rows + rows)) return;
+    if(end < (int)completed_rows || y >= (int)(completed_rows + rows))
+        return;
 
     lv_draw_label_dsc_t label;
     lv_draw_label_dsc_init(&label);
@@ -91,26 +92,22 @@ static void kct_guition_colour_card_captions(lv_event_t *event)
     static const char *const details[] = {"1PX CHECK", "1PX H/V", "GEOMETRY", "NEAR B/W"};
     lv_layer_t *layer = lv_event_get_layer(event);
     const lv_font_t *font = &lv_font_montserrat_12;
-    kct_guition_colour_card_caption(layer, "COLOUR TEST", 8, 5, 120, LV_TEXT_ALIGN_LEFT,
-        &lv_font_montserrat_14);
-    kct_guition_colour_card_caption(layer, version_name, 130, 6, KCT_COLOUR_CARD_WIDTH - 138,
-        LV_TEXT_ALIGN_RIGHT, font);
+    kct_guition_colour_card_caption(layer, "COLOUR TEST", 8, 5, 120, LV_TEXT_ALIGN_LEFT, &lv_font_montserrat_14);
+    kct_guition_colour_card_caption(layer, version_name, 130, 6, KCT_COLOUR_CARD_WIDTH - 138, LV_TEXT_ALIGN_RIGHT,
+        font);
     for(int i = 0; i < KCT_COLOUR_CARD_BAR_COUNT; ++i)
     {
-        kct_guition_colour_card_caption(layer, bars[i],
-            KCT_COLOUR_CARD_LEFT + i * KCT_COLOUR_CARD_BAR_WIDTH,
-            KCT_COLOUR_CARD_BAR_Y + KCT_COLOUR_CARD_BAR_HEIGHT,
-            KCT_COLOUR_CARD_BAR_WIDTH, LV_TEXT_ALIGN_CENTER, font);
+        kct_guition_colour_card_caption(layer, bars[i], KCT_COLOUR_CARD_LEFT + i * KCT_COLOUR_CARD_BAR_WIDTH,
+            KCT_COLOUR_CARD_BAR_Y + KCT_COLOUR_CARD_BAR_HEIGHT, KCT_COLOUR_CARD_BAR_WIDTH, LV_TEXT_ALIGN_CENTER, font);
     }
     for(int i = 0; i < 4; ++i)
     {
         kct_guition_colour_card_caption(layer, ramps[i], KCT_COLOUR_CARD_LEFT,
-            KCT_COLOUR_CARD_RAMP_Y + i * KCT_COLOUR_CARD_RAMP_HEIGHT,
-            KCT_COLOUR_CARD_RAMP_X - KCT_COLOUR_CARD_LEFT - 3, LV_TEXT_ALIGN_LEFT, font);
-        kct_guition_colour_card_caption(layer, details[i],
-            KCT_COLOUR_CARD_LEFT + i * KCT_COLOUR_CARD_DETAIL_PITCH,
-            KCT_COLOUR_CARD_DETAIL_Y + KCT_COLOUR_CARD_DETAIL_HEIGHT + 1,
-            KCT_COLOUR_CARD_DETAIL_WIDTH, LV_TEXT_ALIGN_CENTER, font);
+            KCT_COLOUR_CARD_RAMP_Y + i * KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_X - KCT_COLOUR_CARD_LEFT - 3,
+            LV_TEXT_ALIGN_LEFT, font);
+        kct_guition_colour_card_caption(layer, details[i], KCT_COLOUR_CARD_LEFT + i * KCT_COLOUR_CARD_DETAIL_PITCH,
+            KCT_COLOUR_CARD_DETAIL_Y + KCT_COLOUR_CARD_DETAIL_HEIGHT + 1, KCT_COLOUR_CARD_DETAIL_WIDTH,
+            LV_TEXT_ALIGN_CENTER, font);
     }
 }
 
@@ -120,9 +117,8 @@ static void kct_guition_colour_card_flush(lv_display_t *panel, const lv_area_t *
     if(graphics.last_error == ESP_OK)
     {
         // Only a full-screen invalidation in partial mode is supported.
-        if(area->x1 != 0 || area->x2 != KCT_COLOUR_CARD_WIDTH - 1 ||
-            area->y1 != (int)completed_rows || area->y2 < area->y1 ||
-            area->y2 >= KCT_COLOUR_CARD_HEIGHT || data != graphics.draw_buffer)
+        if(area->x1 != 0 || area->x2 != KCT_COLOUR_CARD_WIDTH - 1 || area->y1 != (int)completed_rows ||
+            area->y2 < area->y1 || area->y2 >= KCT_COLOUR_CARD_HEIGHT || data != graphics.draw_buffer)
         {
             graphics.last_error = ESP_ERR_INVALID_STATE;
         }
@@ -130,16 +126,17 @@ static void kct_guition_colour_card_flush(lv_display_t *panel, const lv_area_t *
         {
             const unsigned int rows = area->y2 - area->y1 + 1;
             uint16_t *pixels = (uint16_t *)data;
-            if(!kct_guition_colour_card_render(pixels, graphics.draw_buffer_bytes / sizeof(*pixels),
-                completed_rows, rows))
+            if(!kct_guition_colour_card_render(pixels, graphics.draw_buffer_bytes / sizeof(*pixels), completed_rows,
+                   rows))
             {
                 graphics.last_error = ESP_ERR_INVALID_SIZE;
             }
             else
             {
-                graphics.last_error = kct_display_with_mcu_devices_draw_rgb565(&display,
-                    0, area->y1, area->x2, area->y2, pixels, rows * KCT_COLOUR_CARD_WIDTH);
-                if(graphics.last_error == ESP_OK) completed_rows += rows;
+                graphics.last_error = kct_display_with_mcu_devices_draw_rgb565(&display, 0, area->y1, area->x2,
+                    area->y2, pixels, rows * KCT_COLOUR_CARD_WIDTH);
+                if(graphics.last_error == ESP_OK)
+                    completed_rows += rows;
             }
         }
     }
@@ -149,11 +146,13 @@ static void kct_guition_colour_card_flush(lv_display_t *panel, const lv_area_t *
 static esp_err_t kct_guition_colour_card_show(void)
 {
     const int length = kct_framework_version_format_name(version_name, sizeof(version_name));
-    if(length < 0 || (size_t)length >= sizeof(version_name)) return ESP_ERR_INVALID_SIZE;
+    if(length < 0 || (size_t)length >= sizeof(version_name))
+        return ESP_ERR_INVALID_SIZE;
     ESP_LOGI(tag, "%s", version_name);
 
     lv_obj_t *screen = lv_screen_active();
-    if(!screen) return ESP_ERR_INVALID_STATE;
+    if(!screen)
+        return ESP_ERR_INVALID_STATE;
     lv_obj_remove_style_all(screen);
     lv_obj_set_scrollable(screen, false);
     lv_obj_set_style_bg_color(screen, lv_color_hex(0x101410u), 0); // RGB565 0x10a2
@@ -174,8 +173,10 @@ static esp_err_t kct_guition_colour_card_show(void)
         graphics.last_error = ESP_OK;
         lv_obj_invalidate(screen);
         lv_refr_now(graphics.lvgl_display);
-        if(graphics.last_error == ESP_OK && completed_rows == KCT_COLOUR_CARD_HEIGHT) return ESP_OK;
-        if(graphics.last_error == ESP_OK) graphics.last_error = ESP_ERR_INVALID_SIZE;
+        if(graphics.last_error == ESP_OK && completed_rows == KCT_COLOUR_CARD_HEIGHT)
+            return ESP_OK;
+        if(graphics.last_error == ESP_OK)
+            graphics.last_error = ESP_ERR_INVALID_SIZE;
     }
     return graphics.last_error;
 }
@@ -183,9 +184,12 @@ static esp_err_t kct_guition_colour_card_show(void)
 void app_main(void)
 {
     esp_err_t result = kct_guition_colour_card_validate_profile();
-    if(result == ESP_OK) result = kct_display_with_mcu_devices_initialize_from_build_profile(&display);
-    if(result == ESP_OK) result = kct_lvgl_system_initialize(&graphics, &display, NULL, 16);
-    if(result == ESP_OK) result = kct_guition_colour_card_show();
+    if(result == ESP_OK)
+        result = kct_display_with_mcu_devices_initialize_from_build_profile(&display);
+    if(result == ESP_OK)
+        result = kct_lvgl_system_initialize(&graphics, &display, NULL, 16);
+    if(result == ESP_OK)
+        result = kct_guition_colour_card_show();
 
     // The NV3041A retains the frame. Release LVGL and the main task, leaving the panel powered.
     if(graphics.initialized)
@@ -197,12 +201,14 @@ void app_main(void)
             return;
         }
     }
-    if(result == ESP_OK) return;
+    if(result == ESP_OK)
+        return;
     ESP_LOGE(tag, "Colour test stopped: %s", esp_err_to_name(result));
     if(display.initialized || display.configuration_captured)
     {
         const esp_err_t cleanup = kct_display_with_mcu_devices_deinitialize(&display);
-        if(cleanup != ESP_OK) ESP_LOGE(tag, "Display cleanup failed: %s", esp_err_to_name(cleanup));
+        if(cleanup != ESP_OK)
+            ESP_LOGE(tag, "Display cleanup failed: %s", esp_err_to_name(cleanup));
     }
 }
 

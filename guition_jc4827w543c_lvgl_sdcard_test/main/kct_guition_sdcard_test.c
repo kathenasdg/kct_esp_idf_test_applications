@@ -83,8 +83,7 @@ static esp_err_t kct_guition_sdcard_validate_profile(void)
     if(profiles == NULL || profiles->display == NULL || profiles->mcu_board == NULL ||
         display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, "guition_jc4827w543c") != 0 ||
-        strcmp(mcu_identity.device_id, "guition_jc4827w543c") != 0 ||
-        profiles->display->display_qspi_host != 1u ||
+        strcmp(mcu_identity.device_id, "guition_jc4827w543c") != 0 || profiles->display->display_qspi_host != 1u ||
         profiles->mcu_board->sd_card_spi_host != KCT_MCU_DEVELOPMENT_DEVICES_SD_CARD_SPI_HOST_SPI3 ||
         kct_device_configuration_check_active_peripherals(profiles, true, false, false, NULL) !=
             KCT_DEVICE_CONFIGURATION_VALID)
@@ -100,8 +99,8 @@ static esp_err_t kct_guition_sdcard_validate_profile(void)
     }
 
     if(configuration.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
-        configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        configuration.panel_width_pixels != 480u || configuration.panel_height_pixels != 272u ||
+        configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI || configuration.panel_width_pixels != 480u ||
+        configuration.panel_height_pixels != 272u ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
     {
         return ESP_ERR_INVALID_STATE;
@@ -117,8 +116,8 @@ static void kct_guition_sdcard_read_touch(lv_indev_t *input, lv_indev_data_t *da
     kct_touch_controllers_point point = {0};
     size_t count = 0u;
     bool fresh = false;
-    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(
-        &session.touch_display.touch_device, &point, 1u, &count, &fresh, 20);
+    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(&session.touch_display.touch_device, &point,
+        1u, &count, &fresh, 20);
 
     if(error != ESP_OK && recovery.touch_errors == 0u)
     {
@@ -169,8 +168,8 @@ static void kct_guition_sdcard_worker(void *argument)
     }
 }
 
-static lv_obj_t *kct_guition_sdcard_panel(lv_obj_t *parent, int x, int y, int width, int height,
-    uint32_t colour, bool clickable)
+static lv_obj_t *kct_guition_sdcard_panel(lv_obj_t *parent, int x, int y, int width, int height, uint32_t colour,
+    bool clickable)
 {
     lv_obj_t *object = clickable ? lv_button_create(parent) : lv_obj_create(parent);
     lv_obj_remove_style_all(object);
@@ -186,8 +185,8 @@ static lv_obj_t *kct_guition_sdcard_panel(lv_obj_t *parent, int x, int y, int wi
     return object;
 }
 
-static lv_obj_t *kct_guition_sdcard_label(lv_obj_t *parent, int x, int y, const char *text,
-    const lv_font_t *font, uint32_t colour)
+static lv_obj_t *kct_guition_sdcard_label(lv_obj_t *parent, int x, int y, const char *text, const lv_font_t *font,
+    uint32_t colour)
 {
     lv_obj_t *object = lv_label_create(parent);
     lv_obj_set_clickable(object, false);
@@ -268,9 +267,12 @@ static void kct_guition_sdcard_refresh(void)
             lv_obj_set_style_text_color(indicators[index], lv_color_hex(indicator_colour), 0);
         }
         lv_obj_set_style_bg_color(buttons[index], lv_color_hex(colour), 0);
-        lv_obj_set_style_opa(buttons[index], (enabled || (busy && index == (unsigned int)active_command) ||
-            (index < KCT_SDCARD_TEST_COUNT && card_state == KCT_SDCARD_MOUNTED)) ?
-            LV_OPA_COVER : LV_OPA_60, 0);
+        lv_obj_set_style_opa(buttons[index],
+            (enabled || (busy && index == (unsigned int)active_command) ||
+                (index < KCT_SDCARD_TEST_COUNT && card_state == KCT_SDCARD_MOUNTED)) ?
+                LV_OPA_COVER :
+                LV_OPA_60,
+            0);
     }
 
     lv_label_set_text_fmt(count_label, "%u / 6 passed", passed);
@@ -278,11 +280,9 @@ static void kct_guition_sdcard_refresh(void)
 
 static void kct_guition_sdcard_clicked(lv_event_t *event)
 {
-    const kct_guition_sdcard_command command =
-        *(const kct_guition_sdcard_command *)lv_event_get_user_data(event);
+    const kct_guition_sdcard_command command = *(const kct_guition_sdcard_command *)lv_event_get_user_data(event);
 
-    if(busy || !kct_guition_sdcard_input_allowed(&recovery) ||
-        !kct_guition_sdcard_can_execute(card_state, command))
+    if(busy || !kct_guition_sdcard_input_allowed(&recovery) || !kct_guition_sdcard_can_execute(card_state, command))
     {
         return;
     }
@@ -328,8 +328,8 @@ static void kct_guition_sdcard_create_ui(void)
     card_detail = kct_guition_sdcard_label(status, 10, 27, "", &lv_font_montserrat_12, KCT_SDCARD_MUTED);
     for(unsigned int index = KCT_SDCARD_MOUNT; index <= KCT_SDCARD_UNMOUNT; index++)
     {
-        buttons[index] = kct_guition_sdcard_panel(status, 236 + (int)(index - KCT_SDCARD_MOUNT) * 105,
-            6, 99, 39, 0x294851u, true);
+        buttons[index] =
+            kct_guition_sdcard_panel(status, 236 + (int)(index - KCT_SDCARD_MOUNT) * 105, 6, 99, 39, 0x294851u, true);
         lv_obj_t *label = kct_guition_sdcard_label(buttons[index], 0, 0,
             index == KCT_SDCARD_MOUNT ? "MOUNT" : "UNMOUNT", &lv_font_montserrat_12, KCT_SDCARD_TEXT);
         lv_obj_center(label);
@@ -346,13 +346,12 @@ static void kct_guition_sdcard_create_ui(void)
     for(unsigned int index = 0u; index < KCT_SDCARD_TEST_COUNT; index++)
     {
         const kct_guition_sdcard_fixture *fixture = &kct_guition_sdcard_fixtures[index];
-        buttons[index] = kct_guition_sdcard_panel(screen, 10 + (int)(index % 3u) * 156,
-            111 + (int)(index / 3u) * 54, 148, 49, KCT_SDCARD_PANEL, true);
+        buttons[index] = kct_guition_sdcard_panel(screen, 10 + (int)(index % 3u) * 156, 111 + (int)(index / 3u) * 54,
+            148, 49, KCT_SDCARD_PANEL, true);
         kct_guition_sdcard_label(buttons[index], 9, 5, fixture->size_label, &lv_font_montserrat_20, KCT_SDCARD_TEXT);
-        indicators[index] = kct_guition_sdcard_label(buttons[index], 91, 10, "--",
-            &lv_font_montserrat_12, KCT_SDCARD_MUTED);
-        kct_guition_sdcard_label(buttons[index], 9, 31, fixture->filename,
-            &lv_font_montserrat_12, KCT_SDCARD_MUTED);
+        indicators[index] =
+            kct_guition_sdcard_label(buttons[index], 91, 10, "--", &lv_font_montserrat_12, KCT_SDCARD_MUTED);
+        kct_guition_sdcard_label(buttons[index], 9, 31, fixture->filename, &lv_font_montserrat_12, KCT_SDCARD_MUTED);
         lv_obj_add_event_cb(buttons[index], kct_guition_sdcard_clicked, LV_EVENT_CLICKED, &button_commands[index]);
     }
 
@@ -391,9 +390,12 @@ static void kct_guition_sdcard_show_result(const kct_guition_sdcard_result *resu
         memset(test_status, 0, sizeof(test_status));
         if(result->error == ESP_OK)
         {
-            lv_label_set_text(result_label, result->command == KCT_SDCARD_MOUNT ? "SD card mounted" : "SD card unmounted");
-            lv_label_set_text_fmt(detail_label, result->command == KCT_SDCARD_MOUNT ?
-                "Ready to write / verify  |  %lu ms" : "Safe to remove  |  %lu ms", (unsigned long)result->elapsed_ms);
+            lv_label_set_text(result_label,
+                result->command == KCT_SDCARD_MOUNT ? "SD card mounted" : "SD card unmounted");
+            lv_label_set_text_fmt(detail_label,
+                result->command == KCT_SDCARD_MOUNT ? "Ready to write / verify  |  %lu ms" :
+                                                      "Safe to remove  |  %lu ms",
+                (unsigned long)result->elapsed_ms);
         }
         else
         {
@@ -403,8 +405,8 @@ static void kct_guition_sdcard_show_result(const kct_guition_sdcard_result *resu
 
     if(result->error != ESP_OK)
     {
-        lv_label_set_text_fmt(detail_label, "%s: %s (0x%x)", stages[result->stage],
-            esp_err_to_name(result->error), (unsigned int)result->error);
+        lv_label_set_text_fmt(detail_label, "%s: %s (0x%x)", stages[result->stage], esp_err_to_name(result->error),
+            (unsigned int)result->error);
         ESP_LOGE(tag, "%s failed: %s", stages[result->stage], esp_err_to_name(result->error));
     }
     result_colour = result->error == ESP_OK ? KCT_SDCARD_GREEN : KCT_SDCARD_RED;
@@ -442,8 +444,7 @@ static void kct_guition_sdcard_start_ui(bool restarting)
         {
             error = kct_device_session_initialize_from_build_profile(&session, false);
         }
-        if(error == ESP_OK &&
-            session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911)
+        if(error == ESP_OK && session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911)
         {
             error = ESP_ERR_NOT_SUPPORTED;
         }
@@ -531,9 +532,8 @@ void app_main(void)
         // Also restore panel contents periodically while awaiting card insertion. This does
         // not poll the card, mount a volume, or transfer any SD data.
         const int64_t now = esp_timer_get_time();
-        if(!busy && card_state == KCT_SDCARD_UNMOUNTED &&
-            recovery.touch_errors == 0u && recovery.draw_errors == 0u && !recovery.repaint &&
-            graphics.last_error == ESP_OK && now - last_idle_refresh >= 2000000)
+        if(!busy && card_state == KCT_SDCARD_UNMOUNTED && recovery.touch_errors == 0u && recovery.draw_errors == 0u &&
+            !recovery.repaint && graphics.last_error == ESP_OK && now - last_idle_refresh >= 2000000)
         {
             last_idle_refresh = now;
             kct_guition_sdcard_repaint();

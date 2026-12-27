@@ -51,11 +51,9 @@ static void kct_guition_gui_mark(kct_guition_gui_scene *scene, kct_guition_gui_r
         return;
     }
 
-    for(int y = rectangle.y_start / KCT_GUI_TILE_HEIGHT;
-        y <= (rectangle.y_end - 1) / KCT_GUI_TILE_HEIGHT; y++)
+    for(int y = rectangle.y_start / KCT_GUI_TILE_HEIGHT; y <= (rectangle.y_end - 1) / KCT_GUI_TILE_HEIGHT; y++)
     {
-        for(int x = rectangle.x_start / KCT_GUI_TILE_WIDTH;
-            x <= (rectangle.x_end - 1) / KCT_GUI_TILE_WIDTH; x++)
+        for(int x = rectangle.x_start / KCT_GUI_TILE_WIDTH; x <= (rectangle.x_end - 1) / KCT_GUI_TILE_WIDTH; x++)
         {
             scene->dirty_tiles[y][x] = true;
         }
@@ -72,8 +70,7 @@ void kct_guition_gui_scene_frame_completed(kct_guition_gui_scene *scene)
 }
 
 /// @brief Calculate the frame rate using completed frames and elapsed time in microseconds.
-bool kct_guition_gui_scene_update_fps(kct_guition_gui_scene *scene,
-    uint64_t now_microseconds)
+bool kct_guition_gui_scene_update_fps(kct_guition_gui_scene *scene, uint64_t now_microseconds)
 {
     if(now_microseconds < scene->fps_start_microseconds)
     {
@@ -103,8 +100,7 @@ bool kct_guition_gui_scene_update_fps(kct_guition_gui_scene *scene,
 }
 
 /// @brief Combine adjacent changed tiles into one packed horizontal transfer.
-bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene,
-    kct_guition_gui_rectangle *rectangle)
+bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene, kct_guition_gui_rectangle *rectangle)
 {
     for(int y = 0; y < KCT_GUI_TILE_ROWS; y++)
     {
@@ -118,9 +114,11 @@ bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene,
                     end++;
                 }
 
-                *rectangle = (kct_guition_gui_rectangle){x * KCT_GUI_TILE_WIDTH,
-                    y * KCT_GUI_TILE_HEIGHT, end * KCT_GUI_TILE_WIDTH, (y + 1) *
-                    KCT_GUI_TILE_HEIGHT};
+                *rectangle = (kct_guition_gui_rectangle)
+                {
+                    x * KCT_GUI_TILE_WIDTH, y * KCT_GUI_TILE_HEIGHT, end * KCT_GUI_TILE_WIDTH,
+                    (y + 1) * KCT_GUI_TILE_HEIGHT
+                };
 
                 return true;
             }
@@ -131,14 +129,11 @@ bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene,
 }
 
 /// @brief Acknowledge only a rectangle that was successfully transmitted.
-void kct_guition_gui_scene_clear_dirty(kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *rectangle)
+void kct_guition_gui_scene_clear_dirty(kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *rectangle)
 {
-    for(int y = rectangle->y_start / KCT_GUI_TILE_HEIGHT;
-        y < rectangle->y_end / KCT_GUI_TILE_HEIGHT; y++)
+    for(int y = rectangle->y_start / KCT_GUI_TILE_HEIGHT; y < rectangle->y_end / KCT_GUI_TILE_HEIGHT; y++)
     {
-        for(int x = rectangle->x_start / KCT_GUI_TILE_WIDTH;
-            x < rectangle->x_end / KCT_GUI_TILE_WIDTH; x++)
+        for(int x = rectangle->x_start / KCT_GUI_TILE_WIDTH; x < rectangle->x_end / KCT_GUI_TILE_WIDTH; x++)
         {
             scene->dirty_tiles[y][x] = false;
         }
@@ -146,8 +141,8 @@ void kct_guition_gui_scene_clear_dirty(kct_guition_gui_scene *scene,
 }
 
 /// @brief Put one pixel into a tightly packed and clipped tile buffer.
-static void kct_guition_gui_pixel(const kct_guition_gui_rectangle *clip,
-    uint16_t *pixels, int x, int y, uint16_t colour)
+static void kct_guition_gui_pixel(const kct_guition_gui_rectangle *clip, uint16_t *pixels, int x, int y,
+    uint16_t colour)
 {
     if(x >= clip->x_start && x < clip->x_end && y >= clip->y_start && y < clip->y_end)
     {
@@ -157,8 +152,8 @@ static void kct_guition_gui_pixel(const kct_guition_gui_rectangle *clip,
 }
 
 /// @brief Fill the intersection of a rectangle and the render tile.
-static void kct_guition_gui_fill(const kct_guition_gui_rectangle *clip,
-    uint16_t *pixels, kct_guition_gui_rectangle rectangle, uint16_t colour)
+static void kct_guition_gui_fill(const kct_guition_gui_rectangle *clip, uint16_t *pixels,
+    kct_guition_gui_rectangle rectangle, uint16_t colour)
 {
     const int x_start = rectangle.x_start > clip->x_start ? rectangle.x_start : clip->x_start;
     const int y_start = rectangle.y_start > clip->y_start ? rectangle.y_start : clip->y_start;
@@ -175,8 +170,8 @@ static void kct_guition_gui_fill(const kct_guition_gui_rectangle *clip,
 }
 
 /// @brief Draw a bordered control or counter panel above the play area.
-static void kct_guition_gui_panel(const kct_guition_gui_rectangle *clip,
-    uint16_t *pixels, kct_guition_gui_rectangle rectangle, uint16_t colour)
+static void kct_guition_gui_panel(const kct_guition_gui_rectangle *clip, uint16_t *pixels,
+    kct_guition_gui_rectangle rectangle, uint16_t colour)
 {
     kct_guition_gui_fill(clip, pixels, rectangle, gold);
     rectangle.x_start += 2;
@@ -211,23 +206,23 @@ static const uint8_t *kct_guition_gui_glyph(char character)
     };
 
     static const uint8_t blank[7] = {0};
-    static const uint8_t colon[7] = {0,0,4,0,4,0,0};
-    static const uint8_t percent[7] = {17,2,4,4,8,16,17};
-    static const uint8_t bang[7] = {4,4,4,4,4,0,4};
-    static const uint8_t dash[7] = {0,0,0,31,0,0,0};
-    static const uint8_t dot[7] = {0,0,0,0,0,12,12};
-    static const uint8_t greater[7] = {16,8,4,2,4,8,16};
-    static const uint8_t slash[7] = {1,2,2,4,8,8,16};
-    static const uint8_t plus[7] = {0,4,4,31,4,4,0};
-    static const uint8_t equal[7] = {0,0,31,0,31,0,0};
-    static const uint8_t question[7] = {14,17,1,2,4,0,4};
+    static const uint8_t colon[7] = {0, 0, 4, 0, 4, 0, 0};
+    static const uint8_t percent[7] = {17, 2, 4, 4, 8, 16, 17};
+    static const uint8_t bang[7] = {4, 4, 4, 4, 4, 0, 4};
+    static const uint8_t dash[7] = {0, 0, 0, 31, 0, 0, 0};
+    static const uint8_t dot[7] = {0, 0, 0, 0, 0, 12, 12};
+    static const uint8_t greater[7] = {16, 8, 4, 2, 4, 8, 16};
+    static const uint8_t slash[7] = {1, 2, 2, 4, 8, 8, 16};
+    static const uint8_t plus[7] = {0, 4, 4, 31, 4, 4, 0};
+    static const uint8_t equal[7] = {0, 0, 31, 0, 31, 0, 0};
+    static const uint8_t question[7] = {14, 17, 1, 2, 4, 0, 4};
 
     if(character >= 'a' && character <= 'z')
     {
         character = (char)(character - 'a' + 'A');
     }
 
-    if(character >= '0'  && character <= '9')
+    if(character >= '0' && character <= '9')
     {
         return digits[character - '0'];
     }
@@ -239,22 +234,33 @@ static const uint8_t *kct_guition_gui_glyph(char character)
 
     switch(character)
     {
-        case ':': return colon;
-        case '%': return percent;
-        case '!': return bang;
-        case '-': return dash;
-        case '.': return dot;
-        case '>': return greater;
-        case '/': return slash;
-        case '+': return plus;
-        case '=': return equal;
-        case '?': return question;
-        default: return blank;
+        case ':':
+            return colon;
+        case '%':
+            return percent;
+        case '!':
+            return bang;
+        case '-':
+            return dash;
+        case '.':
+            return dot;
+        case '>':
+            return greater;
+        case '/':
+            return slash;
+        case '+':
+            return plus;
+        case '=':
+            return equal;
+        case '?':
+            return question;
+        default:
+            return blank;
     }
 }
 
-static void kct_guition_gui_text(const kct_guition_gui_rectangle *clip,
-    uint16_t *pixels, int x, int y, const char *text, int scale, uint16_t colour)
+static void kct_guition_gui_text(const kct_guition_gui_rectangle *clip, uint16_t *pixels, int x, int y,
+    const char *text, int scale, uint16_t colour)
 {
     for(size_t index = 0u; text[index] != '\0'; index++, x += 6 * scale)
     {
@@ -276,8 +282,8 @@ static void kct_guition_gui_text(const kct_guition_gui_rectangle *clip,
 }
 
 /// @brief Draw a filled circle clipped to the current transfer rectangle.
-static void kct_guition_gui_circle(const kct_guition_gui_rectangle *clip,
-    uint16_t *pixels, int x, int y, int radius, uint16_t colour)
+static void kct_guition_gui_circle(const kct_guition_gui_rectangle *clip, uint16_t *pixels, int x, int y, int radius,
+    uint16_t colour)
 {
     const int first_row = clip->y_start - y > -radius ? clip->y_start - y : -radius;
     const int last_row = clip->y_end - y - 1 < radius ? clip->y_end - y - 1 : radius;
@@ -296,8 +302,8 @@ static void kct_guition_gui_circle(const kct_guition_gui_rectangle *clip,
 }
 
 /// @brief Bresenham line for the aim ray and stall details.
-static void kct_guition_gui_line(const kct_guition_gui_rectangle *clip,
-    uint16_t *pixels, int x, int y, int end_x, int end_y, uint16_t colour)
+static void kct_guition_gui_line(const kct_guition_gui_rectangle *clip, uint16_t *pixels, int x, int y, int end_x,
+    int end_y, uint16_t colour)
 {
     const int dx = abs(end_x - x);
     const int dy = -abs(end_y - y);
@@ -327,7 +333,6 @@ static void kct_guition_gui_line(const kct_guition_gui_rectangle *clip,
     }
 }
 
-
 /// @brief Return true for a point within a half-open control rectangle.
 static bool kct_guition_gui_inside(int x, int y, int left, int top, int right, int bottom)
 {
@@ -336,10 +341,10 @@ static bool kct_guition_gui_inside(int x, int y, int left, int top, int right, i
 
 static const int menu_x[6] = {240, 306, 306, 240, 174, 174};
 static const int menu_y[6] = {64, 102, 178, 216, 178, 102};
-static const char *const page_names[] = {"DESKTOP", "CONTROLS", "LISTS", "CHARTS",
-    "TERMINAL", "CANVAS", "SYSTEM"};
-static const char *const list_names[] = {"DISPLAY", "TOUCH", "TIMER", "BUTTON", "SLIDER",
-    "SWITCH", "CHECKBOX", "RADIO", "DIALOG", "CHART", "CANVAS", "TERMINAL"};
+static const char *const page_names[] = {"DESKTOP", "CONTROLS", "LISTS", "CHARTS", "TERMINAL", "CANVAS", "SYSTEM"};
+static const char *const list_names[] =
+    {"DISPLAY", "TOUCH", "TIMER", "BUTTON", "SLIDER", "SWITCH", "CHECKBOX", "RADIO", "DIALOG", "CHART", "CANVAS",
+        "TERMINAL"};
 static const char *const choices[] = {"GOLD", "AMBER", "WHITE"};
 static const uint16_t palette_colours[] = {0x0000u, 0xe5a6u, 0xff19u, 0xffffu, 0xfd20u};
 
@@ -360,9 +365,9 @@ static void kct_guition_gui_open(kct_guition_gui_scene *scene, kct_guition_gui_p
 /// @brief Append a bounded line to the terminal's rolling history.
 static void kct_guition_gui_log(kct_guition_gui_scene *scene, const char *line)
 {
-    if(scene->history_count == KCT_GUI_HISTORY_LINES) {
-        memmove(scene->history[0], scene->history[1],
-            sizeof(scene->history) - sizeof(scene->history[0]));
+    if(scene->history_count == KCT_GUI_HISTORY_LINES)
+    {
+        memmove(scene->history[0], scene->history[1], sizeof(scene->history) - sizeof(scene->history[0]));
         scene->history_count--;
     }
     snprintf(scene->history[scene->history_count++], KCT_GUI_LINE_LENGTH, "%s", line);
@@ -387,8 +392,8 @@ static void kct_guition_gui_execute(kct_guition_gui_scene *scene)
     }
     else if(strcmp(command, "UPTIME") == 0)
     {
-        snprintf(reply, sizeof(reply), "UPTIME %llu S", (unsigned long long)
-            ((scene->now_microseconds - scene->start_microseconds) / 1000000u));
+        snprintf(reply, sizeof(reply), "UPTIME %llu S",
+            (unsigned long long)((scene->now_microseconds - scene->start_microseconds) / 1000000u));
         kct_guition_gui_log(scene, reply);
     }
     else if(strcmp(command, "FPS") == 0)
@@ -398,8 +403,8 @@ static void kct_guition_gui_execute(kct_guition_gui_scene *scene)
     }
     else if(strcmp(command, "STATUS") == 0)
     {
-        snprintf(reply, sizeof(reply), "TOUCHES %u / SLIDER %u / CLICKS %u",
-            scene->touches, scene->slider, scene->clicks);
+        snprintf(reply, sizeof(reply), "TOUCHES %u / SLIDER %u / CLICKS %u", scene->touches, scene->slider,
+            scene->clicks);
         kct_guition_gui_log(scene, reply);
     }
     else if(strcmp(command, "ABOUT") == 0)
@@ -463,7 +468,8 @@ static void kct_guition_gui_terminal_touch(kct_guition_gui_scene *scene, int x, 
         const size_t length = strlen(scene->command);
         if(x < 80)
         {
-            if(length > 0u) scene->command[length - 1u] = '\0';
+            if(length > 0u)
+                scene->command[length - 1u] = '\0';
         }
         else if(x < 226)
         {
@@ -505,7 +511,8 @@ static void kct_guition_gui_terminal_touch(kct_guition_gui_scene *scene, int x, 
 /// @brief Draw a cell-based line between samples to avoid gaps during a drag.
 static void kct_guition_gui_draw_canvas(kct_guition_gui_scene *scene, int x, int y, bool continuation)
 {
-    if(!kct_guition_gui_inside(x, y, 12, 44, 452, 204)) return;
+    if(!kct_guition_gui_inside(x, y, 12, 44, 452, 204))
+        return;
     int column = (x - 12) / 8;
     int row = (y - 44) / 8;
     int previous_column = column;
@@ -525,8 +532,11 @@ static void kct_guition_gui_draw_canvas(kct_guition_gui_scene *scene, int x, int
     for(;;)
     {
         scene->canvas[previous_row][previous_column] = (uint8_t)scene->palette;
-        kct_guition_gui_mark(scene, (kct_guition_gui_rectangle){12 + previous_column * 8,
-            44 + previous_row * 8, 20 + previous_column * 8, 52 + previous_row * 8});
+        kct_guition_gui_mark(scene,
+            (kct_guition_gui_rectangle)
+            {
+                12 + previous_column * 8, 44 + previous_row * 8, 20 + previous_column * 8, 52 + previous_row * 8
+            });
         if(previous_column == column && previous_row == row)
         {
             break;
@@ -578,8 +588,7 @@ void kct_guition_gui_scene_initialize(kct_guition_gui_scene *scene, uint64_t now
 }
 
 /// @brief Dispatch first touch and captured drag events; release ends a gesture.
-void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed,
-    uint16_t x, uint16_t y, uint64_t now)
+void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed, uint16_t x, uint16_t y, uint64_t now)
 {
     if(now < scene->now_microseconds)
     {
@@ -601,8 +610,10 @@ void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed,
 
     if(scene->touch_pressed)
     {
-        if(scene->drag_control == 1) kct_guition_gui_set_slider(scene, x);
-        if(scene->drag_control == 2) kct_guition_gui_draw_canvas(scene, x, y, true);
+        if(scene->drag_control == 1)
+            kct_guition_gui_set_slider(scene, x);
+        if(scene->drag_control == 2)
+            kct_guition_gui_draw_canvas(scene, x, y, true);
     }
     else
     {
@@ -671,11 +682,13 @@ void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed,
             }
             else if(kct_guition_gui_inside(x, y, 12, 196, 76, 238))
             {
-                if(scene->spinner > 0u) scene->spinner--;
+                if(scene->spinner > 0u)
+                    scene->spinner--;
             }
             else if(kct_guition_gui_inside(x, y, 162, 196, 226, 238))
             {
-                if(scene->spinner < 99u) scene->spinner++;
+                if(scene->spinner < 99u)
+                    scene->spinner++;
             }
             else if(kct_guition_gui_inside(x, y, 252, 82, 468, 118))
             {
@@ -732,11 +745,13 @@ void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed,
                 }
                 kct_guition_gui_mark_content(scene);
             }
-        } else if(scene->page == KCT_GUI_TERMINAL)
+        }
+        else if(scene->page == KCT_GUI_TERMINAL)
         {
             kct_guition_gui_terminal_touch(scene, x, y);
         }
-        else if(scene->page == KCT_GUI_CANVAS) {
+        else if(scene->page == KCT_GUI_CANVAS)
+        {
             if(kct_guition_gui_inside(x, y, 12, 44, 452, 204))
             {
                 scene->drag_control = 2;
@@ -744,14 +759,17 @@ void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed,
             }
             else if(y >= 212 && y < 248)
             {
-                if(x < 300) scene->palette = (unsigned int)x / 60u;
-                else memset(scene->canvas, 0, sizeof(scene->canvas));
+                if(x < 300)
+                    scene->palette = (unsigned int)x / 60u;
+                else
+                    memset(scene->canvas, 0, sizeof(scene->canvas));
                 kct_guition_gui_mark_content(scene);
             }
         }
         else if(scene->page == KCT_GUI_SYSTEM)
         {
-            if(kct_guition_gui_inside(x, y, 12, 196, 468, 238)) scene->touches = 0u;
+            if(kct_guition_gui_inside(x, y, 12, 196, 468, 238))
+                scene->touches = 0u;
             kct_guition_gui_mark_content(scene);
         }
     }
@@ -792,8 +810,8 @@ bool kct_guition_gui_scene_advance(kct_guition_gui_scene *scene, uint64_t now)
         }
     }
 
-    if(scene->page == KCT_GUI_SYSTEM && (now - scene->start_microseconds) / 1000000u !=
-        (previous - scene->start_microseconds) / 1000000u)
+    if(scene->page == KCT_GUI_SYSTEM &&
+        (now - scene->start_microseconds) / 1000000u != (previous - scene->start_microseconds) / 1000000u)
     {
         kct_guition_gui_mark_content(scene);
     }
@@ -813,8 +831,8 @@ static void kct_guition_gui_button(const kct_guition_gui_rectangle *clip, uint16
     kct_guition_gui_text(clip, pixels, x, y, label, scale, pale_gold);
 }
 
-static void kct_guition_gui_desktop(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_desktop(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
     kct_guition_gui_circle(clip, pixels, 240, 140, 77, dark_gold);
     kct_guition_gui_circle(clip, pixels, 240, 140, 75, black);
@@ -848,8 +866,7 @@ static void kct_guition_gui_desktop(const kct_guition_gui_scene *scene,
         -27, -27, -28, -28, -28, -27, -27, -26, -25, -23, -22, -20, -18, -16, -13, -11, -8, -5, -3
     };
 
-    kct_guition_gui_circle(clip, pixels, 240 + ring_x[scene->animation],
-        140 + ring_y[scene->animation], 3, gold);
+    kct_guition_gui_circle(clip, pixels, 240 + ring_x[scene->animation], 140 + ring_y[scene->animation], 3, gold);
     kct_guition_gui_text(clip, pixels, 222, 133, "KCT", 2, pale_gold);
     kct_guition_gui_text(clip, pixels, 16, 62, "TOUCH AN", 1, muted);
     kct_guition_gui_text(clip, pixels, 16, 76, "APP ICON", 1, muted);
@@ -857,296 +874,311 @@ static void kct_guition_gui_desktop(const kct_guition_gui_scene *scene,
     kct_guition_gui_text(clip, pixels, 371, 80, "480 X 272", 1, muted);
 }
 
-static void kct_guition_gui_controls(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_controls(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
     char text[32];
     snprintf(text, sizeof(text), "BUTTON %u", scene->clicks);
-    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){12,42,226,78}, text, false, 2);
-    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){12,88,34,110}, surface);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){12, 42, 226, 78}, text, false, 2);
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){12, 88, 34, 110}, surface);
 
     if(scene->checked)
     {
-        kct_guition_gui_line(clip, pixels, 17,99,22,104,gold);
-        kct_guition_gui_line(clip, pixels, 22,104,30,93,gold);
+        kct_guition_gui_line(clip, pixels, 17, 99, 22, 104, gold);
+        kct_guition_gui_line(clip, pixels, 22, 104, 30, 93, gold);
     }
 
-    kct_guition_gui_text(clip, pixels, 42,95,"CHECK",1,pale_gold);
-    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){120,88,170,110},
+    kct_guition_gui_text(clip, pixels, 42, 95, "CHECK", 1, pale_gold);
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){120, 88, 170, 110},
         scene->switched ? dark_gold : surface);
-    kct_guition_gui_circle(clip, pixels, scene->switched ? 158 : 132,99,8,gold);
-    kct_guition_gui_text(clip, pixels, 176,95,"SWITCH",1,pale_gold);
+    kct_guition_gui_circle(clip, pixels, scene->switched ? 158 : 132, 99, 8, gold);
+    kct_guition_gui_text(clip, pixels, 176, 95, "SWITCH", 1, pale_gold);
 
     for(unsigned int index = 0u; index < 2u; index++)
     {
         const int x = 264 + (int)index * 108;
-        kct_guition_gui_circle(clip,pixels,x,60,10,gold);
-        kct_guition_gui_circle(clip,pixels,x,60,8,black);
-        if(scene->radio == index) kct_guition_gui_circle(clip,pixels,x,60,5,gold);
-        kct_guition_gui_text(clip,pixels,x+16,56,index == 0u ? "RADIO A" : "RADIO B",1,pale_gold);
+        kct_guition_gui_circle(clip, pixels, x, 60, 10, gold);
+        kct_guition_gui_circle(clip, pixels, x, 60, 8, black);
+        if(scene->radio == index)
+            kct_guition_gui_circle(clip, pixels, x, 60, 5, gold);
+        kct_guition_gui_text(clip, pixels, x + 16, 56, index == 0u ? "RADIO A" : "RADIO B", 1, pale_gold);
     }
 
-    snprintf(text,sizeof(text),"SLIDER %u%%",scene->slider);
-    kct_guition_gui_text(clip,pixels,12,132,text,2,pale_gold);
-    kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){34,165,211,169},dark_gold);
+    snprintf(text, sizeof(text), "SLIDER %u%%", scene->slider);
+    kct_guition_gui_text(clip, pixels, 12, 132, text, 2, pale_gold);
+    kct_guition_gui_fill(clip, pixels, (kct_guition_gui_rectangle){34, 165, 211, 169}, dark_gold);
     const int knob = 34 + (int)(scene->slider * 176u / 100u);
-    kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){34,165,knob+1,169},gold);
-    kct_guition_gui_circle(clip,pixels,knob,167,10,gold);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){12,196,76,238},"-",false,2);
-    snprintf(text,sizeof(text),"%u",scene->spinner);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){80,196,158,238},text,false,2);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){162,196,226,238},"+",false,2);
-    snprintf(text,sizeof(text),"%s V",choices[scene->choice]);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){252,82,468,118},text,scene->dropdown,2);
-    kct_guition_gui_text(clip,pixels,252,140,"PROGRESS",1,pale_gold);
-    kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){252,154,468,177},surface);
-    kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){255,157,255+(int)(210u*scene->slider/100u),174},gold);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){252,196,468,238},"DIALOG",false,2);
+    kct_guition_gui_fill(clip, pixels, (kct_guition_gui_rectangle){34, 165, knob + 1, 169}, gold);
+    kct_guition_gui_circle(clip, pixels, knob, 167, 10, gold);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){12, 196, 76, 238}, "-", false, 2);
+    snprintf(text, sizeof(text), "%u", scene->spinner);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){80, 196, 158, 238}, text, false, 2);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){162, 196, 226, 238}, "+", false, 2);
+    snprintf(text, sizeof(text), "%s V", choices[scene->choice]);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){252, 82, 468, 118}, text, scene->dropdown, 2);
+    kct_guition_gui_text(clip, pixels, 252, 140, "PROGRESS", 1, pale_gold);
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){252, 154, 468, 177}, surface);
+    kct_guition_gui_fill(clip, pixels,
+        (kct_guition_gui_rectangle){255, 157, 255 + (int)(210u * scene->slider / 100u), 174}, gold);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){252, 196, 468, 238}, "DIALOG", false, 2);
     if(scene->dropdown)
     {
-        for(unsigned int i=0u;i<3u;i++)
+        for(unsigned int i = 0u; i < 3u; i++)
         {
-            kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle)
-                {252,118+(int)i*30,468,148+(int)i*30},choices[i],i==scene->choice,2);
+            kct_guition_gui_button(clip, pixels,
+                (kct_guition_gui_rectangle){252, 118 + (int)i * 30, 468, 148 + (int)i * 30}, choices[i],
+                i == scene->choice, 2);
         }
     }
     if(scene->dialog)
     {
-        kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){98,88,382,200},surface);
-        kct_guition_gui_text(clip,pixels,116,104,"RESET BUTTON COUNT?",2,pale_gold);
-        kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){116,156,232,188},"OK",true,2);
-        kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){248,156,364,188},"CANCEL",false,2);
+        kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){98, 88, 382, 200}, surface);
+        kct_guition_gui_text(clip, pixels, 116, 104, "RESET BUTTON COUNT?", 2, pale_gold);
+        kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){116, 156, 232, 188}, "OK", true, 2);
+        kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){248, 156, 364, 188}, "CANCEL", false, 2);
     }
 }
 
-static void kct_guition_gui_lists(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_lists(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){12,38,238,74},"LIST",scene->tab==0u,2);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){242,38,468,74},"TABLE",scene->tab==1u,2);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){12, 38, 238, 74}, "LIST", scene->tab == 0u, 2);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){242, 38, 468, 74}, "TABLE", scene->tab == 1u, 2);
 
-    if(scene->tab==0u)
+    if(scene->tab == 0u)
     {
-        for(unsigned int i=0u;i<5u;i++)
+        for(unsigned int i = 0u; i < 5u; i++)
         {
-            unsigned int index=scene->list_offset+i;
-            kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){12,80+(int)i*30,414,109+(int)i*30},
-                list_names[index],scene->selected_row==index,2);
+            unsigned int index = scene->list_offset + i;
+            kct_guition_gui_button(clip, pixels,
+                (kct_guition_gui_rectangle){12, 80 + (int)i * 30, 414, 109 + (int)i * 30}, list_names[index],
+                scene->selected_row == index, 2);
         }
 
-        kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){420,80,468,120},"UP",false,1);
-        kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){420,190,468,230},"DOWN",false,1);
-        kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){440,124,448,186},surface);
-        int thumb=124+(int)scene->list_offset*6;
-        kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){440,thumb,448,thumb+20},gold);
+        kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){420, 80, 468, 120}, "UP", false, 1);
+        kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){420, 190, 468, 230}, "DOWN", false, 1);
+        kct_guition_gui_fill(clip, pixels, (kct_guition_gui_rectangle){440, 124, 448, 186}, surface);
+        int thumb = 124 + (int)scene->list_offset * 6;
+        kct_guition_gui_fill(clip, pixels, (kct_guition_gui_rectangle){440, thumb, 448, thumb + 20}, gold);
     }
     else
     {
-        kct_guition_gui_text(clip,pixels,24,88,"COMPONENT       STATE",2,pale_gold);
-        const char *const rows[]=
+        kct_guition_gui_text(clip, pixels, 24, 88, "COMPONENT       STATE", 2, pale_gold);
+        const char *const rows[] =
             {"NV3041A        DISPLAY", "GT911          TOUCH", "ESP TIMER      CLOCK", "RGB565         PIXELS"};
-        for(unsigned int i=0u;i<4u;i++)
+        for(unsigned int i = 0u; i < 4u; i++)
         {
-            kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle)
-                {12,112+(int)i*30,468,141+(int)i*30},rows[i],scene->selected_row==i,2);
+            kct_guition_gui_button(clip, pixels,
+                (kct_guition_gui_rectangle){12, 112 + (int)i * 30, 468, 141 + (int)i * 30}, rows[i],
+                scene->selected_row == i, 2);
         }
     }
 }
 
 static unsigned int kct_guition_gui_wave(unsigned int tick)
 {
-    const unsigned int value=(tick*7u)%40u;
+    const unsigned int value = (tick * 7u) % 40u;
 
-    return value<20u ? 10u+value*4u : 10u+(40u-value)*4u;
+    return value < 20u ? 10u + value * 4u : 10u + (40u - value) * 4u;
 }
 
-static void kct_guition_gui_charts(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_charts(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
     char text[30];
-    const unsigned int value=kct_guition_gui_wave(scene->chart_tick);
-    snprintf(text,sizeof(text),"LIVE DEMO %u%%",value);
-    kct_guition_gui_text(clip,pixels,12,42,text,2,pale_gold);
-    kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){12,64,292,82},surface);
-    kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){15,67,15+(int)(274u*value/100u),79},gold);
-    kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){12,92,292,198},surface);
+    const unsigned int value = kct_guition_gui_wave(scene->chart_tick);
+    snprintf(text, sizeof(text), "LIVE DEMO %u%%", value);
+    kct_guition_gui_text(clip, pixels, 12, 42, text, 2, pale_gold);
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){12, 64, 292, 82}, surface);
+    kct_guition_gui_fill(clip, pixels, (kct_guition_gui_rectangle){15, 67, 15 + (int)(274u * value / 100u), 79}, gold);
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){12, 92, 292, 198}, surface);
 
-    for(int y=112;y<198;y+=20)
+    for(int y = 112; y < 198; y += 20)
     {
-        kct_guition_gui_line(clip,pixels,16,y,288,y,dark_gold);
+        kct_guition_gui_line(clip, pixels, 16, y, 288, y, dark_gold);
     }
 
-    for(unsigned int i=0u;i<12u;i++)
+    for(unsigned int i = 0u; i < 12u; i++)
     {
-        const int x=20+(int)i*23;
-        const int y=191-(int)kct_guition_gui_wave((scene->chart_tick+i)%120u);
+        const int x = 20 + (int)i * 23;
+        const int y = 191 - (int)kct_guition_gui_wave((scene->chart_tick + i) % 120u);
         if(scene->chart_bars)
         {
-            kct_guition_gui_fill(clip,pixels,(kct_guition_gui_rectangle){x,y,x+14,193},gold);
+            kct_guition_gui_fill(clip, pixels, (kct_guition_gui_rectangle){x, y, x + 14, 193}, gold);
         }
-        else if(i>0u)
+        else if(i > 0u)
         {
-            const int previous_y=191-(int)kct_guition_gui_wave((scene->chart_tick+i-1u)%120u);
-            kct_guition_gui_line(clip,pixels,x-23,previous_y,x,y,gold);
+            const int previous_y = 191 - (int)kct_guition_gui_wave((scene->chart_tick + i - 1u) % 120u);
+            kct_guition_gui_line(clip, pixels, x - 23, previous_y, x, y, gold);
         }
     }
 
-    kct_guition_gui_circle(clip,pixels,385,123,57,dark_gold);
-    kct_guition_gui_circle(clip,pixels,385,123,54,black);
-    for(int i=0;i<11;i++)
+    kct_guition_gui_circle(clip, pixels, 385, 123, 57, dark_gold);
+    kct_guition_gui_circle(clip, pixels, 385, 123, 54, black);
+    for(int i = 0; i < 11; i++)
     {
-        const int x=340+i*9;
-        const int y=76+abs(i-5)*3;
-        kct_guition_gui_circle(clip,pixels,x,y,2,gold);
+        const int x = 340 + i * 9;
+        const int y = 76 + abs(i - 5) * 3;
+        kct_guition_gui_circle(clip, pixels, x, y, 2, gold);
     }
 
-    kct_guition_gui_line(clip,pixels,385,123,345+(int)(value*80u/100u),88,gold);
-    kct_guition_gui_circle(clip,pixels,385,123,5,gold);
-    snprintf(text,sizeof(text),"%u%%",value);
-    kct_guition_gui_text(clip,pixels,367,148,text,2,pale_gold);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){12,204,236,246},scene->chart_paused?"RESUME":"PAUSE",scene->chart_paused,2);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){244,204,468,246},scene->chart_bars?"LINE":"BARS",false,2);
+    kct_guition_gui_line(clip, pixels, 385, 123, 345 + (int)(value * 80u / 100u), 88, gold);
+    kct_guition_gui_circle(clip, pixels, 385, 123, 5, gold);
+    snprintf(text, sizeof(text), "%u%%", value);
+    kct_guition_gui_text(clip, pixels, 367, 148, text, 2, pale_gold);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){12, 204, 236, 246},
+        scene->chart_paused ? "RESUME" : "PAUSE", scene->chart_paused, 2);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){244, 204, 468, 246},
+        scene->chart_bars ? "LINE" : "BARS", false, 2);
 }
 
-static void kct_guition_gui_terminal(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_terminal(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
-    unsigned int end=scene->history_count-scene->history_scroll;
-    unsigned int start=end>5u?end-5u:0u;
+    unsigned int end = scene->history_count - scene->history_scroll;
+    unsigned int start = end > 5u ? end - 5u : 0u;
 
-    for(unsigned int i=start;i<end;i++)
+    for(unsigned int i = start; i < end; i++)
     {
-        kct_guition_gui_text(clip,pixels,8,38+(int)(i-start)*13,scene->history[i],1,pale_gold);
+        kct_guition_gui_text(clip, pixels, 8, 38 + (int)(i - start) * 13, scene->history[i], 1, pale_gold);
     }
 
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){442,34,478,68},"UP",false,1);
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){442,70,478,106},"DN",false,1);
-    kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){6,106,474,124},surface);
-    kct_guition_gui_text(clip,pixels,10,111,">",1,gold);
-    kct_guition_gui_text(clip,pixels,22,111,scene->command,1,pale_gold);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){442, 34, 478, 68}, "UP", false, 1);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){442, 70, 478, 106}, "DN", false, 1);
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){6, 106, 474, 124}, surface);
+    kct_guition_gui_text(clip, pixels, 10, 111, ">", 1, gold);
+    kct_guition_gui_text(clip, pixels, 22, 111, scene->command, 1, pale_gold);
 
-    for(unsigned int row=0u;row<4u;row++)
+    for(unsigned int row = 0u; row < 4u; row++)
     {
-        for(size_t column=0u;column<strlen(keyboard_rows[row]);column++)
+        for(size_t column = 0u; column < strlen(keyboard_rows[row]); column++)
         {
-            const int x=keyboard_left[row]+(int)column*46;
-            const int y=126+(int)row*24;
-            const char label[]={keyboard_rows[row][column],'\0'};
-            kct_guition_gui_button(clip,pixels,
-                (kct_guition_gui_rectangle){x,y,x+44,y+23},label,false,2);
+            const int x = keyboard_left[row] + (int)column * 46;
+            const int y = 126 + (int)row * 24;
+            const char label[] = {keyboard_rows[row][column], '\0'};
+            kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){x, y, x + 44, y + 23}, label, false, 2);
         }
     }
 
-    kct_guition_gui_button(clip,pixels,
-        (kct_guition_gui_rectangle){2,222,78,248},"BACK",false,1);
-    kct_guition_gui_button(clip,pixels,
-        (kct_guition_gui_rectangle){82,222,224,248},"SPACE",false,1);
-    kct_guition_gui_button(clip,pixels,
-        (kct_guition_gui_rectangle){228,222,344,248},"ENTER",true,1);
-    kct_guition_gui_button(clip,pixels,
-        (kct_guition_gui_rectangle){348,222,411,248},"HELP",false,1);
-    kct_guition_gui_button(clip,pixels,
-        (kct_guition_gui_rectangle){415,222,478,248},"CLEAR",false,1);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){2, 222, 78, 248}, "BACK", false, 1);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){82, 222, 224, 248}, "SPACE", false, 1);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){228, 222, 344, 248}, "ENTER", true, 1);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){348, 222, 411, 248}, "HELP", false, 1);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){415, 222, 478, 248}, "CLEAR", false, 1);
 }
 
-static void kct_guition_gui_canvas(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_canvas(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
-    kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){10,42,454,206},black);
-    for(int row=0;row<KCT_GUI_CANVAS_ROWS;row++)
+    kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){10, 42, 454, 206}, black);
+    for(int row = 0; row < KCT_GUI_CANVAS_ROWS; row++)
     {
-        for(int column=0;column<KCT_GUI_CANVAS_COLUMNS;column++)
+        for(int column = 0; column < KCT_GUI_CANVAS_COLUMNS; column++)
         {
-            const uint8_t colour=scene->canvas[row][column];
-            if(colour!=0u)
+            const uint8_t colour = scene->canvas[row][column];
+            if(colour != 0u)
             {
-                kct_guition_gui_fill(clip,pixels,
-                (kct_guition_gui_rectangle){12+column*8,44+row*8,20+column*8,52+row*8},palette_colours[colour]);
+                kct_guition_gui_fill(clip, pixels,
+                    (kct_guition_gui_rectangle){12 + column * 8, 44 + row * 8, 20 + column * 8, 52 + row * 8},
+                    palette_colours[colour]);
             }
         }
     }
 
-    for(unsigned int i=0u;i<5u;i++)
+    for(unsigned int i = 0u; i < 5u; i++)
     {
-        const int x=(int)i*60+4;
-        kct_guition_gui_panel(clip,pixels,(kct_guition_gui_rectangle){x,212,x+52,246},palette_colours[i]);
-        if(scene->palette==i)
+        const int x = (int)i * 60 + 4;
+        kct_guition_gui_panel(clip, pixels, (kct_guition_gui_rectangle){x, 212, x + 52, 246}, palette_colours[i]);
+        if(scene->palette == i)
         {
-            kct_guition_gui_circle(clip,pixels,x+26,229,5,i==0u?gold:black);
+            kct_guition_gui_circle(clip, pixels, x + 26, 229, 5, i == 0u ? gold : black);
         }
     }
 
-    kct_guition_gui_button(clip,pixels,(kct_guition_gui_rectangle){302,212,468,246},"CLEAR",false,2);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){302, 212, 468, 246}, "CLEAR", false, 2);
 }
 
-static void kct_guition_gui_system(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *clip, uint16_t *pixels)
+static void kct_guition_gui_system(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *clip,
+    uint16_t *pixels)
 {
     char text[64];
-    kct_guition_gui_text(clip,pixels,12,44,"GUITION JC4827W543C",2,pale_gold);
-    kct_guition_gui_text(clip,pixels,12,70,"ESP32-S3 / NV3041A / GT911",2,gold);
-    snprintf(text,sizeof(text),"UPTIME %llu S",
-        (unsigned long long)((scene->now_microseconds-scene->start_microseconds)/1000000u));
-    kct_guition_gui_text(clip,pixels,12,100,text,2,pale_gold);
-    snprintf(text,sizeof(text),"TOUCH X %d Y %d",scene->touch_x,scene->touch_y);
-    kct_guition_gui_text(clip,pixels,12,128,text,2,pale_gold);
-    snprintf(text,sizeof(text),"TOUCH COUNT %u",scene->touches);
-    kct_guition_gui_text(clip,pixels,12,156,text,2,pale_gold);
-    kct_guition_gui_button(clip,pixels,
-        (kct_guition_gui_rectangle){12,196,468,238},"RESET TOUCH COUNT",false,2);
+    kct_guition_gui_text(clip, pixels, 12, 44, "GUITION JC4827W543C", 2, pale_gold);
+    kct_guition_gui_text(clip, pixels, 12, 70, "ESP32-S3 / NV3041A / GT911", 2, gold);
+    snprintf(text, sizeof(text), "UPTIME %llu S",
+        (unsigned long long)((scene->now_microseconds - scene->start_microseconds) / 1000000u));
+    kct_guition_gui_text(clip, pixels, 12, 100, text, 2, pale_gold);
+    snprintf(text, sizeof(text), "TOUCH X %d Y %d", scene->touch_x, scene->touch_y);
+    kct_guition_gui_text(clip, pixels, 12, 128, text, 2, pale_gold);
+    snprintf(text, sizeof(text), "TOUCH COUNT %u", scene->touches);
+    kct_guition_gui_text(clip, pixels, 12, 156, text, 2, pale_gold);
+    kct_guition_gui_button(clip, pixels, (kct_guition_gui_rectangle){12, 196, 468, 238}, "RESET TOUCH COUNT", false, 2);
 }
 
 /// @brief Recompose a clipped RGB565 tile including the common desktop chrome.
-bool kct_guition_gui_scene_render(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *rectangle, uint16_t *pixels, size_t pixel_capacity)
+bool kct_guition_gui_scene_render(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *rectangle,
+    uint16_t *pixels, size_t pixel_capacity)
 {
-    if(scene==NULL || rectangle==NULL || pixels==NULL || rectangle->x_start<0 || rectangle->y_start<0 ||
-        rectangle->x_end>KCT_GUI_WIDTH || rectangle->y_end>KCT_GUI_HEIGHT ||
-        rectangle->x_start>=rectangle->x_end || rectangle->y_start>=rectangle->y_end)
+    if(scene == NULL || rectangle == NULL || pixels == NULL || rectangle->x_start < 0 || rectangle->y_start < 0 ||
+        rectangle->x_end > KCT_GUI_WIDTH || rectangle->y_end > KCT_GUI_HEIGHT ||
+        rectangle->x_start >= rectangle->x_end || rectangle->y_start >= rectangle->y_end)
     {
         return false;
     }
 
-    size_t width=(size_t)(rectangle->x_end-rectangle->x_start);
-    size_t height=(size_t)(rectangle->y_end-rectangle->y_start);
-    if(width*height>pixel_capacity)
+    size_t width = (size_t)(rectangle->x_end - rectangle->x_start);
+    size_t height = (size_t)(rectangle->y_end - rectangle->y_start);
+    if(width * height > pixel_capacity)
     {
         return false;
     }
 
-    kct_guition_gui_fill(rectangle,pixels,*rectangle,black);
-    if(rectangle->y_start<248 && rectangle->y_end>32)
+    kct_guition_gui_fill(rectangle, pixels, *rectangle, black);
+    if(rectangle->y_start < 248 && rectangle->y_end > 32)
     {
         switch(scene->page)
         {
-            case KCT_GUI_DESKTOP: kct_guition_gui_desktop(scene,rectangle,pixels); break;
-            case KCT_GUI_CONTROLS: kct_guition_gui_controls(scene,rectangle,pixels); break;
-            case KCT_GUI_LISTS: kct_guition_gui_lists(scene,rectangle,pixels); break;
-            case KCT_GUI_CHARTS: kct_guition_gui_charts(scene,rectangle,pixels); break;
-            case KCT_GUI_TERMINAL: kct_guition_gui_terminal(scene,rectangle,pixels); break;
-            case KCT_GUI_CANVAS: kct_guition_gui_canvas(scene,rectangle,pixels); break;
-            case KCT_GUI_SYSTEM: kct_guition_gui_system(scene,rectangle,pixels); break;
+            case KCT_GUI_DESKTOP:
+                kct_guition_gui_desktop(scene, rectangle, pixels);
+                break;
+            case KCT_GUI_CONTROLS:
+                kct_guition_gui_controls(scene, rectangle, pixels);
+                break;
+            case KCT_GUI_LISTS:
+                kct_guition_gui_lists(scene, rectangle, pixels);
+                break;
+            case KCT_GUI_CHARTS:
+                kct_guition_gui_charts(scene, rectangle, pixels);
+                break;
+            case KCT_GUI_TERMINAL:
+                kct_guition_gui_terminal(scene, rectangle, pixels);
+                break;
+            case KCT_GUI_CANVAS:
+                kct_guition_gui_canvas(scene, rectangle, pixels);
+                break;
+            case KCT_GUI_SYSTEM:
+                kct_guition_gui_system(scene, rectangle, pixels);
+                break;
         }
     }
 
-    if(rectangle->y_start<32)
+    if(rectangle->y_start < 32)
     {
-        kct_guition_gui_fill(rectangle,pixels,(kct_guition_gui_rectangle){0,0,480,32},surface);
-        kct_guition_gui_button(rectangle,pixels,(kct_guition_gui_rectangle){4,3,80,29},"HOME",false,1);
-        kct_guition_gui_text(rectangle,pixels,94,9,page_names[scene->page],2,pale_gold);
+        kct_guition_gui_fill(rectangle, pixels, (kct_guition_gui_rectangle){0, 0, 480, 32}, surface);
+        kct_guition_gui_button(rectangle, pixels, (kct_guition_gui_rectangle){4, 3, 80, 29}, "HOME", false, 1);
+        kct_guition_gui_text(rectangle, pixels, 94, 9, page_names[scene->page], 2, pale_gold);
         char text[24];
-        snprintf(text,sizeof(text),"FPS:%u",
-            (unsigned int)(scene->frames_per_second>999u?999u:scene->frames_per_second));
-        kct_guition_gui_text(rectangle,pixels,374,9,text,2,gold);
-        kct_guition_gui_line(rectangle,pixels,0,31,479,31,gold);
+        snprintf(text, sizeof(text), "FPS:%u",
+            (unsigned int)(scene->frames_per_second > 999u ? 999u : scene->frames_per_second));
+        kct_guition_gui_text(rectangle, pixels, 374, 9, text, 2, gold);
+        kct_guition_gui_line(rectangle, pixels, 0, 31, 479, 31, gold);
     }
 
-    if(rectangle->y_end>248)
+    if(rectangle->y_end > 248)
     {
-        kct_guition_gui_fill(rectangle,pixels,(kct_guition_gui_rectangle){0,248,480,272},surface);
-        kct_guition_gui_line(rectangle,pixels,0,248,479,248,gold);
-        kct_guition_gui_text(rectangle,pixels,8,256,"KCT DESKTOP / NATIVE TOUCH GUI",1,muted);
-        kct_guition_gui_text(rectangle,pixels,382,256,"JC4827W543C",1,gold);
+        kct_guition_gui_fill(rectangle, pixels, (kct_guition_gui_rectangle){0, 248, 480, 272}, surface);
+        kct_guition_gui_line(rectangle, pixels, 0, 248, 479, 248, gold);
+        kct_guition_gui_text(rectangle, pixels, 8, 256, "KCT DESKTOP / NATIVE TOUCH GUI", 1, muted);
+        kct_guition_gui_text(rectangle, pixels, 382, 256, "JC4827W543C", 1, gold);
     }
 
     return true;

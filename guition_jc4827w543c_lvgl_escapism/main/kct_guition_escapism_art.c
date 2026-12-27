@@ -24,10 +24,8 @@ uint32_t kct_guition_escapism_mix(uint32_t first, uint32_t second, unsigned int 
         strength = 255u;
     }
     const unsigned int inverse = 255u - strength;
-    const unsigned int red = (((first >> 16u) & 255u) * inverse +
-        ((second >> 16u) & 255u) * strength) / 255u;
-    const unsigned int green = (((first >> 8u) & 255u) * inverse +
-        ((second >> 8u) & 255u) * strength) / 255u;
+    const unsigned int red = (((first >> 16u) & 255u) * inverse + ((second >> 16u) & 255u) * strength) / 255u;
+    const unsigned int green = (((first >> 8u) & 255u) * inverse + ((second >> 8u) & 255u) * strength) / 255u;
     const unsigned int blue = ((first & 255u) * inverse + (second & 255u) * strength) / 255u;
     return (red << 16u) | (green << 8u) | blue;
 }
@@ -40,8 +38,7 @@ uint32_t kct_guition_escapism_brick_colour(unsigned int sector, unsigned int row
 
 static uint16_t kct_guition_escapism_rgb565(uint32_t colour)
 {
-    return (uint16_t)(((colour >> 8u) & 0xf800u) |
-        ((colour >> 5u) & 0x07e0u) | ((colour >> 3u) & 0x001fu));
+    return (uint16_t)(((colour >> 8u) & 0xf800u) | ((colour >> 5u) & 0x07e0u) | ((colour >> 3u) & 0x001fu));
 }
 
 static void kct_guition_escapism_pixel(uint16_t *pixels, int x, int y, uint32_t colour)
@@ -63,8 +60,7 @@ static unsigned int kct_guition_escapism_glow(int x, int y, int centre_x, int ce
 
 bool kct_guition_escapism_draw_background(uint16_t *pixels, size_t capacity, unsigned int sector)
 {
-    if(pixels == NULL || capacity < KCT_ESCAPISM_ART_PIXELS || sector < 1u ||
-        sector > KCT_ESCAPISM_SECTORS)
+    if(pixels == NULL || capacity < KCT_ESCAPISM_ART_PIXELS || sector < 1u || sector > KCT_ESCAPISM_SECTORS)
     {
         return false;
     }
@@ -76,15 +72,15 @@ bool kct_guition_escapism_draw_background(uint16_t *pixels, size_t capacity, uns
     };
     for(int y = 0; y < KCT_ESCAPISM_HEIGHT; ++y)
     {
-        const uint32_t base = kct_guition_escapism_mix(0x17132eu, 0x080e20u,
-            (unsigned int)(y * 255 / (KCT_ESCAPISM_HEIGHT - 1)));
+        const uint32_t base =
+            kct_guition_escapism_mix(0x17132eu, 0x080e20u, (unsigned int)(y * 255 / (KCT_ESCAPISM_HEIGHT - 1)));
         for(int x = 0; x < KCT_ESCAPISM_WIDTH; ++x)
         {
             // Low-contrast nebula illumination with two different hues per sector.
-            uint32_t colour = kct_guition_escapism_mix(base, nebula[sector - 1u][0],
-                kct_guition_escapism_glow(x, y, 63, 77, 175));
-            colour = kct_guition_escapism_mix(colour, nebula[sector - 1u][1],
-                kct_guition_escapism_glow(x, y, 381, 96, 168));
+            uint32_t colour =
+                kct_guition_escapism_mix(base, nebula[sector - 1u][0], kct_guition_escapism_glow(x, y, 63, 77, 175));
+            colour =
+                kct_guition_escapism_mix(colour, nebula[sector - 1u][1], kct_guition_escapism_glow(x, y, 381, 96, 168));
             if(y > 129 && (y == 142 || y == 161) && x > 11 && x < KCT_ESCAPISM_WIDTH - 12)
             {
                 colour = kct_guition_escapism_mix(colour, 0x435678u, 30u);
@@ -109,8 +105,7 @@ bool kct_guition_escapism_draw_background(uint16_t *pixels, size_t capacity, uns
         const int x = 8 + (int)((rng >> 12u) % (KCT_ESCAPISM_WIDTH - 16u));
         rng = rng * 1664525u + 1013904223u;
         const int y = 18 + (int)((rng >> 12u) % (KCT_ESCAPISM_HEIGHT - 26u));
-        const uint32_t colour = index % 11u == 0u ? 0x99b8deu : index % 3u == 0u ?
-            0x67748fu : 0x334660u;
+        const uint32_t colour = index % 11u == 0u ? 0x99b8deu : index % 3u == 0u ? 0x67748fu : 0x334660u;
         kct_guition_escapism_pixel(pixels, x, y, colour);
         if(index % 11u == 0u)
         {

@@ -220,8 +220,8 @@ static void test_background(void)
     const uint16_t middle = background[1u + middle_row + KCT_PRISM_BACKGROUND_WIDTH / 2u];
     const uint16_t right = background[1u + middle_row + KCT_PRISM_BACKGROUND_WIDTH - 20u];
     assert(left != middle && left != right && middle != right);
-    assert(background[1u + 240u] != background[1u +
-        (KCT_PRISM_BACKGROUND_HEIGHT - 1u) * KCT_PRISM_BACKGROUND_WIDTH + 240u]);
+    assert(background[1u + 240u] !=
+        background[1u + (KCT_PRISM_BACKGROUND_HEIGHT - 1u) * KCT_PRISM_BACKGROUND_WIDTH + 240u]);
     assert(kct_guition_prism_draw_background(background + 1, KCT_PRISM_BACKGROUND_PIXELS));
     assert(hash_pixels(background + 1, KCT_PRISM_BACKGROUND_PIXELS) == hash);
     assert(background[0] == 0xbeefu && background[KCT_PRISM_BACKGROUND_PIXELS + 1u] == 0xbeefu);
@@ -304,7 +304,8 @@ int main(void)
     test_background();
     test_art();
     test_stress();
-    puts("PASS: Prism Drop shapes, shuffled bags, controls, timing, row clears, replay, artwork and 50,000-step stress test.");
+    puts(
+        "PASS: Prism Drop shapes, shuffled bags, controls, timing, row clears, replay, artwork and 50,000-step stress test.");
     return 0;
 }
 

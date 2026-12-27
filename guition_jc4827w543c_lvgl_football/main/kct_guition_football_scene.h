@@ -14,7 +14,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum {
+enum
+{
     KCT_FOOTBALL_WIDTH = 480,
     KCT_FOOTBALL_HEIGHT = 272,
     KCT_FOOTBALL_DIAMETER = 32,
@@ -24,19 +25,26 @@ enum {
 };
 
 /// @brief Centre in millionths of a pixel; velocity in pixels per second.
-typedef struct {
+typedef struct
+{
     int32_t x_position, y_position;
     int32_t x_velocity, y_velocity;
 } kct_guition_football;
 
 /// @brief Caller-owned physics state, with no heap allocation.
-typedef struct {
+typedef struct
+{
     kct_guition_football footballs[KCT_FOOTBALL_MAX_COUNT];
     size_t football_count;
     uint32_t spawn_sequence;
 } kct_guition_football_scene;
 
 void kct_guition_football_scene_initialize(kct_guition_football_scene *scene);
+
 bool kct_guition_football_scene_add(kct_guition_football_scene *scene);
+
 bool kct_guition_football_scene_remove(kct_guition_football_scene *scene);
+
 bool kct_guition_football_scene_advance(kct_guition_football_scene *scene, uint64_t elapsed_microseconds);
+
+// End of file.

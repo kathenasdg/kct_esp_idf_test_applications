@@ -37,12 +37,14 @@ unsigned kct_satellite_contact(int x, int y)
     for(int i = 0; i < KCT_SATELLITE_BUTTONS; ++i)
     {
         const kct_satellite_control *b = &kct_satellite_buttons[i];
-        if(x < b->x || x >= b->x + b->width || y < b->y || y >= b->y + b->height) continue;
+        if(x < b->x || x >= b->x + b->width || y < b->y || y >= b->y + b->height)
+            continue;
         const int r = b->height / 2;
         const int dy = y - b->y - r;
         int dx = x - b->x;
         dx = dx < r ? dx - r : (dx > b->width - r ? dx - b->width + r : 0);
-        if(dx * dx + dy * dy <= r * r) return b->mask;
+        if(dx * dx + dy * dy <= r * r)
+            return b->mask;
     }
     return 0;
 }
@@ -86,10 +88,14 @@ static void kct_satellite_move(kct_satellite_body *body)
     body->x += body->vx * 0.01f;
     body->y += body->vy * 0.01f;
     const int width = KCT_SATELLITE_X_MAX - KCT_SATELLITE_X_MIN;
-    if(body->x < KCT_SATELLITE_X_MIN) body->x += width;
-    if(body->x >= KCT_SATELLITE_X_MAX) body->x -= width;
-    if(body->y < 0) body->y += KCT_SATELLITE_Y_MAX;
-    if(body->y >= KCT_SATELLITE_Y_MAX) body->y -= KCT_SATELLITE_Y_MAX;
+    if(body->x < KCT_SATELLITE_X_MIN)
+        body->x += width;
+    if(body->x >= KCT_SATELLITE_X_MAX)
+        body->x -= width;
+    if(body->y < 0)
+        body->y += KCT_SATELLITE_Y_MAX;
+    if(body->y >= KCT_SATELLITE_Y_MAX)
+        body->y -= KCT_SATELLITE_Y_MAX;
 }
 
 static bool kct_satellite_hit(kct_satellite_body a, kct_satellite_body b, int radius)
@@ -105,10 +111,13 @@ static void kct_satellite_spawn(kct_guition_satellite_blaster_game *game, const 
     kct_satellite_body *slot = NULL;
     for(int i = 0; i < sector->capacity; ++i)
     {
-        if(game->satellites[i].life) ++count;
-        else slot = &game->satellites[i];
+        if(game->satellites[i].life)
+            ++count;
+        else
+            slot = &game->satellites[i];
     }
-    if(slot == NULL || count + game->cleared >= sector->quota) return;
+    if(slot == NULL || count + game->cleared >= sector->quota)
+        return;
     const uint32_t r = kct_satellite_random(game);
     // Five approach patterns: paired rails, polar gates, four corners,
     // a marching perimeter and a split fan with changing lanes.
@@ -117,16 +126,24 @@ static void kct_satellite_spawn(kct_guition_satellite_blaster_game *game, const 
     float y = 22 + r % 140;
     switch(game->level)
     {
-        case 0: y = 52 + 80 * ((n / 2) % 2); break;
-        case 1: x = 103 + (n * 89) % 274; y = n % 2 ? 166 : 18; break;
-        case 2: y = (n % 4 == 0 || n % 4 == 3) ? 23 : 161; break;
+        case 0:
+            y = 52 + 80 * ((n / 2) % 2);
+            break;
+        case 1:
+            x = 103 + (n * 89) % 274;
+            y = n % 2 ? 166 : 18;
+            break;
+        case 2:
+            y = (n % 4 == 0 || n % 4 == 3) ? 23 : 161;
+            break;
         case 3:
             if(n % 4 == 1 || n % 4 == 3)
             {
                 x = 86 + (n * 47) % 308;
                 y = n % 4 == 1 ? 18 : 166;
             }
-            else x = n % 4 ? 398 : 82;
+            else
+                x = n % 4 ? 398 : 82;
             break;
         default:
             x = (n / 3) % 2 ? 82 : 398;
@@ -152,17 +169,23 @@ static void kct_satellite_burst(kct_guition_satellite_blaster_game *game, kct_sa
 
 void kct_satellite_step(kct_guition_satellite_blaster_game *game, unsigned controls)
 {
-    if(game->phase != KCT_SATELLITE_PLAY) return;
+    if(game->phase != KCT_SATELLITE_PLAY)
+        return;
     const kct_satellite_sector *sector = &kct_satellite_sectors[game->level];
     kct_satellite_body *ship = &game->ship;
     ++game->tick;
-    if(game->protection) --game->protection;
-    if(game->cooldown) --game->cooldown;
-    if(game->spawn) --game->spawn;
-    if(!game->spawn) kct_satellite_spawn(game, sector);
+    if(game->protection)
+        --game->protection;
+    if(game->cooldown)
+        --game->cooldown;
+    if(game->spawn)
+        --game->spawn;
+    if(!game->spawn)
+        kct_satellite_spawn(game, sector);
     for(int i = 0; i < KCT_SATELLITE_BURSTS; ++i)
     {
-        if(game->bursts[i].life) --game->bursts[i].life;
+        if(game->bursts[i].life)
+            --game->bursts[i].life;
     }
     game->controls = controls;
     const int turn = !!(controls & KCT_SATELLITE_RIGHT) - !!(controls & KCT_SATELLITE_LEFT);
@@ -177,29 +200,33 @@ void kct_satellite_step(kct_guition_satellite_blaster_game *game, unsigned contr
     {
         for(int i = 0; i < KCT_SATELLITE_BOLTS; ++i)
         {
-            if(game->bolts[i].life) continue;
-            game->bolts[i] = (kct_satellite_body){ship->x + 10 * game->dx, ship->y + 10 * game->dy,
-                350 * game->dx, 350 * game->dy, 120};
+            if(game->bolts[i].life)
+                continue;
+            game->bolts[i] = (kct_satellite_body)
+            {
+                ship->x + 10 * game->dx, ship->y + 10 * game->dy, 350 * game->dx, 350 * game->dy, 120
+            };
             ++game->shots;
             game->cooldown = 13;
             break;
         }
     }
-    const float thrust = 2.4f * (!!(controls & KCT_SATELLITE_FORWARD) -
-        !!(controls & KCT_SATELLITE_REVERSE));
+    const float thrust = 2.4f * (!!(controls & KCT_SATELLITE_FORWARD) - !!(controls & KCT_SATELLITE_REVERSE));
     ship->vx = 0.976f * ship->vx + thrust * game->dx;
     ship->vy = 0.976f * ship->vy + thrust * game->dy;
     kct_satellite_move(ship);
     for(int j = 0; j < KCT_SATELLITE_BOLTS; ++j)
     {
-        if(!game->bolts[j].life) continue;
+        if(!game->bolts[j].life)
+            continue;
         kct_satellite_move(&game->bolts[j]);
         --game->bolts[j].life;
     }
     for(int i = 0; i < sector->capacity; ++i)
     {
         kct_satellite_body *satellite = &game->satellites[i];
-        if(!satellite->life) continue;
+        if(!satellite->life)
+            continue;
         const float sx = ship->x - satellite->x;
         const float sy = ship->y - satellite->y;
         const float range = kct_satellite_distance(sx, sy);
@@ -212,7 +239,8 @@ void kct_satellite_step(kct_guition_satellite_blaster_game *game, unsigned contr
         for(int j = 0; j < KCT_SATELLITE_BOLTS; ++j)
         {
             kct_satellite_body *bolt = &game->bolts[j];
-            if(!bolt->life || !kct_satellite_hit(*bolt, *satellite, 14)) continue;
+            if(!bolt->life || !kct_satellite_hit(*bolt, *satellite, 14))
+                continue;
             bolt->life = 0;
             satellite->life = 0;
             kct_satellite_burst(game, *satellite);
@@ -228,7 +256,8 @@ void kct_satellite_step(kct_guition_satellite_blaster_game *game, unsigned contr
         {
             satellite->life = 0;
             kct_satellite_burst(game, *satellite);
-            if(game->protection) continue;
+            if(game->protection)
+                continue;
             game->protection = 130;
             if(--game->shields == 0)
             {

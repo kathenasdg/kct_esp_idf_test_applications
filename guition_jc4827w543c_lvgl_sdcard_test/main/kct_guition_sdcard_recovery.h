@@ -32,8 +32,7 @@ typedef struct
 /// @brief Filter a GT911 report, keeping the last contact on an empty successful poll.
 /// @details A failed read releases LVGL's pointer but cannot generate an operation.
 /// An interrupted contact is ignored until a fresh release report arrives.
-void kct_guition_sdcard_touch_sample(kct_guition_sdcard_recovery *recovery,
-    bool valid, bool fresh, bool pressed);
+void kct_guition_sdcard_touch_sample(kct_guition_sdcard_recovery *recovery, bool valid, bool fresh, bool pressed);
 
 /// @brief Finish input dispatch before rearming an interrupted contact.
 /// @details Keep release events blocked until the LVGL handler has returned.

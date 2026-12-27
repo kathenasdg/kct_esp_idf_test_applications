@@ -53,8 +53,7 @@ kct_guition_prism_shape kct_guition_prism_shape_at(unsigned int kind, unsigned i
 bool kct_guition_prism_fits(const kct_guition_prism_game *game, kct_guition_prism_piece piece)
 {
     const kct_guition_prism_shape shape = kct_guition_prism_shape_at(piece.kind, piece.rotation);
-    if(shape.mask == 0u || piece.x < 0 || piece.y < 0 ||
-        piece.x > KCT_PRISM_COLUMNS - (int)shape.width ||
+    if(shape.mask == 0u || piece.x < 0 || piece.y < 0 || piece.x > KCT_PRISM_COLUMNS - (int)shape.width ||
         piece.y > KCT_PRISM_ROWS - (int)shape.height)
     {
         return false;
@@ -64,8 +63,7 @@ bool kct_guition_prism_fits(const kct_guition_prism_game *game, kct_guition_pris
     {
         for(unsigned int x = 0u; x < shape.width; ++x)
         {
-            if((shape.mask & (1u << (y * 4u + x))) != 0u &&
-                game->cells[piece.y + (int)y][piece.x + (int)x] != 0u)
+            if((shape.mask & (1u << (y * 4u + x))) != 0u && game->cells[piece.y + (int)y][piece.x + (int)x] != 0u)
             {
                 return false;
             }
@@ -85,8 +83,7 @@ int kct_guition_prism_landing(const kct_guition_prism_game *game)
     do
     {
         ++piece.y;
-    }
-    while(kct_guition_prism_fits(game, piece));
+    } while(kct_guition_prism_fits(game, piece));
 
     return piece.y - 1;
 }
@@ -144,8 +141,7 @@ static void kct_guition_prism_spawn(kct_guition_prism_game *game)
     const uint8_t kind = game->next[0];
     game->next[0] = game->next[1];
     game->next[1] = kct_guition_prism_take(game);
-    game->piece = (kct_guition_prism_piece){kind, 0u,
-        (KCT_PRISM_COLUMNS - (int)shapes[kind].width) / 2, 0};
+    game->piece = (kct_guition_prism_piece){kind, 0u, (KCT_PRISM_COLUMNS - (int)shapes[kind].width) / 2, 0};
     game->fall_microseconds = 0u;
     game->lock_microseconds = 0u;
     game->lock_resets = 0u;
@@ -219,10 +215,8 @@ static bool kct_guition_prism_rotate(kct_guition_prism_game *game, bool clockwis
     };
     kct_guition_prism_piece candidate = game->piece;
     candidate.rotation = (uint8_t)((candidate.rotation + (clockwise ? 1u : 3u)) % 4u);
-    const kct_guition_prism_shape original = kct_guition_prism_shape_at(game->piece.kind,
-        game->piece.rotation);
-    const kct_guition_prism_shape rotated = kct_guition_prism_shape_at(candidate.kind,
-        candidate.rotation);
+    const kct_guition_prism_shape original = kct_guition_prism_shape_at(game->piece.kind, game->piece.rotation);
+    const kct_guition_prism_shape rotated = kct_guition_prism_shape_at(candidate.kind, candidate.rotation);
     if(original.mask == rotated.mask && original.width == rotated.width && original.height == rotated.height)
     {
         return false;

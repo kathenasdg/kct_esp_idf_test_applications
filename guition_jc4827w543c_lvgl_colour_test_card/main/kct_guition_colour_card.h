@@ -41,7 +41,6 @@ enum
 
 /// @brief Overlay diagnostics on full-width native RGB565 rows already painted by LVGL.
 /// @param capacity Number of available pixels. Margins and caption areas are preserved.
-bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned int first,
-    unsigned int rows);
+bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned int first, unsigned int rows);
 
 // End of file.

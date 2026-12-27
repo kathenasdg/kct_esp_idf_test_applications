@@ -61,24 +61,21 @@ unsigned int kct_guition_wireless_strength(int rssi)
     return (unsigned int)(rssi + 100) * 100u / 70u;
 }
 
-void kct_guition_wireless_name(char destination[KCT_WIRELESS_NAME_SIZE],
-    const uint8_t *source, size_t length)
+void kct_guition_wireless_name(char destination[KCT_WIRELESS_NAME_SIZE], const uint8_t *source, size_t length)
 {
     size_t index = 0u;
     if(source != NULL)
     {
         while(index < length && index < KCT_WIRELESS_NAME_SIZE - 1u && source[index] != 0u)
         {
-            destination[index] = source[index] >= 32u && source[index] <= 126u ?
-                (char)source[index] : '?';
+            destination[index] = source[index] >= 32u && source[index] <= 126u ? (char)source[index] : '?';
             index++;
         }
     }
     destination[index] = '\0';
 }
 
-void kct_guition_wireless_record(kct_guition_wireless_model *model,
-    const kct_guition_wireless_observation *observation)
+void kct_guition_wireless_record(kct_guition_wireless_model *model, const kct_guition_wireless_observation *observation)
 {
     const unsigned int protocol = observation->protocol;
     if(protocol >= KCT_WIRELESS_PROTOCOLS || observation->rssi > 0 || observation->rssi < -127)
@@ -102,8 +99,7 @@ void kct_guition_wireless_record(kct_guition_wireless_model *model,
             }
             return;
         }
-        if(observation->seconds - entries[index].seconds >
-            observation->seconds - entries[oldest].seconds)
+        if(observation->seconds - entries[index].seconds > observation->seconds - entries[oldest].seconds)
         {
             oldest = index;
         }
@@ -135,8 +131,8 @@ void kct_guition_wireless_expire(kct_guition_wireless_model *model, uint32_t sec
     }
 }
 
-size_t kct_guition_wireless_rank(const kct_guition_wireless_model *model,
-    unsigned int protocol, uint8_t indices[KCT_WIRELESS_CAPACITY])
+size_t kct_guition_wireless_rank(const kct_guition_wireless_model *model, unsigned int protocol,
+    uint8_t indices[KCT_WIRELESS_CAPACITY])
 {
     if(protocol >= KCT_WIRELESS_PROTOCOLS)
     {
@@ -146,8 +142,8 @@ size_t kct_guition_wireless_rank(const kct_guition_wireless_model *model,
     for(size_t index = 0u; index < count; index++)
     {
         size_t position = index;
-        while(position > 0u && model->entries[protocol][indices[position - 1u]].rssi <
-            model->entries[protocol][index].rssi)
+        while(position > 0u &&
+            model->entries[protocol][indices[position - 1u]].rssi < model->entries[protocol][index].rssi)
         {
             indices[position] = indices[position - 1u];
             position--;

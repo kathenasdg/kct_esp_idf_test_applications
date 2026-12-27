@@ -1,7 +1,7 @@
 ///
 /// @file kct_guition_witch_scene.c
 ///
-/// @brief Hardware-independent witch pumpkin blast gameplay.
+/// @brief Hardware-independent Witch Pumpkin Shy gameplay.
 ///
 /// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
 ///
@@ -18,8 +18,7 @@ static const uint64_t charge_rise_microseconds = 1000000u;
 static const uint64_t target_motion_half_period_microseconds = 800000u;
 static const int target_motion_amplitude_pixels = 12;
 
-static void kct_guition_witch_update_target_positions(kct_guition_witch_scene *scene,
-    uint64_t now);
+static void kct_guition_witch_update_target_positions(kct_guition_witch_scene *scene, uint64_t now);
 
 /// @brief Prepare a new spell while preserving blasted pumpkins and score.
 static void kct_guition_witch_prepare(kct_guition_witch_scene *scene, uint64_t now)
@@ -79,25 +78,23 @@ static bool kct_guition_witch_set_aim(kct_guition_witch_scene *scene, int x, int
 static unsigned int kct_guition_witch_power(uint64_t elapsed)
 {
     const uint64_t cycle = elapsed % (2u * charge_rise_microseconds);
-    const uint64_t rise = cycle <= charge_rise_microseconds ? cycle :
-        2u * charge_rise_microseconds - cycle;
+    const uint64_t rise = cycle <= charge_rise_microseconds ? cycle : 2u * charge_rise_microseconds - cycle;
     return (unsigned int)(rise * 100u / charge_rise_microseconds);
 }
 
 /// @brief Oscillating horizontal offset for one pumpkin target.
 static int kct_guition_witch_target_offset(uint64_t now, unsigned int index)
 {
-    const uint64_t phase = (now + (uint64_t)index * 170000u) %
-        (2u * target_motion_half_period_microseconds);
+    const uint64_t phase = (now + (uint64_t)index * 170000u) % (2u * target_motion_half_period_microseconds);
     if(phase < target_motion_half_period_microseconds)
     {
-        return -target_motion_amplitude_pixels + (int)(phase *
-            (uint64_t)(2 * target_motion_amplitude_pixels) /
-            target_motion_half_period_microseconds);
+        return -target_motion_amplitude_pixels +
+            (int)(phase * (uint64_t)(2 * target_motion_amplitude_pixels) / target_motion_half_period_microseconds);
     }
 
-    return target_motion_amplitude_pixels - (int)((phase - target_motion_half_period_microseconds) *
-        (uint64_t)(2 * target_motion_amplitude_pixels) / target_motion_half_period_microseconds);
+    return target_motion_amplitude_pixels -
+        (int)((phase - target_motion_half_period_microseconds) * (uint64_t)(2 * target_motion_amplitude_pixels) /
+            target_motion_half_period_microseconds);
 }
 
 /// @brief Horizontal centre of one moving pumpkin on the stand.
@@ -212,8 +209,7 @@ bool kct_guition_witch_scene_advance(kct_guition_witch_scene *scene, uint64_t no
         return false;
     }
 
-    if(scene->phase == KCT_WITCH_READY || scene->phase == KCT_WITCH_CHARGING ||
-        scene->phase == KCT_WITCH_FINISHED)
+    if(scene->phase == KCT_WITCH_READY || scene->phase == KCT_WITCH_CHARGING || scene->phase == KCT_WITCH_FINISHED)
     {
         kct_guition_witch_update_target_positions(scene, now);
     }
@@ -238,12 +234,13 @@ bool kct_guition_witch_scene_advance(kct_guition_witch_scene *scene, uint64_t no
         }
         case KCT_WITCH_FLIGHT:
         {
-            const uint64_t flight = elapsed < scene->flight_microseconds ? elapsed :
-                scene->flight_microseconds;
-            const int x = KCT_WITCH_BOLT_X + (int)((int64_t)(scene->target_x -
-                KCT_WITCH_BOLT_X) * (int64_t)flight / (int64_t)scene->flight_microseconds);
-            const int y = KCT_WITCH_BOLT_Y + (int)((int64_t)(scene->target_y -
-                KCT_WITCH_BOLT_Y) * (int64_t)flight / (int64_t)scene->flight_microseconds);
+            const uint64_t flight = elapsed < scene->flight_microseconds ? elapsed : scene->flight_microseconds;
+            const int x = KCT_WITCH_BOLT_X +
+                (int)((int64_t)(scene->target_x - KCT_WITCH_BOLT_X) * (int64_t)flight /
+                    (int64_t)scene->flight_microseconds);
+            const int y = KCT_WITCH_BOLT_Y +
+                (int)((int64_t)(scene->target_y - KCT_WITCH_BOLT_Y) * (int64_t)flight /
+                    (int64_t)scene->flight_microseconds);
             scene->bolt_x = x;
             scene->bolt_y = y;
             if(flight == scene->flight_microseconds)
@@ -276,8 +273,7 @@ bool kct_guition_witch_scene_advance(kct_guition_witch_scene *scene, uint64_t no
 }
 
 /// @brief Accept one gesture at a time; releasing the CAST button launches the spell.
-void kct_guition_witch_scene_touch(kct_guition_witch_scene *scene,
-    bool pressed, uint16_t x, uint16_t y, uint64_t now)
+void kct_guition_witch_scene_touch(kct_guition_witch_scene *scene, bool pressed, uint16_t x, uint16_t y, uint64_t now)
 {
     if(now < scene->now_microseconds)
     {
@@ -311,8 +307,8 @@ void kct_guition_witch_scene_touch(kct_guition_witch_scene *scene,
             }
         }
     }
-    else if(pressed && scene->aim_drag && scene->phase == KCT_WITCH_READY &&
-        x < KCT_WITCH_WIDTH && y < KCT_WITCH_HEIGHT)
+    else if(pressed && scene->aim_drag && scene->phase == KCT_WITCH_READY && x < KCT_WITCH_WIDTH &&
+        y < KCT_WITCH_HEIGHT)
     {
         kct_guition_witch_set_aim(scene, x, y);
     }

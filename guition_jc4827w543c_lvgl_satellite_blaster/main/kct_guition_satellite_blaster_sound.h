@@ -14,7 +14,12 @@
 #include <stdint.h>
 #include <stddef.h>
 
-enum { KCT_SATELLITE_AUDIO_RATE = 44100, KCT_SATELLITE_AUDIO_CHANNELS = 2, KCT_SATELLITE_AUDIO_BLOCK = 441 };
+enum
+{
+    KCT_SATELLITE_AUDIO_RATE = 44100,
+    KCT_SATELLITE_AUDIO_CHANNELS = 2,
+    KCT_SATELLITE_AUDIO_BLOCK = 441
+};
 
 typedef struct
 {

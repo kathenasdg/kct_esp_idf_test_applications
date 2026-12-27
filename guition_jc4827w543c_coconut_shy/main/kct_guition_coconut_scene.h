@@ -93,19 +93,16 @@ typedef struct
     bool aim_drag;
 } kct_guition_coconut_scene;
 
-void kct_guition_coconut_scene_initialize(kct_guition_coconut_scene *scene,
-    uint64_t now_microseconds);
+void kct_guition_coconut_scene_initialize(kct_guition_coconut_scene *scene, uint64_t now_microseconds);
 
-void kct_guition_coconut_scene_touch(kct_guition_coconut_scene *scene,
-    bool pressed, uint16_t x_position, uint16_t y_position, uint64_t now_microseconds);
+void kct_guition_coconut_scene_touch(kct_guition_coconut_scene *scene, bool pressed, uint16_t x_position,
+    uint16_t y_position, uint64_t now_microseconds);
 
-bool kct_guition_coconut_scene_advance(kct_guition_coconut_scene *scene,
-    uint64_t now_microseconds);
+bool kct_guition_coconut_scene_advance(kct_guition_coconut_scene *scene, uint64_t now_microseconds);
 
 void kct_guition_coconut_scene_frame_completed(kct_guition_coconut_scene *scene);
 
-bool kct_guition_coconut_scene_update_fps(kct_guition_coconut_scene *scene,
-    uint64_t now_microseconds);
+bool kct_guition_coconut_scene_update_fps(kct_guition_coconut_scene *scene, uint64_t now_microseconds);
 
 bool kct_guition_coconut_scene_next_dirty(const kct_guition_coconut_scene *scene,
     kct_guition_coconut_rectangle *rectangle);

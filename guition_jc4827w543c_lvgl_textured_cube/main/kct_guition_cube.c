@@ -41,10 +41,14 @@ static const int16_t sine_table[91] =
 static int32_t kct_cube_sine(int32_t degrees)
 {
     degrees %= 360;
-    if(degrees < 0) degrees += 360;
-    if(degrees <= 90) return sine_table[degrees];
-    if(degrees <= 180) return sine_table[180 - degrees];
-    if(degrees <= 270) return -sine_table[degrees - 180];
+    if(degrees < 0)
+        degrees += 360;
+    if(degrees <= 90)
+        return sine_table[degrees];
+    if(degrees <= 180)
+        return sine_table[180 - degrees];
+    if(degrees <= 270)
+        return -sine_table[degrees - 180];
     return -sine_table[360 - degrees];
 }
 
@@ -60,11 +64,9 @@ static void kct_cube_project(kct_cube_point vertices[8], int16_t yaw, int16_t pi
     const int32_t cy = kct_cube_sine((int32_t)yaw + 90);
     const int32_t sp = kct_cube_sine(pitch);
     const int32_t cp = kct_cube_sine((int32_t)pitch + 90);
-    const kct_cube_point x = {kct_cube_project_axis(cy),
-        kct_cube_project_axis(sp * sy / SCALE)};
+    const kct_cube_point x = {kct_cube_project_axis(cy), kct_cube_project_axis(sp * sy / SCALE)};
     const kct_cube_point y = {0, kct_cube_project_axis(cp)};
-    const kct_cube_point z = {kct_cube_project_axis(sy),
-        kct_cube_project_axis(-sp * cy / SCALE)};
+    const kct_cube_point z = {kct_cube_project_axis(sy), kct_cube_project_axis(-sp * cy / SCALE)};
     const int32_t centre = KCT_CUBE_SIZE * SUBPIXEL / 2;
 
     for(unsigned int i = 0; i < 8u; ++i)
@@ -72,8 +74,7 @@ static void kct_cube_project(kct_cube_point vertices[8], int16_t yaw, int16_t pi
         const int32_t sx = (i & 1u) != 0u ? 1 : -1;
         const int32_t sy_sign = (i & 2u) != 0u ? 1 : -1;
         const int32_t sz = (i & 4u) != 0u ? 1 : -1;
-        vertices[i] = (kct_cube_point){centre + sx * x.x + sz * z.x,
-            centre + sx * x.y + sy_sign * y.y + sz * z.y};
+        vertices[i] = (kct_cube_point){centre + sx * x.x + sz * z.x, centre + sx * x.y + sy_sign * y.y + sz * z.y};
     }
 }
 
@@ -89,23 +90,22 @@ static int32_t kct_cube_max(int32_t a, int32_t b)
 
 /// @brief Rasterize one affine parallelogram, rejecting edge-on and back-facing faces.
 /// @note A convex cube needs neither a depth buffer nor depth sorting after backface culling.
-static void kct_cube_draw_face(uint16_t *pixels, const uint16_t *texture,
-    kct_cube_point a, kct_cube_point b, kct_cube_point d)
+static void kct_cube_draw_face(uint16_t *pixels, const uint16_t *texture, kct_cube_point a, kct_cube_point b,
+    kct_cube_point d)
 {
     const int32_t ux = b.x - a.x, uy = b.y - a.y;
     const int32_t vx = d.x - a.x, vy = d.y - a.y;
     const int32_t det = ux * vy - uy * vx;
-    if(det <= 0) return;
+    if(det <= 0)
+        return;
 
     const kct_cube_point c = {b.x + d.x - a.x, b.y + d.y - a.y};
-    const int32_t x0 = kct_cube_max(0, kct_cube_min(kct_cube_min(a.x, b.x),
-        kct_cube_min(c.x, d.x)) / SUBPIXEL);
-    const int32_t x1 = kct_cube_min(KCT_CUBE_SIZE - 1, kct_cube_max(kct_cube_max(a.x, b.x),
-        kct_cube_max(c.x, d.x)) / SUBPIXEL);
-    const int32_t y0 = kct_cube_max(0, kct_cube_min(kct_cube_min(a.y, b.y),
-        kct_cube_min(c.y, d.y)) / SUBPIXEL);
-    const int32_t y1 = kct_cube_min(KCT_CUBE_SIZE - 1, kct_cube_max(kct_cube_max(a.y, b.y),
-        kct_cube_max(c.y, d.y)) / SUBPIXEL);
+    const int32_t x0 = kct_cube_max(0, kct_cube_min(kct_cube_min(a.x, b.x), kct_cube_min(c.x, d.x)) / SUBPIXEL);
+    const int32_t x1 =
+        kct_cube_min(KCT_CUBE_SIZE - 1, kct_cube_max(kct_cube_max(a.x, b.x), kct_cube_max(c.x, d.x)) / SUBPIXEL);
+    const int32_t y0 = kct_cube_max(0, kct_cube_min(kct_cube_min(a.y, b.y), kct_cube_min(c.y, d.y)) / SUBPIXEL);
+    const int32_t y1 =
+        kct_cube_min(KCT_CUBE_SIZE - 1, kct_cube_max(kct_cube_max(a.y, b.y), kct_cube_max(c.y, d.y)) / SUBPIXEL);
 
     const int32_t px = x0 * SUBPIXEL + SUBPIXEL / 2 - a.x;
     const int32_t py = y0 * SUBPIXEL + SUBPIXEL / 2 - a.y;
@@ -114,10 +114,8 @@ static void kct_cube_draw_face(uint16_t *pixels, const uint16_t *texture,
     const uint32_t area = (uint32_t)det;
     // Draw the outline inside each face. This avoids detached edge pixels and a second
     // edge-rendering pass. The thresholds correspond to about one screen pixel.
-    const uint32_t edge_u = (uint32_t)kct_cube_max(kct_cube_max(vx, -vx),
-        kct_cube_max(vy, -vy)) * SUBPIXEL;
-    const uint32_t edge_v = (uint32_t)kct_cube_max(kct_cube_max(ux, -ux),
-        kct_cube_max(uy, -uy)) * SUBPIXEL;
+    const uint32_t edge_u = (uint32_t)kct_cube_max(kct_cube_max(vx, -vx), kct_cube_max(vy, -vy)) * SUBPIXEL;
+    const uint32_t edge_v = (uint32_t)kct_cube_max(kct_cube_max(ux, -ux), kct_cube_max(uy, -uy)) * SUBPIXEL;
 
     // Increment the two barycentric numerators rather than recomputing cross products.
     for(int32_t y = y0; y <= y1; ++y)
@@ -149,11 +147,10 @@ static void kct_cube_draw_face(uint16_t *pixels, const uint16_t *texture,
     }
 }
 
-bool kct_guition_cube_render(uint16_t *pixels, size_t pixel_count,
-    const uint16_t *texture, size_t texture_count, int16_t yaw, int16_t pitch)
+bool kct_guition_cube_render(uint16_t *pixels, size_t pixel_count, const uint16_t *texture, size_t texture_count,
+    int16_t yaw, int16_t pitch)
 {
-    if(pixels == NULL || texture == NULL || pixel_count < KCT_CUBE_PIXELS ||
-        texture_count < KCT_CUBE_TEXTURE_PIXELS)
+    if(pixels == NULL || texture == NULL || pixel_count < KCT_CUBE_PIXELS || texture_count < KCT_CUBE_TEXTURE_PIXELS)
     {
         return false;
     }
@@ -168,11 +165,11 @@ bool kct_guition_cube_render(uint16_t *pixels, size_t pixel_count,
     kct_cube_point vertices[8];
     kct_cube_project(vertices, yaw, pitch);
 
-    for(size_t i = 0; i < KCT_CUBE_PIXELS; ++i) pixels[i] = KCT_CUBE_BACKGROUND;
+    for(size_t i = 0; i < KCT_CUBE_PIXELS; ++i)
+        pixels[i] = KCT_CUBE_BACKGROUND;
     for(size_t i = 0; i < 6u; ++i)
     {
-        kct_cube_draw_face(pixels, texture, vertices[faces[i][0]],
-            vertices[faces[i][1]], vertices[faces[i][3]]);
+        kct_cube_draw_face(pixels, texture, vertices[faces[i][0]], vertices[faces[i][1]], vertices[faces[i][3]]);
     }
     return true;
 }

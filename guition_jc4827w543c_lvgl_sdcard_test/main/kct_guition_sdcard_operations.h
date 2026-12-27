@@ -25,7 +25,10 @@ typedef enum
     KCT_SDCARD_STOP
 } kct_guition_sdcard_command;
 
-enum { KCT_SDCARD_TEST_COUNT = KCT_SDCARD_MOUNT };
+enum
+{
+    KCT_SDCARD_TEST_COUNT = KCT_SDCARD_MOUNT
+};
 
 typedef enum
 {
@@ -65,15 +68,13 @@ typedef struct
 } kct_guition_sdcard_result;
 
 /// @brief Check the command against the last confirmed resource state.
-bool kct_guition_sdcard_can_execute(kct_guition_sdcard_state state,
-    kct_guition_sdcard_command command);
+bool kct_guition_sdcard_can_execute(kct_guition_sdcard_state state, kct_guition_sdcard_command command);
 
 /// @brief Produce exactly fixture->length ASCII bytes and one terminating NUL.
-bool kct_guition_sdcard_make_text(const kct_guition_sdcard_fixture *fixture, char *text,
-    size_t capacity);
+bool kct_guition_sdcard_make_text(const kct_guition_sdcard_fixture *fixture, char *text, size_t capacity);
 
 /// @brief Run one operation. Call only from the storage owner task; do not call LVGL here.
-kct_guition_sdcard_result kct_guition_sdcard_execute(kct_storage_controllers *storage,
-    kct_guition_sdcard_state state, kct_guition_sdcard_command command);
+kct_guition_sdcard_result kct_guition_sdcard_execute(kct_storage_controllers *storage, kct_guition_sdcard_state state,
+    kct_guition_sdcard_command command);
 
 // End of file.

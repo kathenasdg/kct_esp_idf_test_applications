@@ -15,18 +15,31 @@
 
 enum
 {
-    KCT_SATELLITE_WIDTH = 480, KCT_SATELLITE_HEIGHT = 240, KCT_SATELLITE_PIXELS = 480 * 240,
-    KCT_SATELLITE_TARGETS = 7, KCT_SATELLITE_BOLTS = 12, KCT_SATELLITE_BURSTS = 8,
+    KCT_SATELLITE_WIDTH = 480,
+    KCT_SATELLITE_HEIGHT = 240,
+    KCT_SATELLITE_PIXELS = 480 * 240,
+    KCT_SATELLITE_TARGETS = 7,
+    KCT_SATELLITE_BOLTS = 12,
+    KCT_SATELLITE_BURSTS = 8,
     KCT_SATELLITE_LEVELS = 5,
-    KCT_SATELLITE_LEFT = 1, KCT_SATELLITE_RIGHT = 2, KCT_SATELLITE_FORWARD = 4,
-    KCT_SATELLITE_REVERSE = 8, KCT_SATELLITE_FIRE = 16,
-    KCT_SATELLITE_X_MIN = 64, KCT_SATELLITE_X_MAX = 416, KCT_SATELLITE_Y_MAX = 184
+    KCT_SATELLITE_LEFT = 1,
+    KCT_SATELLITE_RIGHT = 2,
+    KCT_SATELLITE_FORWARD = 4,
+    KCT_SATELLITE_REVERSE = 8,
+    KCT_SATELLITE_FIRE = 16,
+    KCT_SATELLITE_X_MIN = 64,
+    KCT_SATELLITE_X_MAX = 416,
+    KCT_SATELLITE_Y_MAX = 184
 };
 
 typedef enum
 {
-    KCT_SATELLITE_TITLE, KCT_SATELLITE_PLAY, KCT_SATELLITE_PAUSE, KCT_SATELLITE_CLEAR,
-    KCT_SATELLITE_LOST, KCT_SATELLITE_WON
+    KCT_SATELLITE_TITLE,
+    KCT_SATELLITE_PLAY,
+    KCT_SATELLITE_PAUSE,
+    KCT_SATELLITE_CLEAR,
+    KCT_SATELLITE_LOST,
+    KCT_SATELLITE_WON
 } kct_satellite_phase;
 
 typedef struct
@@ -66,10 +79,16 @@ typedef struct
     const char *caption;
 } kct_satellite_control;
 
-enum { KCT_SATELLITE_BUTTONS = 5 };
+enum
+{
+    KCT_SATELLITE_BUTTONS = 5
+};
+
 extern const kct_satellite_control kct_satellite_buttons[KCT_SATELLITE_BUTTONS];
 unsigned kct_satellite_contact(int x, int y);
+
 void kct_satellite_action(kct_guition_satellite_blaster_game *game);
+
 void kct_satellite_step(kct_guition_satellite_blaster_game *game, unsigned controls);
 
 // End of file.

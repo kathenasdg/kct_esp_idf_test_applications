@@ -18,7 +18,8 @@
 #define W 0xff, 0xff, 0xff, 0xff
 #define S 0xad, 0xae, 0xad, 0xff
 
-_Alignas(4) static const uint8_t football_pixels[] = {
+_Alignas(4) static const uint8_t football_pixels[] =
+{
     T, T, T, T, T, T, T, T, T, T, T, T, T, T, T, K, K, T, T, T, T, T, T, T, T, T, T, T, T, T, T, T,
     T, T, T, T, T, T, T, T, T, T, T, K, K, K, K, K, K, K, K, K, K, T, T, T, T, T, T, T, T, T, T, T,
     T, T, T, T, T, T, T, T, T, K, W, K, K, K, K, K, K, K, K, K, K, W, K, T, T, T, T, T, T, T, T, T,
@@ -60,8 +61,10 @@ _Alignas(4) static const uint8_t football_pixels[] = {
 _Static_assert(sizeof(football_pixels) == KCT_FOOTBALL_DIAMETER * KCT_FOOTBALL_DIAMETER * 4,
     "Unexpected football image size");
 
-const lv_image_dsc_t kct_guition_football_sprite = {
-    .header = {
+const lv_image_dsc_t kct_guition_football_sprite =
+{
+    .header =
+    {
         .magic = LV_IMAGE_HEADER_MAGIC,
         .cf = LV_COLOR_FORMAT_ARGB8888,
         .w = KCT_FOOTBALL_DIAMETER,
@@ -71,3 +74,5 @@ const lv_image_dsc_t kct_guition_football_sprite = {
     .data_size = sizeof(football_pixels),
     .data = football_pixels
 };
+
+// End of file.

@@ -1,7 +1,7 @@
 ///
 /// @file kct_guition_witch_sound.h
 ///
-/// @brief Original synthesized sound effects.
+/// @brief Synthesise spell and impact sounds for Witch Pumpkin Shy.
 ///
 /// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
 ///
@@ -35,7 +35,6 @@ typedef struct
     int charge_gain, filtered_noise;
 } witch_sound_state;
 
-void witch_sound_render(witch_sound_state *state, const witch_sound_command *command,
-    int16_t *pcm, size_t frames);
+void witch_sound_render(witch_sound_state *state, const witch_sound_command *command, int16_t *pcm, size_t frames);
 
 // End of file.

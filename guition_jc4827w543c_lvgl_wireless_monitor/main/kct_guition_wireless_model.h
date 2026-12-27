@@ -43,13 +43,17 @@ typedef struct
 } kct_guition_wireless_model;
 
 unsigned int kct_guition_wireless_frequency(unsigned int protocol, unsigned int channel);
+
 unsigned int kct_guition_wireless_strength(int rssi);
-void kct_guition_wireless_name(char destination[KCT_WIRELESS_NAME_SIZE],
-    const uint8_t *source, size_t length);
+
+void kct_guition_wireless_name(char destination[KCT_WIRELESS_NAME_SIZE], const uint8_t *source, size_t length);
+
 void kct_guition_wireless_record(kct_guition_wireless_model *model,
     const kct_guition_wireless_observation *observation);
+
 void kct_guition_wireless_expire(kct_guition_wireless_model *model, uint32_t seconds);
-size_t kct_guition_wireless_rank(const kct_guition_wireless_model *model,
-    unsigned int protocol, uint8_t indices[KCT_WIRELESS_CAPACITY]);
+
+size_t kct_guition_wireless_rank(const kct_guition_wireless_model *model, unsigned int protocol,
+    uint8_t indices[KCT_WIRELESS_CAPACITY]);
 
 // End of file.

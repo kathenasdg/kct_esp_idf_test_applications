@@ -1,7 +1,7 @@
 ///
 /// @file kct_guition_witch_test.c
 ///
-/// @brief LVGL witch pumpkin blast on the Guition JC4827W543C.
+/// @brief LVGL Witch Pumpkin Shy on the Guition JC4827W543C.
 ///
 /// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
 ///
@@ -24,14 +24,14 @@
 #include "kct_guition_witch_audio.h"
 
 extern const lv_image_dsc_t kct_witch_stall, kct_witch_witch;
-extern const lv_image_dsc_t kct_witch_pumpkin0, kct_witch_pumpkin1,
-    kct_witch_pumpkin2, kct_witch_pumpkin3;
-extern const lv_image_dsc_t kct_witch_explosion0, kct_witch_explosion1, kct_witch_explosion2,
-    kct_witch_explosion3, kct_witch_explosion4, kct_witch_explosion5;
-static const lv_image_dsc_t *const pumpkins[] = {&kct_witch_pumpkin0, &kct_witch_pumpkin1,
-    &kct_witch_pumpkin2, &kct_witch_pumpkin3};
-static const lv_image_dsc_t *const explosions[] = {&kct_witch_explosion0, &kct_witch_explosion1,
-    &kct_witch_explosion2, &kct_witch_explosion3, &kct_witch_explosion4, &kct_witch_explosion5};
+extern const lv_image_dsc_t kct_witch_pumpkin0, kct_witch_pumpkin1, kct_witch_pumpkin2, kct_witch_pumpkin3;
+extern const lv_image_dsc_t kct_witch_explosion0, kct_witch_explosion1, kct_witch_explosion2, kct_witch_explosion3,
+    kct_witch_explosion4, kct_witch_explosion5;
+static const lv_image_dsc_t *const pumpkins[] =
+    {&kct_witch_pumpkin0, &kct_witch_pumpkin1, &kct_witch_pumpkin2, &kct_witch_pumpkin3};
+static const lv_image_dsc_t *const explosions[] =
+    {&kct_witch_explosion0, &kct_witch_explosion1, &kct_witch_explosion2, &kct_witch_explosion3, &kct_witch_explosion4,
+        &kct_witch_explosion5};
 static kct_device_session session;
 static kct_lvgl_system graphics;
 static kct_lvgl_system_fps_meter fps_meter;
@@ -62,10 +62,8 @@ static void publish_audio(void)
 static esp_err_t kct_guition_validate_profile(void)
 {
     const char *expected_device_id = "guition_jc4827w543c";
-    kct_device_configuration_identity display_identity =
-        kct_device_configuration_get_display_identity();
-    kct_device_configuration_identity mcu_identity =
-        kct_device_configuration_get_mcu_board_identity();
+    kct_device_configuration_identity display_identity = kct_device_configuration_get_display_identity();
+    kct_device_configuration_identity mcu_identity = kct_device_configuration_get_mcu_board_identity();
 
     if(display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, expected_device_id) != 0 ||
@@ -83,8 +81,7 @@ static esp_err_t kct_guition_validate_profile(void)
 
     if(configuration.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
         configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        configuration.panel_width_pixels != KCT_WITCH_WIDTH ||
-        configuration.panel_height_pixels != KCT_WITCH_HEIGHT ||
+        configuration.panel_width_pixels != KCT_WITCH_WIDTH || configuration.panel_height_pixels != KCT_WITCH_HEIGHT ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
     {
         return ESP_ERR_INVALID_STATE;
@@ -103,8 +100,7 @@ static esp_err_t kct_guition_validate_profile(void)
         return result;
     }
     if(touch_configuration.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch_configuration.i2c_address != 0x5du ||
-        touch_configuration.screen_width_pixels != KCT_WITCH_WIDTH ||
+        touch_configuration.i2c_address != 0x5du || touch_configuration.screen_width_pixels != KCT_WITCH_WIDTH ||
         touch_configuration.screen_height_pixels != KCT_WITCH_HEIGHT)
     {
         return ESP_ERR_INVALID_STATE;
@@ -119,14 +115,13 @@ static void kct_read_touch(lv_indev_t *input, lv_indev_data_t *data)
     const bool was_pressed = touch_pressed;
     const uint8_t status_register[] = {0x81u, 0x4eu};
     uint8_t status = 0u;
-    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle,
-        status_register, sizeof(status_register), &status, sizeof(status), 20);
+    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle, status_register,
+        sizeof(status_register), &status, sizeof(status), 20);
     if(result == ESP_OK && (status & 0x80u) != 0u)
     {
         kct_touch_controllers_point points[5] = {0};
         size_t count = 0u;
-        result = kct_device_session_read_touch_points(&session, points,
-            sizeof(points) / sizeof(points[0]), &count);
+        result = kct_device_session_read_touch_points(&session, points, sizeof(points) / sizeof(points[0]), &count);
         if(result == ESP_OK)
         {
             touch_pressed = false;
@@ -148,13 +143,12 @@ static void kct_read_touch(lv_indev_t *input, lv_indev_data_t *data)
         printf("Touch: %s\n", esp_err_to_name(result));
         touch_error = result;
     }
-    if(touch_pressed && !was_pressed && touch_point.x >= 340 && touch_point.x < 395 &&
-        touch_point.y < 34)
+    if(touch_pressed && !was_pressed && touch_point.x >= 340 && touch_point.x < 395 && touch_point.y < 34)
     {
         muted = !muted;
     }
-    kct_guition_witch_scene_touch(&scene, touch_pressed, (uint16_t)touch_point.x,
-        (uint16_t)touch_point.y, kct_timer_now());
+    kct_guition_witch_scene_touch(&scene, touch_pressed, (uint16_t)touch_point.x, (uint16_t)touch_point.y,
+        kct_timer_now());
     publish_audio();
     data->point = touch_point;
     data->state = touch_pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
@@ -221,8 +215,7 @@ static void visible(lv_obj_t *o, bool show)
     }
 }
 
-static lv_obj_t *panel(lv_obj_t *parent, int x, int y, int w, int h,
-    uint32_t color, bool interactive)
+static lv_obj_t *panel(lv_obj_t *parent, int x, int y, int w, int h, uint32_t color, bool interactive)
 {
     lv_obj_t *o = interactive ? lv_button_create(parent) : lv_obj_create(parent);
     if(!o)
@@ -330,8 +323,7 @@ static void update_wand(void)
     };
     set_stroke(&wand, a, 2);
     set_stroke(&wand_core, a, 2);
-    const lv_point_precise_t b[] = {a[1],
-        {KCT_WITCH_BOLT_X + scene.aim_x, KCT_WITCH_BOLT_Y + scene.aim_y}};
+    const lv_point_precise_t b[] = {a[1], {KCT_WITCH_BOLT_X + scene.aim_x, KCT_WITCH_BOLT_Y + scene.aim_y}};
     set_stroke(&aim, b, 2);
 }
 
@@ -362,8 +354,7 @@ static void hide_bolt(void)
 static void update_bolt(void)
 {
     const uint64_t elapsed = scene.now_microseconds - scene.phase_microseconds;
-    const bool impact = scene.phase == KCT_WITCH_RESULT && scene.outcome == KCT_WITCH_HIT &&
-        elapsed < 100000u;
+    const bool impact = scene.phase == KCT_WITCH_RESULT && scene.outcome == KCT_WITCH_HIT && elapsed < 100000u;
     const bool active = scene.phase == KCT_WITCH_FLIGHT || impact;
     if(!active)
     {
@@ -371,8 +362,7 @@ static void update_bolt(void)
         return;
     }
     int sx = KCT_WITCH_BOLT_X, sy = KCT_WITCH_BOLT_Y;
-    const int ex = impact ? scene.hit_target_x : scene.bolt_x,
-        ey = impact ? KCT_WITCH_TARGET_Y : scene.bolt_y;
+    const int ex = impact ? scene.hit_target_x : scene.bolt_x, ey = impact ? KCT_WITCH_TARGET_Y : scene.bolt_y;
     // Start at the actual wand tip when the leading edge has passed it.
     int dx = ex - sx, dy = ey - sy;
     if(dx * dx + dy * dy > 18 * 18)
@@ -400,8 +390,7 @@ static void update_bolt(void)
     for(int i = 0; i < 7; i++)
     {
         const int offset = (i == 0 || i == 6) ? 0 : jitter(&rng, 9);
-        p[i] = (lv_point_precise_t){sx + dx * i / 6 - dy * offset / length,
-            sy + dy * i / 6 + dx * offset / length};
+        p[i] = (lv_point_precise_t){sx + dx * i / 6 - dy * offset / length, sy + dy * i / 6 + dx * offset / length};
     }
     set_stroke(&bolt[0], p, 7);
     set_stroke(&bolt[1], p, 7);
@@ -413,8 +402,10 @@ static void update_bolt(void)
         for(int j = 1; j < 4; j++)
         {
             int spread = side * j * 8 + jitter(&rng, 3);
-            fork[j] = (lv_point_precise_t){p[at].x + dx * j / 12 - dy * spread / length,
-                p[at].y + dy * j / 12 + dx * spread / length};
+            fork[j] = (lv_point_precise_t)
+            {
+                p[at].x + dx * j / 12 - dy * spread / length, p[at].y + dy * j / 12 + dx * spread / length
+            };
         }
         set_stroke(&bolt[2 + branch * 2], fork, 4);
         set_stroke(&bolt[3 + branch * 2], fork, 4);
@@ -434,8 +425,7 @@ static void update_scene(void)
     {
         if(previous_x[i] != scene.target_positions[i])
         {
-            lv_obj_set_pos(targets[i], scene.target_positions[i] - 19,
-                KCT_WITCH_TARGET_Y - 20);
+            lv_obj_set_pos(targets[i], scene.target_positions[i] - 19, KCT_WITCH_TARGET_Y - 20);
             previous_x[i] = scene.target_positions[i];
         }
         if(previous_destroyed[i] != scene.destroyed[i])
@@ -451,8 +441,7 @@ static void update_scene(void)
     {
         const int r = 3 + (int)scene.power / 12;
         lv_obj_set_size(charge_glow, 2 * r + 1, 2 * r + 1);
-        lv_obj_set_pos(charge_glow, KCT_WITCH_BOLT_X + scene.aim_x / 3 - r,
-            KCT_WITCH_BOLT_Y + scene.aim_y / 3 - r);
+        lv_obj_set_pos(charge_glow, KCT_WITCH_BOLT_X + scene.aim_x / 3 - r, KCT_WITCH_BOLT_Y + scene.aim_y / 3 - r);
         lv_obj_set_style_bg_opa(charge_glow, (lv_opa_t)(110u + scene.power), 0);
         previous_glow_power = (int)scene.power;
     }
@@ -487,8 +476,10 @@ static void update_scene(void)
         lv_label_set_text_fmt(spells, "SPELLS %u", KCT_WITCH_SHOTS - scene.attempts);
         for(unsigned i = 0; i < KCT_WITCH_SHOTS; i++)
         {
-            background(shot_markers[i], scene.shots[i] == KCT_WITCH_PENDING ? 0x89759c :
-                scene.shots[i] == KCT_WITCH_HIT ? 0x73d19a : 0xe4765f);
+            background(shot_markers[i],
+                scene.shots[i] == KCT_WITCH_PENDING ? 0x89759c :
+                    scene.shots[i] == KCT_WITCH_HIT ? 0x73d19a :
+                                                      0xe4765f);
         }
         previous_attempts = scene.attempts;
     }
@@ -537,8 +528,8 @@ static void update_scene(void)
             case KCT_WITCH_FINISHED:
                 b = "REPLAY";
                 h = "ROUND COMPLETE";
-                lv_label_set_text_fmt(result_label, scene.score == KCT_WITCH_SHOTS ?
-                    "WICKED! %u / 3" : "FINAL SCORE %u / 3", scene.score);
+                lv_label_set_text_fmt(result_label,
+                    scene.score == KCT_WITCH_SHOTS ? "WICKED! %u / 3" : "FINAL SCORE %u / 3", scene.score);
                 m = "";
                 break;
             default:
@@ -584,8 +575,7 @@ static esp_err_t create_screen(void)
     }
     for(unsigned i = 0; i < KCT_WITCH_TARGETS; i++)
     {
-        targets[i] = image(screen, pumpkins[i % 4], scene.target_positions[i] - 19,
-            KCT_WITCH_TARGET_Y - 20);
+        targets[i] = image(screen, pumpkins[i % 4], scene.target_positions[i] - 19, KCT_WITCH_TARGET_Y - 20);
         if(!targets[i])
         {
             return ESP_ERR_NO_MEM;
@@ -743,10 +733,10 @@ void app_main(void)
         session_attempted = true;
         e = kct_device_session_initialize_from_build_profile(&session, false);
     }
-    if(e == ESP_OK && (session.touch_display.detected_touch_controller !=
-        KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        session.touch_display.detected_touch_i2c_address != 0x5du ||
-        !session.touch_display.touch_i2c_device_handle))
+    if(e == ESP_OK &&
+        (session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
+            session.touch_display.detected_touch_i2c_address != 0x5du ||
+            !session.touch_display.touch_i2c_device_handle))
     {
         e = ESP_ERR_INVALID_STATE;
     }
@@ -763,12 +753,9 @@ void app_main(void)
         kct_guition_witch_scene_initialize(&scene, kct_timer_now());
         (void)witch_audio_start();
         lv_indev_set_read_cb(graphics.lvgl_input, kct_read_touch);
-        lv_display_add_event_cb(graphics.lvgl_display, kct_refresh_event,
-            LV_EVENT_REFR_START, NULL);
-        lv_display_add_event_cb(graphics.lvgl_display, kct_refresh_event,
-            LV_EVENT_RENDER_START, NULL);
-        lv_display_add_event_cb(graphics.lvgl_display, kct_refresh_event,
-            LV_EVENT_REFR_READY, NULL);
+        lv_display_add_event_cb(graphics.lvgl_display, kct_refresh_event, LV_EVENT_REFR_START, NULL);
+        lv_display_add_event_cb(graphics.lvgl_display, kct_refresh_event, LV_EVENT_RENDER_START, NULL);
+        lv_display_add_event_cb(graphics.lvgl_display, kct_refresh_event, LV_EVENT_REFR_READY, NULL);
         e = create_screen();
     }
     if(e == ESP_OK)

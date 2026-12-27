@@ -31,8 +31,13 @@ enum
 
 typedef enum
 {
-    KCT_GUI_DESKTOP, KCT_GUI_CONTROLS, KCT_GUI_LISTS, KCT_GUI_CHARTS,
-    KCT_GUI_TERMINAL, KCT_GUI_CANVAS, KCT_GUI_SYSTEM
+    KCT_GUI_DESKTOP,
+    KCT_GUI_CONTROLS,
+    KCT_GUI_LISTS,
+    KCT_GUI_CHARTS,
+    KCT_GUI_TERMINAL,
+    KCT_GUI_CANVAS,
+    KCT_GUI_SYSTEM
 } kct_guition_gui_page;
 
 typedef struct
@@ -84,8 +89,7 @@ typedef struct
 
 void kct_guition_gui_scene_initialize(kct_guition_gui_scene *scene, uint64_t now);
 
-void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed,
-    uint16_t x, uint16_t y, uint64_t now);
+void kct_guition_gui_scene_touch(kct_guition_gui_scene *scene, bool pressed, uint16_t x, uint16_t y, uint64_t now);
 
 bool kct_guition_gui_scene_advance(kct_guition_gui_scene *scene, uint64_t now);
 
@@ -93,13 +97,11 @@ void kct_guition_gui_scene_frame_completed(kct_guition_gui_scene *scene);
 
 bool kct_guition_gui_scene_update_fps(kct_guition_gui_scene *scene, uint64_t now);
 
-bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene,
-    kct_guition_gui_rectangle *rectangle);
+bool kct_guition_gui_scene_next_dirty(const kct_guition_gui_scene *scene, kct_guition_gui_rectangle *rectangle);
 
-void kct_guition_gui_scene_clear_dirty(kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *rectangle);
-    
-bool kct_guition_gui_scene_render(const kct_guition_gui_scene *scene,
-    const kct_guition_gui_rectangle *rectangle, uint16_t *pixels, size_t pixel_capacity);
+void kct_guition_gui_scene_clear_dirty(kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *rectangle);
+
+bool kct_guition_gui_scene_render(const kct_guition_gui_scene *scene, const kct_guition_gui_rectangle *rectangle,
+    uint16_t *pixels, size_t pixel_capacity);
 
 // End of file.

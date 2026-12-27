@@ -60,10 +60,8 @@ static kct_guition_rocket_command commands[] =
 static esp_err_t kct_guition_validate_profile(void)
 {
     const char *expected_device_id = "guition_jc4827w543c";
-    const kct_device_configuration_identity display_identity =
-        kct_device_configuration_get_display_identity();
-    const kct_device_configuration_identity mcu_identity =
-        kct_device_configuration_get_mcu_board_identity();
+    const kct_device_configuration_identity display_identity = kct_device_configuration_get_display_identity();
+    const kct_device_configuration_identity mcu_identity = kct_device_configuration_get_mcu_board_identity();
 
     if(display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, expected_device_id) != 0 ||
@@ -102,8 +100,7 @@ static esp_err_t kct_guition_validate_profile(void)
     }
 
     if(touch_configuration.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch_configuration.i2c_address != 0x5du ||
-        touch_configuration.screen_width_pixels != KCT_ROCKET_WIDTH ||
+        touch_configuration.i2c_address != 0x5du || touch_configuration.screen_width_pixels != KCT_ROCKET_WIDTH ||
         touch_configuration.screen_height_pixels != KCT_ROCKET_HEIGHT)
     {
         return ESP_ERR_INVALID_STATE;
@@ -118,15 +115,14 @@ static void kct_guition_rocket_read_touch(lv_indev_t *input, lv_indev_data_t *da
     (void)input;
     const uint8_t status_register[] = {0x81u, 0x4eu};
     uint8_t status = 0u;
-    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle,
-        status_register, sizeof(status_register), &status, sizeof(status), 20);
+    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle, status_register,
+        sizeof(status_register), &status, sizeof(status), 20);
     if(result == ESP_OK && (status & 0x80u) != 0u)
     {
         kct_touch_controllers_point points[5] = {0};
         size_t count = 0u;
 
-        result = kct_device_session_read_touch_points(&session, points,
-            sizeof(points) / sizeof(points[0]), &count);
+        result = kct_device_session_read_touch_points(&session, points, sizeof(points) / sizeof(points[0]), &count);
         if(result == ESP_OK)
         {
             touch_pressed = false;
@@ -167,8 +163,8 @@ static void kct_guition_rocket_visible(lv_obj_t *object, bool visible)
 }
 
 /// @brief Create a non-scrolling LVGL surface with absolute local coordinates.
-static lv_obj_t *kct_guition_rocket_panel(lv_obj_t *parent, int x, int y, int width, int height,
-    uint32_t colour, int radius, bool clickable)
+static lv_obj_t *kct_guition_rocket_panel(lv_obj_t *parent, int x, int y, int width, int height, uint32_t colour,
+    int radius, bool clickable)
 {
     lv_obj_t *object = clickable ? lv_button_create(parent) : lv_obj_create(parent);
     if(object != NULL)
@@ -186,8 +182,7 @@ static lv_obj_t *kct_guition_rocket_panel(lv_obj_t *parent, int x, int y, int wi
     return object;
 }
 
-static lv_obj_t *kct_guition_rocket_label(lv_obj_t *parent, int x, int y, const char *text,
-    uint32_t colour)
+static lv_obj_t *kct_guition_rocket_label(lv_obj_t *parent, int x, int y, const char *text, uint32_t colour)
 {
     lv_obj_t *object = lv_label_create(parent);
     if(object != NULL)
@@ -210,8 +205,7 @@ static void kct_guition_rocket_text(lv_obj_t *object, const char *text)
     }
 }
 
-static lv_obj_t *kct_guition_rocket_image(lv_obj_t *parent, const lv_image_dsc_t *source,
-    int x, int y)
+static lv_obj_t *kct_guition_rocket_image(lv_obj_t *parent, const lv_image_dsc_t *source, int x, int y)
 {
     lv_obj_t *object = lv_image_create(parent);
     if(object != NULL)
@@ -279,25 +273,27 @@ static void kct_guition_rocket_update_screen(void)
     snprintf(text, sizeof(text), "%.2f km", simulation.maximum_altitude_m / 1000.0);
     kct_guition_rocket_text(apogee_label, text);
     snprintf(text, sizeof(text), "MASS %.1f t  |  T/W %.2f", simulation.mass_kg / 1000.0,
-        simulation.thrust_n / (simulation.mass_kg * kct_guition_rocket_gravity(
-        simulation.altitude_m)));
+        simulation.thrust_n / (simulation.mass_kg * kct_guition_rocket_gravity(simulation.altitude_m)));
     kct_guition_rocket_text(mass_label, text);
 
     const unsigned int main_percent = kct_guition_rocket_main_percent(&simulation);
     const unsigned int boost_percent = kct_guition_rocket_boost_percent(&simulation);
-    snprintf(text, sizeof(text), "MAIN %u%%  %.1f t", main_percent,
-        simulation.main_propellant_kg / 1000.0);
+    snprintf(text, sizeof(text), "MAIN %u%%  %.1f t", main_percent, simulation.main_propellant_kg / 1000.0);
     kct_guition_rocket_text(main_label, text);
     snprintf(text, sizeof(text), "BOOST %u%%  %s", boost_percent,
-        simulation.boost_separated ? "SEPARATED" : simulation.boost_active ? "FIRING" :
-        simulation.boost_armed ? "ARMED" : "STANDBY");
+        simulation.boost_separated  ? "SEPARATED" :
+            simulation.boost_active ? "FIRING" :
+            simulation.boost_armed  ? "ARMED" :
+                                      "STANDBY");
     kct_guition_rocket_text(boost_label, text);
     lv_bar_set_value(main_bar, (int32_t)main_percent, LV_ANIM_OFF);
     lv_bar_set_value(boost_bar, (int32_t)boost_percent, LV_ANIM_OFF);
 
     const double altitude = simulation.altitude_m;
-    const uint32_t sky_colour = altitude < 2000.0 ? 0x42769au : altitude < 15000.0 ? 0x26496bu :
-        altitude < 35000.0 ? 0x172c4bu : 0x08152du;
+    const uint32_t sky_colour = altitude < 2000.0 ? 0x42769au :
+        altitude < 15000.0                        ? 0x26496bu :
+        altitude < 35000.0                        ? 0x172c4bu :
+                                                    0x08152du;
     static uint32_t previous_sky_colour = 0u;
     if(previous_sky_colour != sky_colour)
     {
@@ -316,8 +312,8 @@ static void kct_guition_rocket_update_screen(void)
     const int rocket_y = 25 - (int)fmin(9.0, altitude / 70.0);
     lv_obj_set_y(rocket, rocket_y);
     const bool impacted = simulation.phase == KCT_ROCKET_IMPACT;
-    const double separation_age = simulation.boost_separated ?
-        simulation.mission_seconds - simulation.boost_separation_seconds : 0.0;
+    const double separation_age =
+        simulation.boost_separated ? simulation.mission_seconds - simulation.boost_separation_seconds : 0.0;
     const bool separating = simulation.boost_separated && separation_age < 6.0;
     const int separation_x = (int)fmin(60.0, separation_age * 10.0);
     const int separation_y = (int)fmin(80.0, separation_age * 13.0);
@@ -327,12 +323,10 @@ static void kct_guition_rocket_update_screen(void)
     {
         const int x = index == 0u ? 44 - separation_x : 113 + separation_x;
         lv_obj_set_pos(boosters[index], x, rocket_y + 37 + separation_y);
-        kct_guition_rocket_visible(boosters[index],
-            (!simulation.boost_separated || separating) && !impacted);
+        kct_guition_rocket_visible(boosters[index], (!simulation.boost_separated || separating) && !impacted);
     }
 
-    const double thrusts[] = {simulation.main_thrust_n, simulation.boost_thrust_n,
-        simulation.boost_thrust_n};
+    const double thrusts[] = {simulation.main_thrust_n, simulation.boost_thrust_n, simulation.boost_thrust_n};
     const int flame_widths[] = {24, 15, 15};
     const int flicker = (int)((simulation.last_microseconds / 50000u) % 5u);
 
@@ -350,23 +344,29 @@ static void kct_guition_rocket_update_screen(void)
         }
     }
 
-    kct_guition_rocket_text(scene_label, impacted ? "GROUND IMPACT" :
-        simulation.phase == KCT_ROCKET_FUELING ? "PROPELLANT LOAD" :
-        separating ? "BOOST SEPARATION" : altitude >= 100000.0 ?
-        "100 km + | IN SPACE" : "VERTICAL FLIGHT");
+    kct_guition_rocket_text(scene_label,
+        impacted                                   ? "GROUND IMPACT" :
+            simulation.phase == KCT_ROCKET_FUELING ? "PROPELLANT LOAD" :
+            separating                             ? "BOOST SEPARATION" :
+            altitude >= 100000.0                   ? "100 km + | IN SPACE" :
+                                                     "VERTICAL FLIGHT");
 
     const bool can_fuel = simulation.phase == KCT_ROCKET_EMPTY;
-    const bool can_fire = simulation.phase == KCT_ROCKET_READY ||
-        simulation.phase == KCT_ROCKET_COUNTDOWN;
-    const bool can_boost = can_fire || (simulation.phase == KCT_ROCKET_POWERED &&
-        !simulation.boost_active && !simulation.boost_separated &&
-        simulation.boost_propellant_kg > 0.0);
-    const uint32_t colours[] = {can_fuel ? 0x146c77u : 0x24374au,
-        can_fire ? 0xa34a37u : 0x24374au, can_boost ? 0x9a641du : 0x24374au, 0x35516du};
-    const char *const captions[] = {"FUEL", simulation.phase ==
-        KCT_ROCKET_COUNTDOWN ? "CANCEL" : "FIRE",
-        simulation.boost_separated ? "SEP" : simulation.boost_active ? "BOOST ON" :
-        simulation.boost_armed ? "DISARM" : "BOOST", "RESET"};
+    const bool can_fire = simulation.phase == KCT_ROCKET_READY || simulation.phase == KCT_ROCKET_COUNTDOWN;
+    const bool can_boost = can_fire ||
+        (simulation.phase == KCT_ROCKET_POWERED && !simulation.boost_active && !simulation.boost_separated &&
+            simulation.boost_propellant_kg > 0.0);
+    const uint32_t colours[] =
+    {
+        can_fuel ? 0x146c77u : 0x24374au, can_fire ? 0xa34a37u : 0x24374au, can_boost ? 0x9a641du : 0x24374au, 0x35516du
+    };
+    const char *const captions[] =
+        {"FUEL", simulation.phase == KCT_ROCKET_COUNTDOWN ? "CANCEL" : "FIRE",
+            simulation.boost_separated  ? "SEP" :
+                simulation.boost_active ? "BOOST ON" :
+                simulation.boost_armed  ? "DISARM" :
+                                          "BOOST",
+            "RESET"};
 
     for(size_t index = 0u; index < 4u; index++)
     {
@@ -418,18 +418,18 @@ static esp_err_t kct_guition_rocket_create_screen(void)
     status_label = kct_guition_rocket_label(header, 152, 7, "EMPTY", 0xffd18cu);
     time_label = kct_guition_rocket_label(header, 345, 7, "MET 000.0 s", 0xc7e0f3u);
     if(kct_guition_rocket_label(header, 8, 7, "KCT ROCKET LAB", 0x80dce8u) == NULL ||
-        kct_guition_rocket_label(header, 277, 7, "8x SIM", 0x8faec7u) == NULL ||
-        status_label == NULL || time_label == NULL)
+        kct_guition_rocket_label(header, 277, 7, "8x SIM", 0x8faec7u) == NULL || status_label == NULL ||
+        time_label == NULL)
     {
         return ESP_ERR_NO_MEM;
     }
 
-    const int star_positions[][2] = {{12, 13}, {38, 32}, {157, 17}, {145, 61},
-        {25, 82}, {170, 95}, {8, 122}, {156, 144}};
+    const int star_positions[][2] =
+        {{12, 13}, {38, 32}, {157, 17}, {145, 61}, {25, 82}, {170, 95}, {8, 122}, {156, 144}};
     for(size_t index = 0u; index < sizeof(stars) / sizeof(stars[0]); index++)
     {
-        stars[index] = kct_guition_rocket_panel(sky, star_positions[index][0],
-            star_positions[index][1], 2, 2, 0xd9ebffu, 1, false);
+        stars[index] = kct_guition_rocket_panel(sky, star_positions[index][0], star_positions[index][1], 2, 2,
+            0xd9ebffu, 1, false);
         if(stars[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -437,16 +437,14 @@ static esp_err_t kct_guition_rocket_create_screen(void)
     }
 
     ground = kct_guition_rocket_panel(sky, 0, 158, 180, 40, 0x293d45u, 0, false);
-    if(ground == NULL ||
-        kct_guition_rocket_panel(ground, 33, 0, 114, 8, 0x9aadb6u, 0, false) == NULL ||
+    if(ground == NULL || kct_guition_rocket_panel(ground, 33, 0, 114, 8, 0x9aadb6u, 0, false) == NULL ||
         kct_guition_rocket_panel(ground, 49, 8, 82, 7, 0x4d6575u, 0, false) == NULL)
     {
         return ESP_ERR_NO_MEM;
     }
 
     gantry = kct_guition_rocket_panel(sky, 11, 53, 20, 105, 0x536a7bu, 0, false);
-    if(gantry == NULL ||
-        kct_guition_rocket_panel(gantry, 3, 0, 3, 105, 0xc0d0d9u, 0, false) == NULL ||
+    if(gantry == NULL || kct_guition_rocket_panel(gantry, 3, 0, 3, 105, 0xc0d0d9u, 0, false) == NULL ||
         kct_guition_rocket_panel(gantry, 14, 0, 3, 105, 0xa2b7c7u, 0, false) == NULL)
     {
         return ESP_ERR_NO_MEM;
@@ -464,10 +462,9 @@ static esp_err_t kct_guition_rocket_create_screen(void)
     const int flame_width[] = {24, 15, 15};
     for(size_t index = 0u; index < 3u; index++)
     {
-        plumes[index] = kct_guition_rocket_panel(sky, flame_x[index], 147, flame_width[index], 26,
-            0xf07830u, 8, false);
-        plume_cores[index] = kct_guition_rocket_panel(sky, flame_x[index] + flame_width[index] / 4,
-            147, flame_width[index] / 2, 16, 0xffe5a0u, 5, false);
+        plumes[index] = kct_guition_rocket_panel(sky, flame_x[index], 147, flame_width[index], 26, 0xf07830u, 8, false);
+        plume_cores[index] = kct_guition_rocket_panel(sky, flame_x[index] + flame_width[index] / 4, 147,
+            flame_width[index] / 2, 16, 0xffe5a0u, 5, false);
         if(plumes[index] == NULL || plume_cores[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -490,10 +487,10 @@ static esp_err_t kct_guition_rocket_create_screen(void)
     }
 
     // Headings, live values and tank status are separate LVGL labels.
-    const char *const metric_titles[] = {"ALTITUDE", "VELOCITY", "ACCELERATION", "THRUST",
-        "Q / PEAK Q", "PEAK ALTITUDE"};
-    lv_obj_t **metric_values[] = {&altitude_label, &velocity_label, &acceleration_label,
-        &thrust_label, &pressure_label, &apogee_label};
+    const char *const metric_titles[] =
+        {"ALTITUDE", "VELOCITY", "ACCELERATION", "THRUST", "Q / PEAK Q", "PEAK ALTITUDE"};
+    lv_obj_t **metric_values[] =
+        {&altitude_label, &velocity_label, &acceleration_label, &thrust_label, &pressure_label, &apogee_label};
     for(size_t index = 0u; index < 6u; index++)
     {
         const int x = index % 2u == 0u ? 8 : 147;
@@ -515,16 +512,14 @@ static esp_err_t kct_guition_rocket_create_screen(void)
     main_bar = kct_guition_rocket_bar(telemetry, 153, 0x34b6c6u);
     boost_label = kct_guition_rocket_label(telemetry, 8, 166, "BOOST", 0xffcf82u);
     boost_bar = kct_guition_rocket_bar(telemetry, 182, 0xf3a84cu);
-    if(mass_label == NULL || main_label == NULL || main_bar == NULL || boost_label == NULL ||
-        boost_bar == NULL)
+    if(mass_label == NULL || main_label == NULL || main_bar == NULL || boost_label == NULL || boost_bar == NULL)
     {
         return ESP_ERR_NO_MEM;
     }
 
     for(size_t index = 0u; index < 4u; index++)
     {
-        buttons[index] = kct_guition_rocket_panel(screen, 5 + (int)index * 119, 232, 113, 34,
-            0x35516du, 5, true);
+        buttons[index] = kct_guition_rocket_panel(screen, 5 + (int)index * 119, 232, 113, 34, 0x35516du, 5, true);
         if(buttons[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -537,8 +532,7 @@ static esp_err_t kct_guition_rocket_create_screen(void)
         }
 
         lv_obj_center(button_labels[index]);
-        lv_obj_add_event_cb(buttons[index], kct_guition_rocket_control, LV_EVENT_CLICKED,
-            &commands[index]);
+        lv_obj_add_event_cb(buttons[index], kct_guition_rocket_control, LV_EVENT_CLICKED, &commands[index]);
     }
 
     kct_guition_rocket_update_screen();
@@ -592,10 +586,10 @@ void app_main(void)
         result = kct_device_session_initialize_from_build_profile(&session, false);
     }
 
-    if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
-        KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        session.touch_display.detected_touch_i2c_address != 0x5du ||
-        session.touch_display.touch_i2c_device_handle == NULL))
+    if(result == ESP_OK &&
+        (session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
+            session.touch_display.detected_touch_i2c_address != 0x5du ||
+            session.touch_display.touch_i2c_device_handle == NULL))
     {
         result = ESP_ERR_INVALID_STATE;
     }

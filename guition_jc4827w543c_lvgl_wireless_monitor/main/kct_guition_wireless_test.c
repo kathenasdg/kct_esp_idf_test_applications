@@ -24,14 +24,13 @@ static kct_device_session session = {0};
 static kct_lvgl_system graphics = {0};
 static lv_point_t touch_point = {0};
 static bool touch_pressed;
+
 /// @brief Verify the compiled board profile before initialising hardware.
 static esp_err_t kct_guition_validate_profile(void)
 {
     const char *expected_device_id = "guition_jc4827w543c";
-    const kct_device_configuration_identity display_identity =
-        kct_device_configuration_get_display_identity();
-    const kct_device_configuration_identity mcu_identity =
-        kct_device_configuration_get_mcu_board_identity();
+    const kct_device_configuration_identity display_identity = kct_device_configuration_get_display_identity();
+    const kct_device_configuration_identity mcu_identity = kct_device_configuration_get_mcu_board_identity();
 
     if(display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, expected_device_id) != 0 ||
@@ -48,8 +47,7 @@ static esp_err_t kct_guition_validate_profile(void)
     }
 
     if(configuration.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
-        configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        configuration.panel_width_pixels != 480u ||
+        configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI || configuration.panel_width_pixels != 480u ||
         configuration.panel_height_pixels != 272u ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
     {
@@ -70,8 +68,7 @@ static esp_err_t kct_guition_validate_profile(void)
     }
 
     if(touch_configuration.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch_configuration.i2c_address != 0x5du ||
-        touch_configuration.screen_width_pixels != 480u ||
+        touch_configuration.i2c_address != 0x5du || touch_configuration.screen_width_pixels != 480u ||
         touch_configuration.screen_height_pixels != 272u)
     {
         return ESP_ERR_INVALID_STATE;
@@ -86,15 +83,14 @@ static void kct_guition_wireless_read_touch(lv_indev_t *input, lv_indev_data_t *
     (void)input;
     const uint8_t status_register[] = {0x81u, 0x4eu};
     uint8_t status = 0u;
-    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle,
-        status_register, sizeof(status_register), &status, sizeof(status), 20);
+    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle, status_register,
+        sizeof(status_register), &status, sizeof(status), 20);
     if(result == ESP_OK && (status & 0x80u) != 0u)
     {
         kct_touch_controllers_point points[5] = {0};
         size_t count = 0u;
 
-        result = kct_device_session_read_touch_points(&session, points,
-            sizeof(points) / sizeof(points[0]), &count);
+        result = kct_device_session_read_touch_points(&session, points, sizeof(points) / sizeof(points[0]), &count);
         if(result == ESP_OK)
         {
             touch_pressed = false;
@@ -135,8 +131,8 @@ static void kct_guition_wireless_visible(lv_obj_t *object, bool visible)
 }
 
 /// @brief Create a non-scrolling LVGL surface with absolute local coordinates.
-static lv_obj_t *kct_guition_wireless_panel(lv_obj_t *parent, int x, int y, int width, int height,
-    uint32_t colour, int radius, bool clickable)
+static lv_obj_t *kct_guition_wireless_panel(lv_obj_t *parent, int x, int y, int width, int height, uint32_t colour,
+    int radius, bool clickable)
 {
     lv_obj_t *object = clickable ? lv_button_create(parent) : lv_obj_create(parent);
     if(object != NULL)
@@ -154,8 +150,7 @@ static lv_obj_t *kct_guition_wireless_panel(lv_obj_t *parent, int x, int y, int 
     return object;
 }
 
-static lv_obj_t *kct_guition_wireless_label(lv_obj_t *parent, int x, int y, const char *text,
-    uint32_t colour)
+static lv_obj_t *kct_guition_wireless_label(lv_obj_t *parent, int x, int y, const char *text, uint32_t colour)
 {
     lv_obj_t *object = lv_label_create(parent);
     if(object != NULL)
@@ -209,8 +204,7 @@ static lv_obj_t *card_rssi[14];
 static lv_obj_t *card_count[14];
 static lv_obj_t *empty_label;
 
-static lv_obj_t *kct_guition_wireless_small_label(lv_obj_t *parent, int x, int y,
-    const char *text, uint32_t colour)
+static lv_obj_t *kct_guition_wireless_small_label(lv_obj_t *parent, int x, int y, const char *text, uint32_t colour)
 {
     lv_obj_t *label = kct_guition_wireless_label(parent, x, y, text, colour);
     if(label != NULL)
@@ -220,8 +214,8 @@ static lv_obj_t *kct_guition_wireless_small_label(lv_obj_t *parent, int x, int y
     return label;
 }
 
-static lv_obj_t *kct_guition_wireless_button(lv_obj_t *parent, int x, int y, int width,
-    const char *caption, lv_obj_t **label, lv_event_cb_t callback, void *argument)
+static lv_obj_t *kct_guition_wireless_button(lv_obj_t *parent, int x, int y, int width, const char *caption,
+    lv_obj_t **label, lv_event_cb_t callback, void *argument)
 {
     lv_obj_t *button = kct_guition_wireless_panel(parent, x, y, width, 32, 0x263b50u, 6, true);
     if(button == NULL)
@@ -276,8 +270,7 @@ static void kct_guition_wireless_update(void)
     }
     if(protocol == KCT_WIRELESS_WIFI)
     {
-        snprintf(text, sizeof(text), "Wi-Fi  |  %zu APs  |  %u scans", model.counts[protocol],
-            status.scan_count);
+        snprintf(text, sizeof(text), "Wi-Fi  |  %zu APs  |  %u scans", model.counts[protocol], status.scan_count);
     }
     else if(protocol == KCT_WIRELESS_BLE)
     {
@@ -321,8 +314,7 @@ static void kct_guition_wireless_update(void)
         }
         else if(status.listening_channel != 0u)
         {
-            snprintf(text, sizeof(text), "Listening CH %u / %u MHz  |  RX only",
-                status.listening_channel,
+            snprintf(text, sizeof(text), "Listening CH %u / %u MHz  |  RX only", status.listening_channel,
                 kct_guition_wireless_frequency(protocol, status.listening_channel));
         }
         else
@@ -338,8 +330,7 @@ static void kct_guition_wireless_update(void)
     kct_guition_wireless_text(detail_label, text);
     if(channels)
     {
-        const unsigned int total = protocol == KCT_WIRELESS_CLASSIC ? 79u :
-            (protocol == KCT_WIRELESS_BLE ? 40u : 14u);
+        const unsigned int total = protocol == KCT_WIRELESS_CLASSIC ? 79u : (protocol == KCT_WIRELESS_BLE ? 40u : 14u);
         page_count = (total + 13u) / 14u;
         if(page >= page_count)
         {
@@ -380,8 +371,8 @@ static void kct_guition_wireless_update(void)
             if(count != 0u)
             {
                 snprintf(text, sizeof(text), "%d dBm", strongest);
-                lv_obj_set_style_text_color(card_rssi[index],
-                    lv_color_hex(kct_guition_wireless_rssi_colour(strongest)), 0);
+                lv_obj_set_style_text_color(card_rssi[index], lv_color_hex(kct_guition_wireless_rssi_colour(strongest)),
+                    0);
             }
             else
             {
@@ -437,14 +428,13 @@ static void kct_guition_wireless_update(void)
             }
             else
             {
-                snprintf(text, sizeof(text), "%s", protocol == KCT_WIRELESS_WIFI ? "Hidden / unnamed AP" :
-                    "ESP-NOW sender");
+                snprintf(text, sizeof(text), "%s",
+                    protocol == KCT_WIRELESS_WIFI ? "Hidden / unnamed AP" : "ESP-NOW sender");
             }
             kct_guition_wireless_text(row_name[row], text);
             const uint8_t *a = entry->address;
-            snprintf(text, sizeof(text), "%02X:%02X:%02X:%02X:%02X:%02X  |  CH %u / %u MHz",
-                a[0], a[1], a[2], a[3], a[4], a[5], entry->channel,
-                kct_guition_wireless_frequency(protocol, entry->channel));
+            snprintf(text, sizeof(text), "%02X:%02X:%02X:%02X:%02X:%02X  |  CH %u / %u MHz", a[0], a[1], a[2], a[3],
+                a[4], a[5], entry->channel, kct_guition_wireless_frequency(protocol, entry->channel));
             kct_guition_wireless_text(row_detail[row], text);
             snprintf(text, sizeof(text), "%d dBm", entry->rssi);
             kct_guition_wireless_text(row_rssi[row], text);
@@ -524,8 +514,8 @@ static esp_err_t kct_guition_wireless_create_screen(void)
     lv_obj_center(badge_text);
     for(unsigned int index = 0u; index < 5u; index++)
     {
-        tab_buttons[index] = kct_guition_wireless_button(screen, 5 + (int)index * 95, 33, 90,
-            names[index], NULL, kct_guition_wireless_select, (void *)&tabs[index]);
+        tab_buttons[index] = kct_guition_wireless_button(screen, 5 + (int)index * 95, 33, 90, names[index], NULL,
+            kct_guition_wireless_select, (void *)&tabs[index]);
         if(tab_buttons[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -549,8 +539,7 @@ static esp_err_t kct_guition_wireless_create_screen(void)
     lv_obj_center(empty_label);
     for(unsigned int index = 0u; index < 4u; index++)
     {
-        rows[index] = kct_guition_wireless_panel(device_panel, 0, (int)index * 33, 470, 31,
-            0x1c3044u, 5, false);
+        rows[index] = kct_guition_wireless_panel(device_panel, 0, (int)index * 33, 470, 31, 0x1c3044u, 5, false);
         if(rows[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -559,8 +548,7 @@ static esp_err_t kct_guition_wireless_create_screen(void)
         row_detail[index] = kct_guition_wireless_small_label(rows[index], 7, 16, "", 0xa5b8cdu);
         row_rssi[index] = kct_guition_wireless_label(rows[index], 390, 0, "", 0x6ee7aeu);
         row_bar[index] = lv_bar_create(rows[index]);
-        if(row_name[index] == NULL || row_detail[index] == NULL || row_rssi[index] == NULL ||
-            row_bar[index] == NULL)
+        if(row_name[index] == NULL || row_detail[index] == NULL || row_rssi[index] == NULL || row_bar[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
         }
@@ -576,8 +564,8 @@ static esp_err_t kct_guition_wireless_create_screen(void)
     }
     for(unsigned int index = 0u; index < 14u; index++)
     {
-        cards[index] = kct_guition_wireless_panel(channel_panel, (int)(index % 7u) * 67,
-            (int)(index / 7u) * 65, 64, 62, 0x192c40u, 5, false);
+        cards[index] = kct_guition_wireless_panel(channel_panel, (int)(index % 7u) * 67, (int)(index / 7u) * 65, 64, 62,
+            0x192c40u, 5, false);
         if(cards[index] == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -598,20 +586,19 @@ static esp_err_t kct_guition_wireless_create_screen(void)
     };
     for(unsigned int index = 0u; index < 4u; index++)
     {
-        lv_obj_t *card = kct_guition_wireless_panel(test_panel, (int)(index % 2u) * 236,
-            (int)(index / 2u) * 76, 232, 71, 0x1c3044u, 6, false);
+        lv_obj_t *card = kct_guition_wireless_panel(test_panel, (int)(index % 2u) * 236, (int)(index / 2u) * 76, 232,
+            71, 0x1c3044u, 6, false);
         if(card == NULL || kct_guition_wireless_label(card, 8, 10, test_names[index], 0xdce8f4u) == NULL ||
             kct_guition_wireless_small_label(card, 8, 39, "RESERVED / NOT IMPLEMENTED", 0xa5b8cdu) == NULL)
         {
             return ESP_ERR_NO_MEM;
         }
     }
-    mode_button = kct_guition_wireless_button(screen, 5, 237, 114, "CHANNELS", &mode_label,
-        kct_guition_wireless_toggle, NULL);
-    previous_button = kct_guition_wireless_button(screen, 125, 237, 70, "PREV", NULL,
-        kct_guition_wireless_previous, NULL);
-    next_button = kct_guition_wireless_button(screen, 201, 237, 70, "NEXT", NULL,
-        kct_guition_wireless_next, NULL);
+    mode_button =
+        kct_guition_wireless_button(screen, 5, 237, 114, "CHANNELS", &mode_label, kct_guition_wireless_toggle, NULL);
+    previous_button =
+        kct_guition_wireless_button(screen, 125, 237, 70, "PREV", NULL, kct_guition_wireless_previous, NULL);
+    next_button = kct_guition_wireless_button(screen, 201, 237, 70, "NEXT", NULL, kct_guition_wireless_next, NULL);
     page_label = kct_guition_wireless_small_label(screen, 282, 247, "", 0xa5b8cdu);
     if(mode_button == NULL || previous_button == NULL || next_button == NULL || page_label == NULL)
     {
@@ -659,10 +646,10 @@ void app_main(void)
         result = kct_device_session_initialize_from_build_profile(&session, false);
     }
 
-    if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
-        KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        session.touch_display.detected_touch_i2c_address != 0x5du ||
-        session.touch_display.touch_i2c_device_handle == NULL))
+    if(result == ESP_OK &&
+        (session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
+            session.touch_display.detected_touch_i2c_address != 0x5du ||
+            session.touch_display.touch_i2c_device_handle == NULL))
     {
         result = ESP_ERR_INVALID_STATE;
     }

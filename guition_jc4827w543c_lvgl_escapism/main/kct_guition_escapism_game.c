@@ -41,10 +41,11 @@ static float kct_guition_escapism_clamp(float value, float low, float high)
 
 kct_guition_escapism_rectangle kct_guition_escapism_brick_rectangle(unsigned int row, unsigned int column)
 {
-    return (kct_guition_escapism_rectangle){
+    return (kct_guition_escapism_rectangle)
+    {
         KCT_ESCAPISM_BRICK_X + (int)column * KCT_ESCAPISM_BRICK_STEP_X,
-        KCT_ESCAPISM_BRICK_Y + (int)row * KCT_ESCAPISM_BRICK_STEP_Y,
-        KCT_ESCAPISM_BRICK_WIDTH, KCT_ESCAPISM_BRICK_HEIGHT};
+        KCT_ESCAPISM_BRICK_Y + (int)row * KCT_ESCAPISM_BRICK_STEP_Y, KCT_ESCAPISM_BRICK_WIDTH, KCT_ESCAPISM_BRICK_HEIGHT
+    };
 }
 
 const char *kct_guition_escapism_sector_name(unsigned int sector)
@@ -177,8 +178,7 @@ void kct_guition_escapism_steer(kct_guition_escapism_game *game, float x)
     }
 }
 
-static void kct_guition_escapism_hit(kct_guition_escapism_game *game,
-    unsigned int row, unsigned int column)
+static void kct_guition_escapism_hit(kct_guition_escapism_game *game, unsigned int row, unsigned int column)
 {
     if(--game->bricks[row][column] != 0u)
     {
@@ -199,8 +199,7 @@ static void kct_guition_escapism_hit(kct_guition_escapism_game *game,
     }
 
     // Change speed while preserving the current direction.
-    const float magnitude = sqrtf(game->velocity_x * game->velocity_x +
-        game->velocity_y * game->velocity_y);
+    const float magnitude = sqrtf(game->velocity_x * game->velocity_x + game->velocity_y * game->velocity_y);
     if(magnitude > 0.0f)
     {
         const float scale = kct_guition_escapism_speed(game) / magnitude;
@@ -239,8 +238,7 @@ static void kct_guition_escapism_sweep(kct_guition_escapism_game *game, bool hor
                 {
                     continue;
                 }
-                const kct_guition_escapism_rectangle brick =
-                    kct_guition_escapism_brick_rectangle(row, column);
+                const kct_guition_escapism_rectangle brick = kct_guition_escapism_brick_rectangle(row, column);
                 const float other_start = horizontal ? brick.y : brick.x;
                 const float other_end = other_start + (horizontal ? brick.height : brick.width);
                 if(perpendicular + radius <= other_start || perpendicular - radius >= other_end)
@@ -250,8 +248,7 @@ static void kct_guition_escapism_sweep(kct_guition_escapism_game *game, bool hor
                 const float face = positive ?
                     (float)(horizontal ? brick.x : brick.y) - radius :
                     (float)(horizontal ? brick.x + brick.width : brick.y + brick.height) + radius;
-                const bool crossed = positive ? old <= face && destination >= face :
-                    old >= face && destination <= face;
+                const bool crossed = positive ? old <= face && destination >= face : old >= face && destination <= face;
                 const bool closer = positive ? face <= nearest : face >= nearest;
                 if(crossed && closer)
                 {
@@ -317,8 +314,9 @@ static void kct_guition_escapism_step(kct_guition_escapism_game *game)
     {
         // Return angle depends on the impact position and paddle motion.
         const float speed = kct_guition_escapism_speed(game);
-        const float impact = kct_guition_escapism_clamp((game->ball_x - game->paddle_x) /
-            (KCT_ESCAPISM_PADDLE_WIDTH / 2.0f), -1.0f, 1.0f);
+        const float impact =
+            kct_guition_escapism_clamp((game->ball_x - game->paddle_x) / (KCT_ESCAPISM_PADDLE_WIDTH / 2.0f), -1.0f,
+                1.0f);
         const float influence = (game->paddle_x - old_paddle) / travel * 0.22f;
         float angle = kct_guition_escapism_clamp(0.83f * impact + influence, -0.90f, 0.90f);
         if(fabsf(angle) < 0.13f)
@@ -352,8 +350,8 @@ bool kct_guition_escapism_advance(kct_guition_escapism_game *game, uint64_t now)
         return false;
     }
 
-    game->remainder_microseconds += elapsed > KCT_ESCAPISM_MAX_ELAPSED_US ?
-        KCT_ESCAPISM_MAX_ELAPSED_US : (uint32_t)elapsed;
+    game->remainder_microseconds +=
+        elapsed > KCT_ESCAPISM_MAX_ELAPSED_US ? KCT_ESCAPISM_MAX_ELAPSED_US : (uint32_t)elapsed;
     bool changed = false;
     while(game->remainder_microseconds >= KCT_ESCAPISM_STEP_US && game->phase == KCT_ESCAPISM_PLAYING)
     {

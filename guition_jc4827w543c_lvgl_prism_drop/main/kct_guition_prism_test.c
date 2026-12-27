@@ -33,8 +33,7 @@ enum
     KCT_PRISM_CONTROL_HEIGHT = 43
 };
 
-_Static_assert(KCT_PRISM_SCREEN_WIDTH % KCT_PRISM_CONTROL_COUNT == 0,
-    "Control lanes must span the display evenly.");
+_Static_assert(KCT_PRISM_SCREEN_WIDTH % KCT_PRISM_CONTROL_COUNT == 0, "Control lanes must span the display evenly.");
 _Static_assert(KCT_PRISM_CONTROL_Y + KCT_PRISM_CONTROL_HEIGHT <= KCT_PRISM_SCREEN_HEIGHT,
     "Control buttons must fit inside the screen.");
 
@@ -84,8 +83,8 @@ static esp_err_t kct_guition_prism_validate_profile(void)
     const char *expected = "guition_jc4827w543c";
     const kct_device_configuration_identity display = kct_device_configuration_get_display_identity();
     const kct_device_configuration_identity mcu = kct_device_configuration_get_mcu_board_identity();
-    if(display.device_id == NULL || mcu.device_id == NULL ||
-        strcmp(display.device_id, expected) != 0 || strcmp(mcu.device_id, expected) != 0)
+    if(display.device_id == NULL || mcu.device_id == NULL || strcmp(display.device_id, expected) != 0 ||
+        strcmp(mcu.device_id, expected) != 0)
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -97,8 +96,7 @@ static esp_err_t kct_guition_prism_validate_profile(void)
         return error;
     }
     if(panel.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
-        panel.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        panel.panel_width_pixels != KCT_PRISM_SCREEN_WIDTH ||
+        panel.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI || panel.panel_width_pixels != KCT_PRISM_SCREEN_WIDTH ||
         panel.panel_height_pixels != KCT_PRISM_SCREEN_HEIGHT ||
         panel.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
     {
@@ -116,9 +114,11 @@ static esp_err_t kct_guition_prism_validate_profile(void)
     {
         return error;
     }
-    return touch.controller == KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 &&
-        touch.i2c_address == 0x5du && touch.screen_width_pixels == KCT_PRISM_SCREEN_WIDTH &&
-        touch.screen_height_pixels == KCT_PRISM_SCREEN_HEIGHT ? ESP_OK : ESP_ERR_INVALID_STATE;
+    return touch.controller == KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 && touch.i2c_address == 0x5du &&
+            touch.screen_width_pixels == KCT_PRISM_SCREEN_WIDTH &&
+            touch.screen_height_pixels == KCT_PRISM_SCREEN_HEIGHT ?
+        ESP_OK :
+        ESP_ERR_INVALID_STATE;
 }
 
 /// @brief A read fault cancels a held gesture without firing a click on recovery.
@@ -128,8 +128,8 @@ static void kct_guition_prism_read_touch(lv_indev_t *input, lv_indev_data_t *dat
     kct_touch_controllers_point point = {0};
     size_t count = 0u;
     bool fresh = false;
-    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(
-        &session.touch_display.touch_device, &point, 1u, &count, &fresh, 20);
+    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(&session.touch_display.touch_device, &point,
+        1u, &count, &fresh, 20);
     if(error != ESP_OK)
     {
         if(!suppress_contact)
@@ -169,8 +169,8 @@ static void kct_guition_prism_gradient(lv_obj_t *object, uint32_t top, uint32_t 
 }
 
 /// @brief All panels use explicit screen-relative geometry and no scrolling.
-static lv_obj_t *kct_guition_prism_panel(lv_obj_t *parent, int x, int y, int width, int height,
-    uint32_t top, uint32_t bottom, uint32_t border, int radius, bool clickable)
+static lv_obj_t *kct_guition_prism_panel(lv_obj_t *parent, int x, int y, int width, int height, uint32_t top,
+    uint32_t bottom, uint32_t border, int radius, bool clickable)
 {
     lv_obj_t *object = clickable ? lv_button_create(parent) : lv_obj_create(parent);
     if(object == NULL)
@@ -190,8 +190,7 @@ static lv_obj_t *kct_guition_prism_panel(lv_obj_t *parent, int x, int y, int wid
     if(clickable)
     {
         // Retain the button's own hue when pressed rather than using a common grey.
-        lv_obj_set_style_bg_color(object, lv_color_hex(kct_guition_prism_mix(top, 0xffffffu, 55u)),
-            LV_STATE_PRESSED);
+        lv_obj_set_style_bg_color(object, lv_color_hex(kct_guition_prism_mix(top, 0xffffffu, 55u)), LV_STATE_PRESSED);
         lv_obj_set_style_bg_grad_color(object, lv_color_hex(kct_guition_prism_mix(bottom, 0xffffffu, 35u)),
             LV_STATE_PRESSED);
         lv_obj_set_style_border_color(object, lv_color_hex(kct_guition_prism_mix(border, 0xffffffu, 100u)),
@@ -200,8 +199,8 @@ static lv_obj_t *kct_guition_prism_panel(lv_obj_t *parent, int x, int y, int wid
     return object;
 }
 
-static lv_obj_t *kct_guition_prism_label(lv_obj_t *parent, int x, int y, const char *text,
-    const lv_font_t *font, uint32_t colour)
+static lv_obj_t *kct_guition_prism_label(lv_obj_t *parent, int x, int y, const char *text, const lv_font_t *font,
+    uint32_t colour)
 {
     lv_obj_t *label = lv_label_create(parent);
     if(label == NULL)
@@ -236,8 +235,7 @@ static void kct_guition_prism_center_label(lv_obj_t *label, int y)
     lv_obj_align(label, LV_ALIGN_TOP_MID, 0, y);
 }
 
-static lv_obj_t *kct_guition_prism_canvas(lv_obj_t *parent, int x, int y, int width, int height,
-    uint16_t *pixels)
+static lv_obj_t *kct_guition_prism_canvas(lv_obj_t *parent, int x, int y, int width, int height, uint16_t *pixels)
 {
     lv_obj_t *canvas = lv_canvas_create(parent);
     if(canvas != NULL)
@@ -274,8 +272,8 @@ static void kct_guition_prism_refresh(void)
     snprintf(text, sizeof(text), "x%lu", (unsigned long)game.combo);
     kct_guition_prism_text(chain_label, text);
     const unsigned int level = kct_guition_prism_level(&game);
-    const unsigned int progress = level == KCT_PRISM_MAX_LEVEL ? KCT_PRISM_ROWS_PER_LEVEL :
-        game.rows % KCT_PRISM_ROWS_PER_LEVEL;
+    const unsigned int progress =
+        level == KCT_PRISM_MAX_LEVEL ? KCT_PRISM_ROWS_PER_LEVEL : game.rows % KCT_PRISM_ROWS_PER_LEVEL;
     if(lv_bar_get_value(progress_bar) != (int32_t)progress)
     {
         lv_bar_set_value(progress_bar, (int32_t)progress, LV_ANIM_OFF);
@@ -416,8 +414,7 @@ static lv_obj_t *kct_guition_prism_arrow(lv_obj_t *parent, unsigned int index, u
 
 static bool kct_guition_prism_scorecard(lv_obj_t *screen)
 {
-    lv_obj_t *card = kct_guition_prism_panel(screen, 6, 30, 147, 188, 0x78395du, 0x381c48u,
-        0xf3a7b9u, 8, false);
+    lv_obj_t *card = kct_guition_prism_panel(screen, 6, 30, 147, 188, 0x78395du, 0x381c48u, 0xf3a7b9u, 8, false);
     if(card == NULL)
     {
         return false;
@@ -462,8 +459,7 @@ static bool kct_guition_prism_scorecard(lv_obj_t *screen)
 
 static bool kct_guition_prism_nextcard(lv_obj_t *screen)
 {
-    lv_obj_t *card = kct_guition_prism_panel(screen, 327, 30, 147, 188, 0x286d69u, 0x18374du,
-        0x83e5cdu, 8, false);
+    lv_obj_t *card = kct_guition_prism_panel(screen, 327, 30, 147, 188, 0x286d69u, 0x18374du, 0x83e5cdu, 8, false);
     if(card == NULL)
     {
         return false;
@@ -473,10 +469,8 @@ static bool kct_guition_prism_nextcard(lv_obj_t *screen)
     {
         return false;
     }
-    preview = kct_guition_prism_canvas(card, 9, 27, KCT_PRISM_PREVIEW_WIDTH, KCT_PRISM_PREVIEW_HEIGHT,
-        preview_pixels);
-    if(preview == NULL ||
-        kct_guition_prism_panel(card, 10, 101, 125, 1, 0x609e9du, 0x609e9du, 0, 0, false) == NULL ||
+    preview = kct_guition_prism_canvas(card, 9, 27, KCT_PRISM_PREVIEW_WIDTH, KCT_PRISM_PREVIEW_HEIGHT, preview_pixels);
+    if(preview == NULL || kct_guition_prism_panel(card, 10, 101, 125, 1, 0x609e9du, 0x609e9du, 0, 0, false) == NULL ||
         kct_guition_prism_label(card, 10, 108, "ROW CHAIN", &lv_font_montserrat_12, mint_muted) == NULL)
     {
         return false;
@@ -504,8 +498,8 @@ static esp_err_t kct_guition_prism_create_screen(void)
     // The backdrop is a single static canvas. LVGL composites the other
     // objects above it without regenerating the full-screen raster per frame.
     if(!kct_guition_prism_draw_background(background_pixels, KCT_PRISM_BACKGROUND_PIXELS) ||
-        kct_guition_prism_canvas(screen, 0, 0, KCT_PRISM_BACKGROUND_WIDTH,
-            KCT_PRISM_BACKGROUND_HEIGHT, background_pixels) == NULL)
+        kct_guition_prism_canvas(screen, 0, 0, KCT_PRISM_BACKGROUND_WIDTH, KCT_PRISM_BACKGROUND_HEIGHT,
+            background_pixels) == NULL)
     {
         return ESP_ERR_NO_MEM;
     }
@@ -516,10 +510,8 @@ static esp_err_t kct_guition_prism_create_screen(void)
     }
 
     // Compact status capsule; title and action are kept out of the playfield.
-    lv_obj_t *status = kct_guition_prism_panel(screen, 171, 3, 138, 24, 0x674080u, 0x3b295cu,
-        0xd3a4efu, 8, false);
-    lv_obj_t *mode = kct_guition_prism_panel(screen, 392, 2, 82, 25, 0x387f69u, 0x245f58u,
-        0x94efcau, 7, true);
+    lv_obj_t *status = kct_guition_prism_panel(screen, 171, 3, 138, 24, 0x674080u, 0x3b295cu, 0xd3a4efu, 8, false);
+    lv_obj_t *mode = kct_guition_prism_panel(screen, 392, 2, 82, 25, 0x387f69u, 0x245f58u, 0x94efcau, 7, true);
     if(status == NULL || mode == NULL)
     {
         return ESP_ERR_NO_MEM;
@@ -538,8 +530,7 @@ static esp_err_t kct_guition_prism_create_screen(void)
         return ESP_ERR_NO_MEM;
     }
 
-    overlay = kct_guition_prism_panel(screen, 164, 85, 152, 70, 0x714575u, 0x302b58u,
-        0xffbddeu, 8, false);
+    overlay = kct_guition_prism_panel(screen, 164, 85, 152, 70, 0x714575u, 0x302b58u, 0xffbddeu, 8, false);
     if(overlay == NULL)
     {
         return ESP_ERR_NO_MEM;
@@ -552,8 +543,7 @@ static esp_err_t kct_guition_prism_create_screen(void)
     }
 
     // Six exact 80-pixel lanes span the entire 480-pixel bottom edge.
-    static const char *const captions[KCT_PRISM_CONTROL_COUNT] =
-        {"LEFT", "TURN L", "DOWN", "DROP", "TURN R", "RIGHT"};
+    static const char *const captions[KCT_PRISM_CONTROL_COUNT] = {"LEFT", "TURN L", "DOWN", "DROP", "TURN R", "RIGHT"};
     // Sapphire, violet, jade, amber, rose and turquoise identify each control.
     static const uint32_t colours[KCT_PRISM_CONTROL_COUNT][3] =
     {
@@ -567,16 +557,14 @@ static esp_err_t kct_guition_prism_create_screen(void)
     for(unsigned int index = 0u; index < KCT_PRISM_CONTROL_COUNT; ++index)
     {
         const uint32_t accent = colours[index][2];
-        lv_obj_t *button = kct_guition_prism_panel(screen,
-            3 + (int)index * KCT_PRISM_CONTROL_SPACING, KCT_PRISM_CONTROL_Y,
-            KCT_PRISM_CONTROL_WIDTH, KCT_PRISM_CONTROL_HEIGHT, colours[index][0],
+        lv_obj_t *button = kct_guition_prism_panel(screen, 3 + (int)index * KCT_PRISM_CONTROL_SPACING,
+            KCT_PRISM_CONTROL_Y, KCT_PRISM_CONTROL_WIDTH, KCT_PRISM_CONTROL_HEIGHT, colours[index][0],
             colours[index][1], accent, 7, true);
         if(button == NULL || kct_guition_prism_arrow(button, index, accent) == NULL)
         {
             return ESP_ERR_NO_MEM;
         }
-        lv_obj_t *caption = kct_guition_prism_label(button, 0, 0, captions[index],
-            &lv_font_montserrat_12, ink);
+        lv_obj_t *caption = kct_guition_prism_label(button, 0, 0, captions[index], &lv_font_montserrat_12, ink);
         if(caption == NULL)
         {
             return ESP_ERR_NO_MEM;
@@ -643,9 +631,10 @@ void app_main(void)
         session_attempted = true;
         result = kct_device_session_initialize_from_build_profile(&session, false);
     }
-    if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
-        KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 || session.touch_display.detected_touch_i2c_address != 0x5du ||
-        session.touch_display.touch_i2c_device_handle == NULL))
+    if(result == ESP_OK &&
+        (session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
+            session.touch_display.detected_touch_i2c_address != 0x5du ||
+            session.touch_display.touch_i2c_device_handle == NULL))
     {
         result = ESP_ERR_INVALID_STATE;
     }
@@ -663,8 +652,8 @@ void app_main(void)
         // is a multiple of 64 bytes. LVGL borrows rather than owns them.
         background_pixels = heap_caps_aligned_alloc(64u, KCT_PRISM_BACKGROUND_PIXELS * sizeof(uint16_t),
             MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-        board_pixels = heap_caps_aligned_alloc(64u, KCT_PRISM_ART_PIXELS * sizeof(uint16_t),
-            MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+        board_pixels =
+            heap_caps_aligned_alloc(64u, KCT_PRISM_ART_PIXELS * sizeof(uint16_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
         preview_pixels = heap_caps_aligned_alloc(64u, KCT_PRISM_PREVIEW_PIXELS * sizeof(uint16_t),
             MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
         if(background_pixels == NULL || board_pixels == NULL || preview_pixels == NULL)

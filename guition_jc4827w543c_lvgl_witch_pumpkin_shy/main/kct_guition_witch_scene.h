@@ -1,7 +1,7 @@
 ///
 /// @file kct_guition_witch_scene.h
 ///
-/// @brief Hardware-independent witch pumpkin blast game model.
+/// @brief Hardware-independent Witch Pumpkin Shy game model.
 ///
 /// Developer: Philip Wyett <development.group@kathenas.org>, All rights reserved.
 ///
@@ -85,16 +85,15 @@ typedef struct
     bool aim_drag;
 } kct_guition_witch_scene;
 
-void kct_guition_witch_scene_initialize(kct_guition_witch_scene *scene,
-    uint64_t now_microseconds);
+void kct_guition_witch_scene_initialize(kct_guition_witch_scene *scene, uint64_t now_microseconds);
 
-void kct_guition_witch_scene_touch(kct_guition_witch_scene *scene,
-    bool pressed, uint16_t x_position, uint16_t y_position, uint64_t now_microseconds);
+void kct_guition_witch_scene_touch(kct_guition_witch_scene *scene, bool pressed, uint16_t x_position,
+    uint16_t y_position, uint64_t now_microseconds);
 
-bool kct_guition_witch_scene_advance(kct_guition_witch_scene *scene,
-    uint64_t now_microseconds);
+bool kct_guition_witch_scene_advance(kct_guition_witch_scene *scene, uint64_t now_microseconds);
 
 int kct_guition_witch_explosion_frame(const kct_guition_witch_scene *scene);
+
 bool kct_guition_witch_charge_rising(const kct_guition_witch_scene *scene);
 
 // End of file.

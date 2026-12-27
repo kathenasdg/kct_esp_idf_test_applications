@@ -19,5 +19,6 @@ enum
     KCT_SLALOM_AUDIO_MAX_FRAMES = KCT_SLALOM_AUDIO_RATE * 7 / 10
 };
 
-size_t kct_guition_slalom_sound_render(kct_guition_slalom_sound sound,
-    int16_t *pcm, size_t capacity_frames);
+size_t kct_guition_slalom_sound_render(kct_guition_slalom_sound sound, int16_t *pcm, size_t capacity_frames);
+
+// End of file.

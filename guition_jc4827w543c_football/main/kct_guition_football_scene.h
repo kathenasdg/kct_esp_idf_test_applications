@@ -61,23 +61,20 @@ typedef struct
     bool touch_pressed;
 } kct_guition_football_scene;
 
-void kct_guition_football_scene_initialize(kct_guition_football_scene *scene,
-    uint64_t now_microseconds);
+void kct_guition_football_scene_initialize(kct_guition_football_scene *scene, uint64_t now_microseconds);
 
 bool kct_guition_football_scene_add(kct_guition_football_scene *scene);
 
 bool kct_guition_football_scene_remove(kct_guition_football_scene *scene);
 
-void kct_guition_football_scene_touch(kct_guition_football_scene *scene,
-    bool pressed, uint16_t x_position, uint16_t y_position);
+void kct_guition_football_scene_touch(kct_guition_football_scene *scene, bool pressed, uint16_t x_position,
+    uint16_t y_position);
 
-bool kct_guition_football_scene_advance(kct_guition_football_scene *scene,
-    uint64_t elapsed_microseconds);
+bool kct_guition_football_scene_advance(kct_guition_football_scene *scene, uint64_t elapsed_microseconds);
 
 void kct_guition_football_scene_frame_completed(kct_guition_football_scene *scene);
 
-bool kct_guition_football_scene_update_fps(kct_guition_football_scene *scene,
-    uint64_t now_microseconds);
+bool kct_guition_football_scene_update_fps(kct_guition_football_scene *scene, uint64_t now_microseconds);
 
 bool kct_guition_football_scene_next_dirty(const kct_guition_football_scene *scene,
     kct_guition_football_rectangle *rectangle);

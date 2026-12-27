@@ -14,7 +14,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-enum {
+enum
+{
     KCT_PENALTY_WIDTH = 480,
     KCT_PENALTY_HEIGHT = 272,
     KCT_PENALTY_TILE_WIDTH = 32,
@@ -30,7 +31,8 @@ enum {
     KCT_PENALTY_AIM_RADIUS = 52
 };
 
-typedef enum {
+typedef enum
+{
     KCT_PENALTY_READY,
     KCT_PENALTY_CHARGING,
     KCT_PENALTY_FLIGHT,
@@ -38,7 +40,8 @@ typedef enum {
     KCT_PENALTY_FINISHED
 } kct_guition_penalty_phase;
 
-typedef enum {
+typedef enum
+{
     KCT_PENALTY_PENDING,
     KCT_PENALTY_GOAL,
     KCT_PENALTY_SAVED,
@@ -47,7 +50,8 @@ typedef enum {
 } kct_guition_penalty_outcome;
 
 /// @brief Half-open rectangle; the right and bottom edges are exclusive.
-typedef struct {
+typedef struct
+{
     int x_start;
     int y_start;
     int x_end;
@@ -55,7 +59,8 @@ typedef struct {
 } kct_guition_penalty_rectangle;
 
 /// @brief All match state is caller-owned; no heap allocation is needed.
-typedef struct {
+typedef struct
+{
     bool dirty_tiles[KCT_PENALTY_TILE_ROWS][KCT_PENALTY_TILE_COLUMNS];
     kct_guition_penalty_phase phase;
     kct_guition_penalty_outcome outcome;
@@ -83,21 +88,24 @@ typedef struct {
     bool aim_drag;
 } kct_guition_penalty_scene;
 
-void kct_guition_penalty_scene_initialize(kct_guition_penalty_scene *scene,
-    uint64_t now_microseconds);
-void kct_guition_penalty_scene_touch(kct_guition_penalty_scene *scene,
-    bool pressed, uint16_t x_position, uint16_t y_position, uint64_t now_microseconds);
-bool kct_guition_penalty_scene_advance(kct_guition_penalty_scene *scene,
-    uint64_t now_microseconds);
+void kct_guition_penalty_scene_initialize(kct_guition_penalty_scene *scene, uint64_t now_microseconds);
+
+void kct_guition_penalty_scene_touch(kct_guition_penalty_scene *scene, bool pressed, uint16_t x_position,
+    uint16_t y_position, uint64_t now_microseconds);
+
+bool kct_guition_penalty_scene_advance(kct_guition_penalty_scene *scene, uint64_t now_microseconds);
+
 void kct_guition_penalty_scene_frame_completed(kct_guition_penalty_scene *scene);
-bool kct_guition_penalty_scene_update_fps(kct_guition_penalty_scene *scene,
-    uint64_t now_microseconds);
+
+bool kct_guition_penalty_scene_update_fps(kct_guition_penalty_scene *scene, uint64_t now_microseconds);
+
 bool kct_guition_penalty_scene_next_dirty(const kct_guition_penalty_scene *scene,
     kct_guition_penalty_rectangle *rectangle);
+
 void kct_guition_penalty_scene_clear_dirty(kct_guition_penalty_scene *scene,
     const kct_guition_penalty_rectangle *rectangle);
+
 bool kct_guition_penalty_scene_render(const kct_guition_penalty_scene *scene,
-    const kct_guition_penalty_rectangle *rectangle, uint16_t *pixels,
-    size_t pixel_capacity);
+    const kct_guition_penalty_rectangle *rectangle, uint16_t *pixels, size_t pixel_capacity);
 
 // End of file.

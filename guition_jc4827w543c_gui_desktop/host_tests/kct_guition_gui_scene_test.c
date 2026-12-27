@@ -34,10 +34,9 @@ static void kct_guition_gui_check_render(kct_guition_gui_scene *scene)
     unsigned int rectangles = 0u;
     while(kct_guition_gui_scene_next_dirty(scene, &rectangle))
     {
-        kct_unit_test_check(++rectangles <= KCT_GUI_TILE_ROWS * KCT_GUI_TILE_COLUMNS,
-            "dirty queue terminates");
-        kct_unit_test_check(kct_guition_gui_scene_render(scene, &rectangle, tile_pixels,
-            KCT_GUI_BUFFER_PIXELS), "render tile");
+        kct_unit_test_check(++rectangles <= KCT_GUI_TILE_ROWS * KCT_GUI_TILE_COLUMNS, "dirty queue terminates");
+        kct_unit_test_check(kct_guition_gui_scene_render(scene, &rectangle, tile_pixels, KCT_GUI_BUFFER_PIXELS),
+            "render tile");
         const size_t width = (size_t)(rectangle.x_end - rectangle.x_start);
 
         for(int y = rectangle.y_start; y < rectangle.y_end; y++)
@@ -50,13 +49,14 @@ static void kct_guition_gui_check_render(kct_guition_gui_scene *scene)
 
     const kct_guition_gui_rectangle full = {0, 0, KCT_GUI_WIDTH, KCT_GUI_HEIGHT};
     kct_unit_test_check(kct_guition_gui_scene_render(scene, &full, reference_pixels,
-        sizeof(reference_pixels) / sizeof(reference_pixels[0])), "render reference");
+                            sizeof(reference_pixels) / sizeof(reference_pixels[0])),
+        "render reference");
     for(size_t i = 0u; i < sizeof(reference_pixels) / sizeof(reference_pixels[0]); i++)
     {
         if(incremental_pixels[i] != reference_pixels[i])
         {
-            fprintf(stderr, "Pixel mismatch at (%zu,%zu), page %d\n", i % KCT_GUI_WIDTH,
-                i / KCT_GUI_WIDTH, (int)scene->page);
+            fprintf(stderr, "Pixel mismatch at (%zu,%zu), page %d\n", i % KCT_GUI_WIDTH, i / KCT_GUI_WIDTH,
+                (int)scene->page);
             exit(EXIT_FAILURE);
         }
     }
@@ -121,121 +121,127 @@ static void test_controls(kct_guition_gui_scene *scene)
 
 static void test_lists_charts(kct_guition_gui_scene *scene)
 {
-    tap(scene,306,102);
-    kct_unit_test_check(scene->page==KCT_GUI_LISTS,"open lists");
-    for(unsigned int i=0u;i<10u;i++) tap(scene,445,210);
-    kct_unit_test_check(scene->list_offset==7u,"list maximum");
-    tap(scene,100,215);
-    kct_unit_test_check(scene->selected_row==11u,"select last row");
-    tap(scene,445,100);
-    kct_unit_test_check(scene->list_offset==6u,"scroll up");
-    tap(scene,340,54);
-    kct_unit_test_check(scene->tab==1u,"table tab");
-    tap(scene,120,220);
-    kct_unit_test_check(scene->selected_row==3u,"table row selected");
+    tap(scene, 306, 102);
+    kct_unit_test_check(scene->page == KCT_GUI_LISTS, "open lists");
+    for(unsigned int i = 0u; i < 10u; i++)
+        tap(scene, 445, 210);
+    kct_unit_test_check(scene->list_offset == 7u, "list maximum");
+    tap(scene, 100, 215);
+    kct_unit_test_check(scene->selected_row == 11u, "select last row");
+    tap(scene, 445, 100);
+    kct_unit_test_check(scene->list_offset == 6u, "scroll up");
+    tap(scene, 340, 54);
+    kct_unit_test_check(scene->tab == 1u, "table tab");
+    tap(scene, 120, 220);
+    kct_unit_test_check(scene->selected_row == 3u, "table row selected");
     go_home(scene);
-    tap(scene,306,178);
-    kct_unit_test_check(scene->page==KCT_GUI_CHARTS,"open charts");
-    unsigned int previous=scene->chart_tick;
-    now+=500000u;
-    kct_guition_gui_scene_advance(scene,now);
+    tap(scene, 306, 178);
+    kct_unit_test_check(scene->page == KCT_GUI_CHARTS, "open charts");
+    unsigned int previous = scene->chart_tick;
+    now += 500000u;
+    kct_guition_gui_scene_advance(scene, now);
     kct_guition_gui_check_render(scene);
-    kct_unit_test_check(scene->chart_tick!=previous,"timer animates chart");
-    tap(scene,120,224);
-    previous=scene->chart_tick;
-    now+=1000000u;
-    kct_guition_gui_scene_advance(scene,now);
+    kct_unit_test_check(scene->chart_tick != previous, "timer animates chart");
+    tap(scene, 120, 224);
+    previous = scene->chart_tick;
+    now += 1000000u;
+    kct_guition_gui_scene_advance(scene, now);
     kct_guition_gui_check_render(scene);
-    kct_unit_test_check(scene->chart_paused && scene->chart_tick==previous,"chart pause");
-    tap(scene,340,224);
-    kct_unit_test_check(scene->chart_bars,"chart mode toggles");
-    tap(scene,120,224);
+    kct_unit_test_check(scene->chart_paused && scene->chart_tick == previous, "chart pause");
+    tap(scene, 340, 224);
+    kct_unit_test_check(scene->chart_bars, "chart mode toggles");
+    tap(scene, 120, 224);
     go_home(scene);
 }
 
 /// @brief Type through the same keyboard hit targets used by hardware.
 static void type_text(kct_guition_gui_scene *scene, const char *text)
 {
-    const char *const rows[]={"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"};
-    const int left[]={8,8,30,74};
-    for(size_t i=0u;text[i]!='\0';i++)
+    const char *const rows[] = {"1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"};
+    const int left[] = {8, 8, 30, 74};
+    for(size_t i = 0u; text[i] != '\0'; i++)
     {
-        if(text[i]==' ')
+        if(text[i] == ' ')
         {
-            tap(scene,150,235);
+            tap(scene, 150, 235);
             continue;
         }
 
-        bool found=false;
-        for(unsigned int row=0u;row<4u;row++)
+        bool found = false;
+        for(unsigned int row = 0u; row < 4u; row++)
         {
-            const char *key=strchr(rows[row],text[i]);
-            if(key!=NULL)
+            const char *key = strchr(rows[row], text[i]);
+            if(key != NULL)
             {
-                tap(scene,(uint16_t)(left[row]+(key-rows[row])*46+20),(uint16_t)(126+row*24+10));
-                found=true;
+                tap(scene, (uint16_t)(left[row] + (key - rows[row]) * 46 + 20), (uint16_t)(126 + row * 24 + 10));
+                found = true;
                 break;
             }
         }
-        kct_unit_test_check(found,"key present");
+        kct_unit_test_check(found, "key present");
     }
 }
 
 static void test_terminal(kct_guition_gui_scene *scene)
 {
-    tap(scene,240,216);
-    kct_unit_test_check(scene->page==KCT_GUI_TERMINAL,"open terminal");
-    type_text(scene,"ADD 12 34");
-    tap(scene,280,235);
-    kct_unit_test_check(strcmp(scene->history[scene->history_count-1u],"RESULT 46")==0,"terminal arithmetic");
-    type_text(scene,"ECHO TESTX");
-    tap(scene,40,235);
-    tap(scene,280,235);
-    kct_unit_test_check(strcmp(scene->history[scene->history_count-1u],"TEST")==0,"echo and backspace");
-    tap(scene,380,235);
-    kct_unit_test_check(strstr(scene->history[scene->history_count-1u],"ADD")!=NULL,"help shortcut");
-    type_text(scene,"UPTIME");tap(scene,280,235);
-    kct_unit_test_check(strncmp(scene->history[scene->history_count-1u],"UPTIME ",7u)==0,"uptime command");
-    type_text(scene,"FPS");tap(scene,280,235);
-    kct_unit_test_check(strncmp(scene->history[scene->history_count-1u],"RENDERED FPS",12u)==0,"fps command");
-    tap(scene,460,50);
-    kct_unit_test_check(scene->history_scroll>0u,"history scroll");
-    tap(scene,460,85);
-    kct_unit_test_check(scene->history_scroll==0u,"history scroll down");
-    type_text(scene,"BOGUS");tap(scene,280,235);
-    kct_unit_test_check(strncmp(scene->history[scene->history_count-1u],"UNKNOWN",7u)==0,"unknown rejected");
-    for(unsigned int i=0u;i<10u;i++) tap(scene,380,235);
-    kct_unit_test_check(scene->history_count==KCT_GUI_HISTORY_LINES,"history bounded");
-    tap(scene,450,235);
-    kct_unit_test_check(scene->history_count==0u,"clear history");
-    type_text(scene,"HOME");tap(scene,280,235);
-    kct_unit_test_check(scene->page==KCT_GUI_DESKTOP,"terminal home command");
+    tap(scene, 240, 216);
+    kct_unit_test_check(scene->page == KCT_GUI_TERMINAL, "open terminal");
+    type_text(scene, "ADD 12 34");
+    tap(scene, 280, 235);
+    kct_unit_test_check(strcmp(scene->history[scene->history_count - 1u], "RESULT 46") == 0, "terminal arithmetic");
+    type_text(scene, "ECHO TESTX");
+    tap(scene, 40, 235);
+    tap(scene, 280, 235);
+    kct_unit_test_check(strcmp(scene->history[scene->history_count - 1u], "TEST") == 0, "echo and backspace");
+    tap(scene, 380, 235);
+    kct_unit_test_check(strstr(scene->history[scene->history_count - 1u], "ADD") != NULL, "help shortcut");
+    type_text(scene, "UPTIME");
+    tap(scene, 280, 235);
+    kct_unit_test_check(strncmp(scene->history[scene->history_count - 1u], "UPTIME ", 7u) == 0, "uptime command");
+    type_text(scene, "FPS");
+    tap(scene, 280, 235);
+    kct_unit_test_check(strncmp(scene->history[scene->history_count - 1u], "RENDERED FPS", 12u) == 0, "fps command");
+    tap(scene, 460, 50);
+    kct_unit_test_check(scene->history_scroll > 0u, "history scroll");
+    tap(scene, 460, 85);
+    kct_unit_test_check(scene->history_scroll == 0u, "history scroll down");
+    type_text(scene, "BOGUS");
+    tap(scene, 280, 235);
+    kct_unit_test_check(strncmp(scene->history[scene->history_count - 1u], "UNKNOWN", 7u) == 0, "unknown rejected");
+    for(unsigned int i = 0u; i < 10u; i++)
+        tap(scene, 380, 235);
+    kct_unit_test_check(scene->history_count == KCT_GUI_HISTORY_LINES, "history bounded");
+    tap(scene, 450, 235);
+    kct_unit_test_check(scene->history_count == 0u, "clear history");
+    type_text(scene, "HOME");
+    tap(scene, 280, 235);
+    kct_unit_test_check(scene->page == KCT_GUI_DESKTOP, "terminal home command");
 }
 
 static void test_canvas_system(kct_guition_gui_scene *scene)
 {
-    tap(scene,174,178);
-    kct_unit_test_check(scene->page==KCT_GUI_CANVAS,"open canvas");
-    tap(scene,140,229);
-    now+=20000u;
-    kct_guition_gui_scene_touch(scene,true,16,48,now);
+    tap(scene, 174, 178);
+    kct_unit_test_check(scene->page == KCT_GUI_CANVAS, "open canvas");
+    tap(scene, 140, 229);
+    now += 20000u;
+    kct_guition_gui_scene_touch(scene, true, 16, 48, now);
     kct_guition_gui_check_render(scene);
-    now+=20000u;
-    kct_guition_gui_scene_touch(scene,true,88,48,now);
+    now += 20000u;
+    kct_guition_gui_scene_touch(scene, true, 88, 48, now);
     kct_guition_gui_check_render(scene);
-    for(unsigned int i=0u;i<10u;i++) kct_unit_test_check(scene->canvas[0][i]==2u,
-        "continuous drawing");
-    now+=20000u;
-    kct_guition_gui_scene_touch(scene,false,88,48,now);
-    tap(scene,380,230);
-    kct_unit_test_check(scene->canvas[0][0]==0u && scene->canvas[0][9]==0u,"clear canvas");
+    for(unsigned int i = 0u; i < 10u; i++)
+        kct_unit_test_check(scene->canvas[0][i] == 2u, "continuous drawing");
+    now += 20000u;
+    kct_guition_gui_scene_touch(scene, false, 88, 48, now);
+    tap(scene, 380, 230);
+    kct_unit_test_check(scene->canvas[0][0] == 0u && scene->canvas[0][9] == 0u, "clear canvas");
     go_home(scene);
-    tap(scene,174,102);
-    kct_unit_test_check(scene->page==KCT_GUI_SYSTEM,"open system");
-    tap(scene,240,217);
-    kct_unit_test_check(scene->touches==0u,"reset touch count");
-    now+=1234567u;
-    kct_guition_gui_scene_advance(scene,now);
+    tap(scene, 174, 102);
+    kct_unit_test_check(scene->page == KCT_GUI_SYSTEM, "open system");
+    tap(scene, 240, 217);
+    kct_unit_test_check(scene->touches == 0u, "reset touch count");
+    now += 1234567u;
+    kct_guition_gui_scene_advance(scene, now);
     kct_guition_gui_check_render(scene);
     go_home(scene);
 }
@@ -243,27 +249,28 @@ static void test_canvas_system(kct_guition_gui_scene *scene)
 int main(void)
 {
     kct_guition_gui_scene scene;
-    kct_guition_gui_scene_initialize(&scene,now);
+    kct_guition_gui_scene_initialize(&scene, now);
     kct_guition_gui_check_render(&scene);
     test_controls(&scene);
     test_lists_charts(&scene);
     test_terminal(&scene);
     test_canvas_system(&scene);
 
-    for(unsigned int i=0u;i<40u;i++)
+    for(unsigned int i = 0u; i < 40u; i++)
     {
-        now+=50000u;
-        kct_guition_gui_scene_advance(&scene,now);
+        now += 50000u;
+        kct_guition_gui_scene_advance(&scene, now);
         kct_guition_gui_check_render(&scene);
     }
 
-    scene.fps_start_microseconds=now;
-    for(unsigned int i=0u;i<60u;i++) kct_guition_gui_scene_frame_completed(&scene);
-    kct_unit_test_check(kct_guition_gui_scene_update_fps(&scene,now+1000000u) && scene.frames_per_second==60u,
+    scene.fps_start_microseconds = now;
+    for(unsigned int i = 0u; i < 60u; i++)
+        kct_guition_gui_scene_frame_completed(&scene);
+    kct_unit_test_check(kct_guition_gui_scene_update_fps(&scene, now + 1000000u) && scene.frames_per_second == 60u,
         "FPS calculation");
     kct_guition_gui_check_render(&scene);
-    const kct_guition_gui_rectangle invalid={-1,0,4,4};
-    kct_unit_test_check(!kct_guition_gui_scene_render(&scene,&invalid,tile_pixels,KCT_GUI_BUFFER_PIXELS),
+    const kct_guition_gui_rectangle invalid = {-1, 0, 4, 4};
+    kct_unit_test_check(!kct_guition_gui_scene_render(&scene, &invalid, tile_pixels, KCT_GUI_BUFFER_PIXELS),
         "reject out of bounds rectangle");
     printf("PASS: desktop, controls, lists, charts, terminal, canvas, system, render and FPS.\n");
 

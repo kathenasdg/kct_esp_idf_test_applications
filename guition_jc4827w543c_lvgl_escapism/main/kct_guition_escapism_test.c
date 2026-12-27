@@ -99,8 +99,8 @@ static esp_err_t kct_guition_escapism_validate_profile(void)
     const char *expected = "guition_jc4827w543c";
     const kct_device_configuration_identity display = kct_device_configuration_get_display_identity();
     const kct_device_configuration_identity mcu = kct_device_configuration_get_mcu_board_identity();
-    if(display.device_id == NULL || mcu.device_id == NULL ||
-        strcmp(display.device_id, expected) != 0 || strcmp(mcu.device_id, expected) != 0)
+    if(display.device_id == NULL || mcu.device_id == NULL || strcmp(display.device_id, expected) != 0 ||
+        strcmp(mcu.device_id, expected) != 0)
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -112,8 +112,7 @@ static esp_err_t kct_guition_escapism_validate_profile(void)
         return error;
     }
     if(panel.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
-        panel.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        panel.panel_width_pixels != KCT_ESCAPISM_SCREEN_WIDTH ||
+        panel.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI || panel.panel_width_pixels != KCT_ESCAPISM_SCREEN_WIDTH ||
         panel.panel_height_pixels != KCT_ESCAPISM_SCREEN_HEIGHT ||
         panel.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
     {
@@ -131,9 +130,11 @@ static esp_err_t kct_guition_escapism_validate_profile(void)
     {
         return error;
     }
-    return touch.controller == KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 &&
-        touch.i2c_address == 0x5du && touch.screen_width_pixels == KCT_ESCAPISM_SCREEN_WIDTH &&
-        touch.screen_height_pixels == KCT_ESCAPISM_SCREEN_HEIGHT ? ESP_OK : ESP_ERR_INVALID_STATE;
+    return touch.controller == KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 && touch.i2c_address == 0x5du &&
+            touch.screen_width_pixels == KCT_ESCAPISM_SCREEN_WIDTH &&
+            touch.screen_height_pixels == KCT_ESCAPISM_SCREEN_HEIGHT ?
+        ESP_OK :
+        ESP_ERR_INVALID_STATE;
 }
 
 /// @brief Preserve valid reports, and suppress interrupted contacts after I2C errors.
@@ -143,8 +144,8 @@ static void kct_guition_escapism_read_touch(lv_indev_t *input, lv_indev_data_t *
     kct_touch_controllers_point point = {0};
     size_t count = 0u;
     bool fresh = false;
-    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(
-        &session.touch_display.touch_device, &point, 1u, &count, &fresh, 20);
+    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(&session.touch_display.touch_device, &point,
+        1u, &count, &fresh, 20);
     if(error != ESP_OK)
     {
         if(!suppress_contact)
@@ -181,8 +182,8 @@ static void kct_guition_escapism_gradient(lv_obj_t *object, uint32_t top, uint32
     lv_obj_set_style_bg_grad_dir(object, LV_GRAD_DIR_VER, 0);
 }
 
-static lv_obj_t *kct_guition_escapism_panel(lv_obj_t *parent, int x, int y, int width, int height,
-    uint32_t top, uint32_t bottom, uint32_t border, int radius, bool clickable)
+static lv_obj_t *kct_guition_escapism_panel(lv_obj_t *parent, int x, int y, int width, int height, uint32_t top,
+    uint32_t bottom, uint32_t border, int radius, bool clickable)
 {
     lv_obj_t *object = clickable ? lv_button_create(parent) : lv_obj_create(parent);
     if(object == NULL)
@@ -208,8 +209,8 @@ static lv_obj_t *kct_guition_escapism_panel(lv_obj_t *parent, int x, int y, int 
     return object;
 }
 
-static lv_obj_t *kct_guition_escapism_label(lv_obj_t *parent, int x, int y, const char *text,
-    const lv_font_t *font, uint32_t colour)
+static lv_obj_t *kct_guition_escapism_label(lv_obj_t *parent, int x, int y, const char *text, const lv_font_t *font,
+    uint32_t colour)
 {
     lv_obj_t *label = lv_label_create(parent);
     if(label != NULL)
@@ -251,8 +252,9 @@ static void kct_guition_escapism_brick_style(lv_obj_t *object, uint32_t colour, 
 {
     const uint32_t top = kct_guition_escapism_mix(colour, 0xffffffu, health == 1u ? 105u : 150u);
     const uint32_t bottom = kct_guition_escapism_mix(colour, 0x211b37u, health == 1u ? 75u : 130u);
-    const uint32_t rim = health == 3u ? 0xffffffu : health == 2u ?
-        0xffdf9cu : kct_guition_escapism_mix(colour, 0xffffffu, 120u);
+    const uint32_t rim = health == 3u ? 0xffffffu :
+        health == 2u                  ? 0xffdf9cu :
+                                        kct_guition_escapism_mix(colour, 0xffffffu, 120u);
     kct_guition_escapism_gradient(object, top, bottom);
     lv_obj_set_style_border_color(object, lv_color_hex(rim), 0);
     lv_obj_set_style_border_width(object, health >= 2u ? 2 : 1, 0);
@@ -357,8 +359,8 @@ static void kct_guition_escapism_refresh_bricks(void)
             kct_guition_escapism_visible(object, health != 0u);
             if(health != 0u)
             {
-                kct_guition_escapism_brick_style(object,
-                    kct_guition_escapism_brick_colour(game.sector, row, column), health);
+                kct_guition_escapism_brick_style(object, kct_guition_escapism_brick_colour(game.sector, row, column),
+                    health);
             }
         }
     }
@@ -403,8 +405,8 @@ static void kct_guition_escapism_refresh_motion(void)
 
     last_ball = (lv_point_t){centre_x, centre_y};
     lv_obj_set_pos(paddle, paddle_x - KCT_ESCAPISM_PADDLE_WIDTH / 2, KCT_ESCAPISM_PADDLE_Y);
-    const bool show_ball = game.phase == KCT_ESCAPISM_PLAYING || game.phase == KCT_ESCAPISM_SERVE ||
-        game.phase == KCT_ESCAPISM_PAUSED;
+    const bool show_ball =
+        game.phase == KCT_ESCAPISM_PLAYING || game.phase == KCT_ESCAPISM_SERVE || game.phase == KCT_ESCAPISM_PAUSED;
     kct_guition_escapism_visible(ball, show_ball);
     kct_guition_escapism_visible(halo, show_ball);
     if(show_ball)
@@ -414,8 +416,7 @@ static void kct_guition_escapism_refresh_motion(void)
     }
 
     // The thumb reflects the actual paddle, not just the requested target.
-    lv_obj_set_pos(steering_thumb, KCT_ESCAPISM_FIELD_X - KCT_ESCAPISM_STEER_X +
-        paddle_x - 20, 23);
+    lv_obj_set_pos(steering_thumb, KCT_ESCAPISM_FIELD_X - KCT_ESCAPISM_STEER_X + paddle_x - 20, 23);
 }
 
 static void kct_guition_escapism_refresh(void)
@@ -529,10 +530,8 @@ static bool kct_guition_escapism_header(lv_obj_t *screen)
     best_label = kct_guition_escapism_label(screen, 212, 14, "0", &lv_font_montserrat_14, ink);
     sector_label = kct_guition_escapism_label(screen, 290, 14, "1 / 4", &lv_font_montserrat_14, gold);
     lives_label = kct_guition_escapism_label(screen, 353, 14, "3", &lv_font_montserrat_14, rose);
-    lv_obj_t *mode = kct_guition_escapism_panel(screen, 405, 3, 69, 26, 0x3a596du, 0x203144u,
-        0x82cccfu, 6, true);
-    if(score_label == NULL || best_label == NULL || sector_label == NULL || lives_label == NULL ||
-        mode == NULL)
+    lv_obj_t *mode = kct_guition_escapism_panel(screen, 405, 3, 69, 26, 0x3a596du, 0x203144u, 0x82cccfu, 6, true);
+    if(score_label == NULL || best_label == NULL || sector_label == NULL || lives_label == NULL || mode == NULL)
     {
         return false;
     }
@@ -547,8 +546,8 @@ static bool kct_guition_escapism_header(lv_obj_t *screen)
 
 static bool kct_guition_escapism_create_field(lv_obj_t *screen)
 {
-    field = kct_guition_escapism_panel(screen, KCT_ESCAPISM_FIELD_X, KCT_ESCAPISM_FIELD_Y,
-        KCT_ESCAPISM_WIDTH, KCT_ESCAPISM_HEIGHT, 0x121a2du, 0x121a2du, 0, 0, false);
+    field = kct_guition_escapism_panel(screen, KCT_ESCAPISM_FIELD_X, KCT_ESCAPISM_FIELD_Y, KCT_ESCAPISM_WIDTH,
+        KCT_ESCAPISM_HEIGHT, 0x121a2du, 0x121a2du, 0, 0, false);
     if(field == NULL)
     {
         return false;
@@ -558,8 +557,7 @@ static bool kct_guition_escapism_create_field(lv_obj_t *screen)
     {
         return false;
     }
-    lv_canvas_set_buffer(canvas, background_pixels, KCT_ESCAPISM_WIDTH, KCT_ESCAPISM_HEIGHT,
-        LV_COLOR_FORMAT_RGB565);
+    lv_canvas_set_buffer(canvas, background_pixels, KCT_ESCAPISM_WIDTH, KCT_ESCAPISM_HEIGHT, LV_COLOR_FORMAT_RGB565);
     lv_obj_set_pos(canvas, 0, 0);
     lv_obj_set_scrollable(canvas, false);
     lv_obj_set_clickable(canvas, false);
@@ -576,8 +574,8 @@ static bool kct_guition_escapism_create_field(lv_obj_t *screen)
         for(unsigned int column = 0u; column < KCT_ESCAPISM_COLUMNS; ++column)
         {
             const kct_guition_escapism_rectangle rect = kct_guition_escapism_brick_rectangle(row, column);
-            bricks[row][column] = kct_guition_escapism_panel(field, rect.x, rect.y, rect.width, rect.height,
-                0x486078u, 0x30364du, 0x6d859bu, 3, false);
+            bricks[row][column] = kct_guition_escapism_panel(field, rect.x, rect.y, rect.width, rect.height, 0x486078u,
+                0x30364du, 0x6d859bu, 3, false);
             if(bricks[row][column] == NULL)
             {
                 return false;
@@ -590,8 +588,7 @@ static bool kct_guition_escapism_create_field(lv_obj_t *screen)
     for(unsigned int index = 0u; index < KCT_ESCAPISM_TRAIL_COUNT; ++index)
     {
         const int size = 7 - (int)index;
-        trail[index] = kct_guition_escapism_panel(field, 0, 0, size, size,
-            0xb1f8ffu, 0x8f8effu, 0, size, false);
+        trail[index] = kct_guition_escapism_panel(field, 0, 0, size, size, 0xb1f8ffu, 0x8f8effu, 0, size, false);
         if(trail[index] == NULL)
         {
             return false;
@@ -600,26 +597,24 @@ static bool kct_guition_escapism_create_field(lv_obj_t *screen)
         kct_guition_escapism_visible(trail[index], false);
     }
     halo = kct_guition_escapism_panel(field, 0, 0, 14, 14, 0x8df5ffu, 0x8672ffu, 0, 7, false);
-    ball = kct_guition_escapism_panel(field, 0, 0, 2 * KCT_ESCAPISM_BALL_RADIUS,
-        2 * KCT_ESCAPISM_BALL_RADIUS, 0xffffffu, 0x63e7ffu, 0xc3fafdu, 6, false);
-    paddle = kct_guition_escapism_panel(field, 0, KCT_ESCAPISM_PADDLE_Y,
-        KCT_ESCAPISM_PADDLE_WIDTH, KCT_ESCAPISM_PADDLE_HEIGHT, 0xa5fff1u, 0x658adc,
-        0xc1ffefu, 4, false);
+    ball = kct_guition_escapism_panel(field, 0, 0, 2 * KCT_ESCAPISM_BALL_RADIUS, 2 * KCT_ESCAPISM_BALL_RADIUS,
+        0xffffffu, 0x63e7ffu, 0xc3fafdu, 6, false);
+    paddle = kct_guition_escapism_panel(field, 0, KCT_ESCAPISM_PADDLE_Y, KCT_ESCAPISM_PADDLE_WIDTH,
+        KCT_ESCAPISM_PADDLE_HEIGHT, 0xa5fff1u, 0x658adc, 0xc1ffefu, 4, false);
     if(halo == NULL || ball == NULL || paddle == NULL)
     {
         return false;
     }
     lv_obj_set_style_bg_opa(halo, (lv_opa_t)55u, 0);
-    if(kct_guition_escapism_panel(paddle, 8, 1, KCT_ESCAPISM_PADDLE_WIDTH - 18,
-        1, 0xffffffu, 0xffffffu, 0, 1, false) == NULL)
+    if(kct_guition_escapism_panel(paddle, 8, 1, KCT_ESCAPISM_PADDLE_WIDTH - 18, 1, 0xffffffu, 0xffffffu, 0, 1, false) ==
+        NULL)
     {
         return false;
     }
 
     for(unsigned int index = 0u; index < KCT_ESCAPISM_SPARK_COUNT; ++index)
     {
-        lv_obj_t *object = kct_guition_escapism_panel(field, 0, 0, 3, 3,
-            0xffffffu, 0xffffffu, 0, 1, false);
+        lv_obj_t *object = kct_guition_escapism_panel(field, 0, 0, 3, 3, 0xffffffu, 0xffffffu, 0, 1, false);
         if(object == NULL)
         {
             return false;
@@ -628,29 +623,25 @@ static bool kct_guition_escapism_create_field(lv_obj_t *screen)
         kct_guition_escapism_visible(object, false);
     }
 
-    overlay = kct_guition_escapism_panel(field, 117, 113, 214, 51, 0x293a58u, 0x1a2038u,
-        0x768eaeu, 8, false);
+    overlay = kct_guition_escapism_panel(field, 117, 113, 214, 51, 0x293a58u, 0x1a2038u, 0x768eaeu, 8, false);
     if(overlay == NULL)
     {
         return false;
     }
     overlay_title = kct_guition_escapism_label(overlay, 0, 0, "READY", &lv_font_montserrat_20, ink);
-    overlay_hint = kct_guition_escapism_label(overlay, 0, 0, "DRAG BELOW, THEN LAUNCH",
-        &lv_font_montserrat_12, aqua);
+    overlay_hint = kct_guition_escapism_label(overlay, 0, 0, "DRAG BELOW, THEN LAUNCH", &lv_font_montserrat_12, aqua);
     return overlay_title != NULL && overlay_hint != NULL;
 }
 
 static bool kct_guition_escapism_create_steer(lv_obj_t *screen)
 {
     lv_obj_t *pad = kct_guition_escapism_panel(screen, KCT_ESCAPISM_STEER_X, KCT_ESCAPISM_STEER_Y,
-        KCT_ESCAPISM_STEER_WIDTH, KCT_ESCAPISM_STEER_HEIGHT, 0x28374fu, 0x151a31u,
-        0x516783u, 8, true);
+        KCT_ESCAPISM_STEER_WIDTH, KCT_ESCAPISM_STEER_HEIGHT, 0x28374fu, 0x151a31u, 0x516783u, 8, true);
     if(pad == NULL)
     {
         return false;
     }
-    lv_obj_t *caption = kct_guition_escapism_label(pad, 0, 0, "DRAG TO STEER",
-        &lv_font_montserrat_12, ink);
+    lv_obj_t *caption = kct_guition_escapism_label(pad, 0, 0, "DRAG TO STEER", &lv_font_montserrat_12, ink);
     if(caption == NULL)
     {
         return false;
@@ -662,8 +653,7 @@ static bool kct_guition_escapism_create_steer(lv_obj_t *screen)
     {
         return false;
     }
-    steering_thumb = kct_guition_escapism_panel(pad, 0, 23, 40, 11, 0x96ffecu, 0x5fb7d7u,
-        0xc4fff8u, 6, false);
+    steering_thumb = kct_guition_escapism_panel(pad, 0, 23, 40, 11, 0x96ffecu, 0x5fb7d7u, 0xc4fff8u, 6, false);
     if(steering_thumb == NULL)
     {
         return false;
@@ -743,9 +733,10 @@ void app_main(void)
         session_attempted = true;
         result = kct_device_session_initialize_from_build_profile(&session, false);
     }
-    if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
-        KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 || session.touch_display.detected_touch_i2c_address != 0x5du ||
-        session.touch_display.touch_i2c_device_handle == NULL))
+    if(result == ESP_OK &&
+        (session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
+            session.touch_display.detected_touch_i2c_address != 0x5du ||
+            session.touch_display.touch_i2c_device_handle == NULL))
     {
         result = ESP_ERR_INVALID_STATE;
     }

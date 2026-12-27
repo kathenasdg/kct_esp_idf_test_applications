@@ -67,8 +67,7 @@ static void kct_guition_wireless_publish(kct_guition_wireless_observation *obser
     }
 }
 
-static void kct_guition_wireless_receive(const esp_now_recv_info_t *info,
-    const uint8_t *data, int length)
+static void kct_guition_wireless_receive(const esp_now_recv_info_t *info, const uint8_t *data, int length)
 {
     (void)data;
     (void)length;
@@ -177,8 +176,8 @@ static void kct_guition_wireless_worker(void *argument)
         {
             kct_guition_wireless_scan();
             for(unsigned int channel = country.schan;
-                channel < (unsigned int)country.schan + country.nchan && channel <= 14u &&
-                !atomic_load(&stopping); channel++)
+                channel < (unsigned int)country.schan + country.nchan && channel <= 14u && !atomic_load(&stopping);
+                channel++)
             {
                 if(atomic_load(&espnow_ready))
                 {

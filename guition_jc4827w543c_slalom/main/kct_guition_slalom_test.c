@@ -72,6 +72,7 @@ static void stop_tasks(const char *operation, esp_err_t result)
     fprintf(stderr, "%s failed: %s\n", operation, esp_err_to_name(result));
     xEventGroupSetBits(task_events, STOP_REQUEST);
 }
+
 static uint16_t *render_pixels;
 static kct_audio_devices audio = {0};
 static int16_t *sound_pcm;
@@ -103,9 +104,10 @@ static void kct_guition_slalom_audio_start(void)
         return;
     }
     esp_err_t result = kct_audio_devices_initialize_from_build_profile(&audio);
-    if(result == ESP_OK && (!audio.configuration.output_enabled || audio.configuration.input_enabled ||
-        audio.configuration.sample_rate_hertz != KCT_SLALOM_AUDIO_RATE ||
-        audio.configuration.bits_per_sample != 16u || audio.configuration.channels != KCT_SLALOM_AUDIO_CHANNELS))
+    if(result == ESP_OK &&
+        (!audio.configuration.output_enabled || audio.configuration.input_enabled ||
+            audio.configuration.sample_rate_hertz != KCT_SLALOM_AUDIO_RATE ||
+            audio.configuration.bits_per_sample != 16u || audio.configuration.channels != KCT_SLALOM_AUDIO_CHANNELS))
     {
         result = ESP_ERR_NOT_SUPPORTED;
     }
@@ -155,8 +157,8 @@ static void kct_guition_slalom_play_sound(void)
     }
     size_t written = 0;
     const size_t remaining = sound_bytes - sound_offset;
-    const esp_err_t result = kct_audio_devices_write(&audio,
-        (const uint8_t *)sound_pcm + sound_offset, remaining, &written, 0);
+    const esp_err_t result =
+        kct_audio_devices_write(&audio, (const uint8_t *)sound_pcm + sound_offset, remaining, &written, 0);
     if((result != ESP_OK && result != ESP_ERR_TIMEOUT) || written > remaining ||
         written % (KCT_SLALOM_AUDIO_CHANNELS * sizeof(*sound_pcm)) != 0)
     {
@@ -178,10 +180,8 @@ static const uint64_t touch_period_microseconds = KCT_SLALOM_STEP_US;
 static esp_err_t kct_guition_validate_profile(void)
 {
     const char *expected_device_id = "guition_jc4827w543c";
-    kct_device_configuration_identity display_identity =
-        kct_device_configuration_get_display_identity();
-    kct_device_configuration_identity mcu_identity =
-        kct_device_configuration_get_mcu_board_identity();
+    kct_device_configuration_identity display_identity = kct_device_configuration_get_display_identity();
+    kct_device_configuration_identity mcu_identity = kct_device_configuration_get_mcu_board_identity();
 
     if(display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, expected_device_id) != 0 ||
@@ -219,8 +219,7 @@ static esp_err_t kct_guition_validate_profile(void)
         return result;
     }
     if(touch_configuration.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch_configuration.i2c_address != 0x5du ||
-        touch_configuration.screen_width_pixels != KCT_SLALOM_WIDTH ||
+        touch_configuration.i2c_address != 0x5du || touch_configuration.screen_width_pixels != KCT_SLALOM_WIDTH ||
         touch_configuration.screen_height_pixels != KCT_SLALOM_HEIGHT)
     {
         return ESP_ERR_INVALID_STATE;
@@ -234,19 +233,17 @@ static esp_err_t kct_guition_slalom_flush(void)
     kct_guition_slalom_rectangle rectangle = {0};
     while(kct_guition_slalom_scene_next_dirty(&render_scene, &rectangle))
     {
-        const size_t pixel_count = (size_t)(rectangle.x_end - rectangle.x_start) *
-            (size_t)(rectangle.y_end - rectangle.y_start);
-        if(!kct_guition_slalom_scene_render(&render_scene, &rectangle, render_pixels,
-            KCT_SLALOM_BUFFER_PIXELS))
+        const size_t pixel_count =
+            (size_t)(rectangle.x_end - rectangle.x_start) * (size_t)(rectangle.y_end - rectangle.y_start);
+        if(!kct_guition_slalom_scene_render(&render_scene, &rectangle, render_pixels, KCT_SLALOM_BUFFER_PIXELS))
         {
             return ESP_ERR_INVALID_SIZE;
         }
 
         // The KCT display API uses inclusive end coordinates and host-order RGB565.
         esp_err_t result = kct_touch_display_and_mcu_development_devices_draw_rgb565(&session.touch_display,
-            (uint16_t)rectangle.x_start, (uint16_t)rectangle.y_start,
-            (uint16_t)(rectangle.x_end - 1), (uint16_t)(rectangle.y_end - 1),
-            render_pixels, pixel_count);
+            (uint16_t)rectangle.x_start, (uint16_t)rectangle.y_start, (uint16_t)(rectangle.x_end - 1),
+            (uint16_t)(rectangle.y_end - 1), render_pixels, pixel_count);
         if(result != ESP_OK)
         {
             return result;
@@ -257,8 +254,7 @@ static esp_err_t kct_guition_slalom_flush(void)
 }
 
 /// @brief Read only fresh reports; an absent report is not a finger release.
-static esp_err_t kct_guition_slalom_poll_touch(kct_guition_slalom_contact *contacts,
-    size_t *count, bool *fresh)
+static esp_err_t kct_guition_slalom_poll_touch(kct_guition_slalom_contact *contacts, size_t *count, bool *fresh)
 {
     kct_touch_controllers_point points[KCT_SLALOM_MAX_CONTACTS] = {0};
     size_t point_count = 0u;
@@ -266,21 +262,19 @@ static esp_err_t kct_guition_slalom_poll_touch(kct_guition_slalom_contact *conta
     *fresh = false;
 #ifdef KCT_TOUCH_CONTROLLERS_GT911_FRESH_REPORT_API
     // The optional core patch avoids reading the GT911 status register twice.
-    esp_err_t result = kct_touch_controllers_gt911_read_fresh_points(
-        &session.touch_display.touch_device, points, KCT_SLALOM_MAX_CONTACTS,
-        &point_count, fresh, 10);
+    esp_err_t result = kct_touch_controllers_gt911_read_fresh_points(&session.touch_display.touch_device, points,
+        KCT_SLALOM_MAX_CONTACTS, &point_count, fresh, 10);
 #else
     // Retain compatibility with the original core driver.
     const uint8_t status_register[] = {0x81u, 0x4eu};
     uint8_t status = 0u;
-    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle,
-        status_register, sizeof(status_register), &status, sizeof(status), 10);
+    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle, status_register,
+        sizeof(status_register), &status, sizeof(status), 10);
     if(result != ESP_OK || (status & 0x80u) == 0u)
     {
         return result;
     }
-    result = kct_device_session_read_touch_points(&session, points,
-        KCT_SLALOM_MAX_CONTACTS, &point_count);
+    result = kct_device_session_read_touch_points(&session, points, KCT_SLALOM_MAX_CONTACTS, &point_count);
     *fresh = result == ESP_OK;
 #endif
     if(result != ESP_OK || !*fresh)
@@ -291,8 +285,10 @@ static esp_err_t kct_guition_slalom_poll_touch(kct_guition_slalom_contact *conta
     {
         if(points[index].is_pressed)
         {
-            contacts[(*count)++] = (kct_guition_slalom_contact){points[index].x_position,
-                points[index].y_position, points[index].contact_identifier};
+            contacts[(*count)++] = (kct_guition_slalom_contact)
+            {
+                points[index].x_position, points[index].y_position, points[index].contact_identifier
+            };
         }
     }
     return ESP_OK;
@@ -476,20 +472,20 @@ static esp_err_t kct_guition_slalom_run(void)
         scene.random_state = 1;
     }
     EventBits_t expected = 0;
-    if(xTaskCreatePinnedToCore(kct_guition_slalom_graphics_task, "slalom_graphics", 6144,
-        NULL, 4, NULL, KCT_SLALOM_GRAPHICS_CORE) == pdPASS)
+    if(xTaskCreatePinnedToCore(kct_guition_slalom_graphics_task, "slalom_graphics", 6144, NULL, 4, NULL,
+           KCT_SLALOM_GRAPHICS_CORE) == pdPASS)
     {
         expected |= GRAPHICS_DONE;
     }
-    if(expected && xTaskCreatePinnedToCore(kct_guition_slalom_physics_task, "slalom_physics", 6144,
-        NULL, 6, NULL, 0) == pdPASS)
+    if(expected &&
+        xTaskCreatePinnedToCore(kct_guition_slalom_physics_task, "slalom_physics", 6144, NULL, 6, NULL, 0) == pdPASS)
     {
         expected |= PHYSICS_DONE;
     }
     if((expected & PHYSICS_DONE) && !stopping())
     {
-        if(xTaskCreatePinnedToCore(kct_guition_slalom_audio_task, "slalom_audio", 4096,
-            NULL, 5, NULL, KCT_SLALOM_GRAPHICS_CORE) == pdPASS)
+        if(xTaskCreatePinnedToCore(kct_guition_slalom_audio_task, "slalom_audio", 4096, NULL, 5, NULL,
+               KCT_SLALOM_GRAPHICS_CORE) == pdPASS)
         {
             expected |= AUDIO_DONE;
         }
@@ -549,8 +545,8 @@ void app_main(void)
         fprintf(stderr, "FAIL: unable to allocate %zu bytes of PSRAM for rendering.\n", render_bytes);
         return;
     }
-    printf("Render buffer: %zu bytes in PSRAM; internal free: %zu; PSRAM free: %zu\n",
-        render_bytes, heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+    printf("Render buffer: %zu bytes in PSRAM; internal free: %zu; PSRAM free: %zu\n", render_bytes,
+        heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
         heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     result = kct_device_session_initialize_from_build_profile(&session, false);
     if(result != ESP_OK)
@@ -561,12 +557,12 @@ void app_main(void)
     }
     uint16_t width_pixels = 0u;
     uint16_t height_pixels = 0u;
-    result = kct_touch_display_and_mcu_development_devices_get_dimensions(&session.touch_display,
-        &width_pixels, &height_pixels);
+    result = kct_touch_display_and_mcu_development_devices_get_dimensions(&session.touch_display, &width_pixels,
+        &height_pixels);
     if(result != ESP_OK || width_pixels != KCT_SLALOM_WIDTH || height_pixels != KCT_SLALOM_HEIGHT)
     {
-        fprintf(stderr, "FAIL: unexpected display dimensions: %u x %u (%s)\n",
-            (unsigned int)width_pixels, (unsigned int)height_pixels, esp_err_to_name(result));
+        fprintf(stderr, "FAIL: unexpected display dimensions: %u x %u (%s)\n", (unsigned int)width_pixels,
+            (unsigned int)height_pixels, esp_err_to_name(result));
         kct_guition_slalom_cleanup();
         return;
     }

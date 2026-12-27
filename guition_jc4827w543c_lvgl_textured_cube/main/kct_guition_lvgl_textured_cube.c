@@ -45,38 +45,37 @@ static bool touch_pressed;
 static esp_err_t kct_validate_profile(void)
 {
     const char *expected = "guition_jc4827w543c";
-    const kct_device_configuration_identity display =
-        kct_device_configuration_get_display_identity();
-    const kct_device_configuration_identity mcu =
-        kct_device_configuration_get_mcu_board_identity();
-    if(display.device_id == NULL || mcu.device_id == NULL ||
-        strcmp(display.device_id, expected) != 0 || strcmp(mcu.device_id, expected) != 0)
+    const kct_device_configuration_identity display = kct_device_configuration_get_display_identity();
+    const kct_device_configuration_identity mcu = kct_device_configuration_get_mcu_board_identity();
+    if(display.device_id == NULL || mcu.device_id == NULL || strcmp(display.device_id, expected) != 0 ||
+        strcmp(mcu.device_id, expected) != 0)
     {
         return ESP_ERR_INVALID_STATE;
     }
 
     kct_display_with_mcu_devices_configuration configuration = {0};
     esp_err_t result = kct_display_with_mcu_devices_get_build_configuration(&configuration);
-    if(result != ESP_OK) return result;
+    if(result != ESP_OK)
+        return result;
     if(configuration.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
         configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        configuration.panel_width_pixels != SCREEN_WIDTH ||
-        configuration.panel_height_pixels != SCREEN_HEIGHT ||
+        configuration.panel_width_pixels != SCREEN_WIDTH || configuration.panel_height_pixels != SCREEN_HEIGHT ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO ||
-        kct_device_configuration_check_active_peripherals(kct_device_configuration_get_profiles(),
-            false, false, false, NULL) != KCT_DEVICE_CONFIGURATION_VALID)
+        kct_device_configuration_check_active_peripherals(kct_device_configuration_get_profiles(), false, false, false,
+            NULL) != KCT_DEVICE_CONFIGURATION_VALID)
     {
         return ESP_ERR_INVALID_STATE;
     }
     result = kct_display_with_mcu_devices_validate_configuration(&configuration);
-    if(result != ESP_OK) return result;
+    if(result != ESP_OK)
+        return result;
 
     kct_touch_controllers_build_configuration touch = {0};
     result = kct_touch_controllers_get_build_configuration(&touch);
-    if(result != ESP_OK) return result;
-    if(touch.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch.i2c_address != 0x5du || touch.screen_width_pixels != SCREEN_WIDTH ||
-        touch.screen_height_pixels != SCREEN_HEIGHT)
+    if(result != ESP_OK)
+        return result;
+    if(touch.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 || touch.i2c_address != 0x5du ||
+        touch.screen_width_pixels != SCREEN_WIDTH || touch.screen_height_pixels != SCREEN_HEIGHT)
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -89,8 +88,8 @@ static void kct_read_touch(lv_indev_t *input, lv_indev_data_t *data)
     (void)input;
     const uint8_t status_register[] = {0x81u, 0x4eu};
     uint8_t status = 0u;
-    esp_err_t result = i2c_master_transmit_receive(touch_display.touch_i2c_device_handle,
-        status_register, sizeof(status_register), &status, sizeof(status), 20);
+    esp_err_t result = i2c_master_transmit_receive(touch_display.touch_i2c_device_handle, status_register,
+        sizeof(status_register), &status, sizeof(status), 20);
     if(result == ESP_OK && (status & 0x80u) != 0u)
     {
         kct_touch_controllers_point points[5] = {0};
@@ -103,18 +102,18 @@ static void kct_read_touch(lv_indev_t *input, lv_indev_data_t *data)
             touch_pressed = false;
             for(size_t i = 0; i < count && i < sizeof(points) / sizeof(points[0]); ++i)
             {
-                if(!points[i].is_pressed) continue;
-                last_touch.x = points[i].x_position < SCREEN_WIDTH ?
-                    points[i].x_position : SCREEN_WIDTH - 1;
-                last_touch.y = points[i].y_position < SCREEN_HEIGHT ?
-                    points[i].y_position : SCREEN_HEIGHT - 1;
+                if(!points[i].is_pressed)
+                    continue;
+                last_touch.x = points[i].x_position < SCREEN_WIDTH ? points[i].x_position : SCREEN_WIDTH - 1;
+                last_touch.y = points[i].y_position < SCREEN_HEIGHT ? points[i].y_position : SCREEN_HEIGHT - 1;
                 touch_pressed = true;
                 break;
             }
         }
     }
     // A bus failure is different from a valid report with no contact.
-    if(result != ESP_OK) touch_pressed = false;
+    if(result != ESP_OK)
+        touch_pressed = false;
     data->point = last_touch;
     data->state = touch_pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
@@ -143,10 +142,11 @@ static esp_err_t kct_update_cube(void)
 {
     const int16_t yaw = (int16_t)lv_slider_get_value(yaw_slider);
     const int16_t pitch = (int16_t)lv_slider_get_value(pitch_slider);
-    if(yaw == last_yaw && pitch == last_pitch) return ESP_OK;
+    if(yaw == last_yaw && pitch == last_pitch)
+        return ESP_OK;
 
-    if(!kct_guition_cube_render(cube_pixels, KCT_CUBE_PIXELS, kct_guition_cube_texture,
-        KCT_CUBE_TEXTURE_PIXELS, yaw, pitch))
+    if(!kct_guition_cube_render(cube_pixels, KCT_CUBE_PIXELS, kct_guition_cube_texture, KCT_CUBE_TEXTURE_PIXELS, yaw,
+           pitch))
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -159,7 +159,8 @@ static esp_err_t kct_update_cube(void)
 static lv_obj_t *kct_label(lv_obj_t *parent, const char *caption, int x, int y)
 {
     lv_obj_t *label = lv_label_create(parent);
-    if(label == NULL) return NULL;
+    if(label == NULL)
+        return NULL;
     lv_obj_set_style_text_font(label, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(label, lv_color_hex(0xe4cf9eu), 0);
     lv_obj_set_pos(label, x, y);
@@ -170,7 +171,8 @@ static lv_obj_t *kct_label(lv_obj_t *parent, const char *caption, int x, int y)
 static lv_obj_t *kct_slider(lv_obj_t *parent, int x, int y, int w, int h, int initial)
 {
     lv_obj_t *slider = lv_slider_create(parent);
-    if(slider == NULL) return NULL;
+    if(slider == NULL)
+        return NULL;
 
     lv_obj_remove_style_all(slider);
     lv_obj_set_pos(slider, x, y);
@@ -193,7 +195,8 @@ static lv_obj_t *kct_slider(lv_obj_t *parent, int x, int y, int w, int h, int in
 static esp_err_t kct_create_ui(void)
 {
     lv_obj_t *screen = lv_screen_active();
-    if(screen == NULL) return ESP_ERR_INVALID_STATE;
+    if(screen == NULL)
+        return ESP_ERR_INVALID_STATE;
 
     lv_obj_remove_style_all(screen);
     // RGB888 equivalent of the renderer's RGB565 background (0x1083).
@@ -202,24 +205,25 @@ static esp_err_t kct_create_ui(void)
     lv_obj_set_scrollable(screen, false);
 
     // One aligned, tightly packed RGB565 canvas. Reject incompatible stride settings safely.
-    if(lv_draw_buf_width_to_stride(KCT_CUBE_SIZE, LV_COLOR_FORMAT_RGB565) !=
-        KCT_CUBE_SIZE * sizeof(*cube_pixels))
+    if(lv_draw_buf_width_to_stride(KCT_CUBE_SIZE, LV_COLOR_FORMAT_RGB565) != KCT_CUBE_SIZE * sizeof(*cube_pixels))
     {
         return ESP_ERR_INVALID_SIZE;
     }
-    cube_pixels = heap_caps_aligned_alloc(64u, KCT_CUBE_PIXELS * sizeof(*cube_pixels),
-        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if(cube_pixels == NULL) return ESP_ERR_NO_MEM;
+    cube_pixels =
+        heap_caps_aligned_alloc(64u, KCT_CUBE_PIXELS * sizeof(*cube_pixels), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if(cube_pixels == NULL)
+        return ESP_ERR_NO_MEM;
 
     canvas = lv_canvas_create(screen);
-    if(canvas == NULL) return ESP_ERR_NO_MEM;
-    lv_canvas_set_buffer(canvas, cube_pixels, KCT_CUBE_SIZE, KCT_CUBE_SIZE,
-        LV_COLOR_FORMAT_RGB565);
+    if(canvas == NULL)
+        return ESP_ERR_NO_MEM;
+    lv_canvas_set_buffer(canvas, cube_pixels, KCT_CUBE_SIZE, KCT_CUBE_SIZE, LV_COLOR_FORMAT_RGB565);
     lv_draw_buf_t *draw = lv_canvas_get_draw_buf(canvas);
-    if(draw == NULL || draw->data != (uint8_t *)cube_pixels) return ESP_ERR_INVALID_STATE;
+    if(draw == NULL || draw->data != (uint8_t *)cube_pixels)
+        return ESP_ERR_INVALID_STATE;
 
-    if(!kct_guition_cube_render(cube_pixels, KCT_CUBE_PIXELS, kct_guition_cube_texture,
-        KCT_CUBE_TEXTURE_PIXELS, last_yaw, last_pitch))
+    if(!kct_guition_cube_render(cube_pixels, KCT_CUBE_PIXELS, kct_guition_cube_texture, KCT_CUBE_TEXTURE_PIXELS,
+           last_yaw, last_pitch))
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -230,10 +234,8 @@ static esp_err_t kct_create_ui(void)
     fps_label = kct_label(screen, "FPS: 0", 10, 8);
     yaw_slider = kct_slider(screen, 25, 233, 394, 12, INITIAL_YAW);
     pitch_slider = kct_slider(screen, 450, 43, 12, 170, INITIAL_PITCH);
-    if(fps_label == NULL || yaw_slider == NULL || pitch_slider == NULL ||
-        kct_label(screen, "LEFT", 12, 253) == NULL ||
-        kct_label(screen, "RIGHT", 376, 253) == NULL ||
-        kct_label(screen, "UP", 446, 9) == NULL ||
+    if(fps_label == NULL || yaw_slider == NULL || pitch_slider == NULL || kct_label(screen, "LEFT", 12, 253) == NULL ||
+        kct_label(screen, "RIGHT", 376, 253) == NULL || kct_label(screen, "UP", 446, 9) == NULL ||
         kct_label(screen, "DOWN", 431, 236) == NULL)
     {
         return ESP_ERR_NO_MEM;
@@ -248,19 +250,23 @@ static esp_err_t kct_run(kct_timer *timer)
         // LVGL may report several touch changes in one processing call. Draw at most once
         // for those changes, and never write the canvas while the previous flush is active.
         esp_err_t result = kct_update_cube();
-        if(result != ESP_OK) return result;
+        if(result != ESP_OK)
+            return result;
         kct_lvgl_system_fps_meter_begin(&fps_meter, (int64_t)kct_timer_now());
         uint32_t delay_ms = 1u;
         result = kct_lvgl_system_process_with_extended_delay(&graphics, &delay_ms);
-        if(result != ESP_OK) return result;
+        if(result != ESP_OK)
+            return result;
         result = kct_lvgl_system_complete_flush(&graphics);
-        if(result != ESP_OK) return result;
+        if(result != ESP_OK)
+            return result;
         if(kct_lvgl_system_fps_meter_finish(&fps_meter, (int64_t)kct_timer_now()))
         {
             lv_label_set_text_fmt(fps_label, "FPS: %" PRIu32, fps_meter.frames_per_second);
         }
         result = kct_timer_wait_until(timer, kct_timer_now() + (uint64_t)delay_ms * 1000u);
-        if(result != ESP_OK) return result;
+        if(result != ESP_OK)
+            return result;
     }
 }
 
@@ -276,14 +282,14 @@ void app_main(void)
     }
     if(result == ESP_OK &&
         (touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch_display.detected_touch_i2c_address != 0x5du ||
-        touch_display.touch_i2c_device_handle == NULL))
+            touch_display.detected_touch_i2c_address != 0x5du || touch_display.touch_i2c_device_handle == NULL))
     {
         result = ESP_ERR_INVALID_STATE;
     }
     if(result == ESP_OK)
         result = kct_lvgl_system_initialize_touch_display(&graphics, &touch_display);
-    if(result == ESP_OK) result = kct_timer_create(&timer, KCT_TIMER_ESP);
+    if(result == ESP_OK)
+        result = kct_timer_create(&timer, KCT_TIMER_ESP);
     if(result == ESP_OK)
     {
         lv_indev_set_read_cb(graphics.lvgl_input, kct_read_touch);
@@ -302,7 +308,8 @@ void app_main(void)
     if(timer != NULL)
     {
         const esp_err_t cleanup = kct_timer_delete(&timer);
-        if(cleanup != ESP_OK) fprintf(stderr, "Timer cleanup: %s\n", esp_err_to_name(cleanup));
+        if(cleanup != ESP_OK)
+            fprintf(stderr, "Timer cleanup: %s\n", esp_err_to_name(cleanup));
     }
     if(graphics.initialized)
     {
@@ -319,7 +326,8 @@ void app_main(void)
     if(hardware_attempted)
     {
         const esp_err_t cleanup = kct_touch_display_and_mcu_development_devices_deinitialize(&touch_display);
-        if(cleanup != ESP_OK) fprintf(stderr, "Touch display cleanup: %s\n", esp_err_to_name(cleanup));
+        if(cleanup != ESP_OK)
+            fprintf(stderr, "Touch display cleanup: %s\n", esp_err_to_name(cleanup));
     }
 }
 

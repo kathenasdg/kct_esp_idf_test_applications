@@ -9,6 +9,7 @@
 ///
 
 #include <string.h>
+
 #include "kct_guition_colour_card.h"
 
 static const uint16_t white = 0xffffu;
@@ -34,18 +35,16 @@ static void kct_guition_colour_card_detail(uint16_t *row, unsigned int y)
         const int r = dx * dx + dy * dy;
         row[x] = ((x ^ y) & 1u) ? white : 0;
         row[pitch + x] = ((dy < 0 ? x : y) & 1u) ? white : 0;
-        row[2 * pitch + x] = dx == 0 || dy == 0 || (r >= 156 && r <= 182) ||
-            (r >= 650 && r <= 702) ? white : 0;
+        row[2 * pitch + x] = dx == 0 || dy == 0 || (r >= 156 && r <= 182) || (r >= 650 && r <= 702) ? white : 0;
         const unsigned int step = x / (KCT_COLOUR_CARD_DETAIL_WIDTH / 5u);
         row[3 * pitch + x] = kct_guition_colour_card_grey((dy < 0 ? 0u : 223u) + 8u * step);
     }
 }
 
-bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned int first,
-    unsigned int rows)
+bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned int first, unsigned int rows)
 {
-    if(!pixels || !rows || first >= KCT_COLOUR_CARD_HEIGHT ||
-        rows > KCT_COLOUR_CARD_HEIGHT - first || rows > capacity / KCT_COLOUR_CARD_WIDTH)
+    if(!pixels || !rows || first >= KCT_COLOUR_CARD_HEIGHT || rows > KCT_COLOUR_CARD_HEIGHT - first ||
+        rows > capacity / KCT_COLOUR_CARD_WIDTH)
     {
         return false;
     }
@@ -61,8 +60,7 @@ bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned 
             memset(pixels, 0xff, width * sizeof(*pixels));
             continue;
         }
-        const unsigned int edge = (y == KCT_COLOUR_CARD_HEIGHT / 2 - 1 ||
-            y == KCT_COLOUR_CARD_HEIGHT / 2) ? 5u : 1u;
+        const unsigned int edge = (y == KCT_COLOUR_CARD_HEIGHT / 2 - 1 || y == KCT_COLOUR_CARD_HEIGHT / 2) ? 5u : 1u;
         for(unsigned int i = 0; i < edge; ++i)
         {
             pixels[i] = pixels[width - 1 - i] = white;
@@ -85,20 +83,21 @@ bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned 
             uint8_t start, height;
             uint16_t mask;
         } bands[] =
-        {
-            {KCT_COLOUR_CARD_BAR_Y, KCT_COLOUR_CARD_BAR_HEIGHT, 0},
-            {KCT_COLOUR_CARD_GREY_Y, KCT_COLOUR_CARD_GREY_HEIGHT, 0},
-            {KCT_COLOUR_CARD_RAMP_Y, KCT_COLOUR_CARD_RAMP_HEIGHT, 0xf800},
-            {KCT_COLOUR_CARD_RAMP_Y + KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_HEIGHT, 0x07e0},
-            {KCT_COLOUR_CARD_RAMP_Y + 2 * KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_HEIGHT, 0x001f},
-            {KCT_COLOUR_CARD_RAMP_Y + 3 * KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_HEIGHT, 0xffff}
-        };
+            {{KCT_COLOUR_CARD_BAR_Y, KCT_COLOUR_CARD_BAR_HEIGHT, 0},
+                {KCT_COLOUR_CARD_GREY_Y, KCT_COLOUR_CARD_GREY_HEIGHT, 0},
+                {KCT_COLOUR_CARD_RAMP_Y, KCT_COLOUR_CARD_RAMP_HEIGHT, 0xf800},
+                {KCT_COLOUR_CARD_RAMP_Y + KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_HEIGHT, 0x07e0},
+                {KCT_COLOUR_CARD_RAMP_Y + 2 * KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_HEIGHT, 0x001f},
+                {KCT_COLOUR_CARD_RAMP_Y + 3 * KCT_COLOUR_CARD_RAMP_HEIGHT, KCT_COLOUR_CARD_RAMP_HEIGHT, 0xffff}};
+
         for(unsigned int i = 0; i < sizeof(bands) / sizeof(bands[0]); ++i)
         {
-            if(y - bands[i].start >= bands[i].height) continue;
+            if(y - bands[i].start >= bands[i].height)
+                continue;
             const uint16_t mask = bands[i].mask;
             const unsigned int length = mask ? KCT_COLOUR_CARD_RAMP_WIDTH : content;
-            if(mask) row = pixels + KCT_COLOUR_CARD_RAMP_X;
+            if(mask)
+                row = pixels + KCT_COLOUR_CARD_RAMP_X;
             if(y != first && y != bands[i].start)
             {
                 memcpy(row, row - width, length * sizeof(*row));
@@ -114,7 +113,7 @@ bool kct_guition_colour_card_render(uint16_t *pixels, size_t capacity, unsigned 
                 else
                 {
                     row[x] = i == 0 ? bars[x / KCT_COLOUR_CARD_BAR_WIDTH] :
-                        kct_guition_colour_card_grey(x / (content / KCT_COLOUR_CARD_GREY_STEPS) * 17u);
+                                      kct_guition_colour_card_grey(x / (content / KCT_COLOUR_CARD_GREY_STEPS) * 17u);
                 }
             }
             break;

@@ -15,17 +15,25 @@ static int triangle(unsigned phase)
     return (int)(phase < 128u ? phase : 255u - phase) - 64;
 }
 
-size_t kct_guition_slalom_sound_render(kct_guition_slalom_sound sound,
-    int16_t *pcm, size_t capacity_frames)
+size_t kct_guition_slalom_sound_render(kct_guition_slalom_sound sound, int16_t *pcm, size_t capacity_frames)
 {
     unsigned ms;
     switch(sound)
     {
-        case KCT_SLALOM_SOUND_TURN: ms = 140; break;
-        case KCT_SLALOM_SOUND_CHEER: ms = 700; break;
-        case KCT_SLALOM_SOUND_FALL: ms = 260; break;
-        case KCT_SLALOM_SOUND_FINISH: ms = 700; break;
-        default: return 0;
+        case KCT_SLALOM_SOUND_TURN:
+            ms = 140;
+            break;
+        case KCT_SLALOM_SOUND_CHEER:
+            ms = 700;
+            break;
+        case KCT_SLALOM_SOUND_FALL:
+            ms = 260;
+            break;
+        case KCT_SLALOM_SOUND_FINISH:
+            ms = 700;
+            break;
+        default:
+            return 0;
     }
     const size_t frames = KCT_SLALOM_AUDIO_RATE * ms / 1000u;
     if(!pcm || capacity_frames < frames)
@@ -78,3 +86,5 @@ size_t kct_guition_slalom_sound_render(kct_guition_slalom_sound sound,
     }
     return frames;
 }
+
+// End of file.

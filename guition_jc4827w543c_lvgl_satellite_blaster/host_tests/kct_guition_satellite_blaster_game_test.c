@@ -10,9 +10,11 @@
 
 #include <assert.h>
 #include <math.h>
+
 #include "kct_guition_satellite_blaster_sound.h"
 #include <stdio.h>
 #include <string.h>
+
 #include "kct_guition_satellite_blaster_art.h"
 
 static uint16_t sky[KCT_SATELLITE_PIXELS + 2];
@@ -21,12 +23,12 @@ static uint16_t frame[KCT_SATELLITE_PIXELS + 2];
 static void kct_satellite_check_frame(const kct_guition_satellite_blaster_game *game)
 {
     sky[0] = frame[0] = 123;
-    sky[KCT_SATELLITE_PIXELS+1] = frame[KCT_SATELLITE_PIXELS+1] = 456;
-    kct_satellite_sky(sky+1, game->level);
-    kct_satellite_render(frame+1, sky+1, game);
+    sky[KCT_SATELLITE_PIXELS + 1] = frame[KCT_SATELLITE_PIXELS + 1] = 456;
+    kct_satellite_sky(sky + 1, game->level);
+    kct_satellite_render(frame + 1, sky + 1, game);
     assert(sky[0] == 123 && frame[0] == 123);
-    assert(sky[KCT_SATELLITE_PIXELS+1] == 456 && frame[KCT_SATELLITE_PIXELS+1] == 456);
-    assert(memcmp(sky+1, frame+1, KCT_SATELLITE_PIXELS * sizeof(*sky)) != 0);
+    assert(sky[KCT_SATELLITE_PIXELS + 1] == 456 && frame[KCT_SATELLITE_PIXELS + 1] == 456);
+    assert(memcmp(sky + 1, frame + 1, KCT_SATELLITE_PIXELS * sizeof(*sky)) != 0);
 }
 
 static void check_controls_and_sound(void)
@@ -46,18 +48,19 @@ static void check_controls_and_sound(void)
 
     kct_satellite_sound_state synth = {0};
     kct_satellite_sound_command cmd = {.engine = true, .shots = 1, .bursts = 1, .cues = 1};
-    int16_t pcm[2*KCT_SATELLITE_AUDIO_BLOCK];
+    int16_t pcm[2 * KCT_SATELLITE_AUDIO_BLOCK];
     kct_satellite_sound_render(&synth, &cmd, pcm, KCT_SATELLITE_AUDIO_BLOCK);
     int audible = 0;
     for(int i = 0; i < KCT_SATELLITE_AUDIO_BLOCK; ++i)
     {
-        assert(pcm[2*i] == pcm[2*i+1]);
-        audible += pcm[2*i] != 0;
+        assert(pcm[2 * i] == pcm[2 * i + 1]);
+        audible += pcm[2 * i] != 0;
     }
     assert(audible > 0);
     cmd.muted = true;
     kct_satellite_sound_render(&synth, &cmd, pcm, KCT_SATELLITE_AUDIO_BLOCK);
-    for(int i = 0; i < 2*KCT_SATELLITE_AUDIO_BLOCK; ++i) assert(!pcm[i]);
+    for(int i = 0; i < 2 * KCT_SATELLITE_AUDIO_BLOCK; ++i)
+        assert(!pcm[i]);
 }
 
 int main(void)
@@ -83,8 +86,8 @@ int main(void)
         assert(sector.capacity <= KCT_SATELLITE_TARGETS);
         if(level)
         {
-            assert(sector.quota > kct_satellite_sectors[level-1].quota);
-            assert(sector.speed > kct_satellite_sectors[level-1].speed);
+            assert(sector.quota > kct_satellite_sectors[level - 1].quota);
+            assert(sector.speed > kct_satellite_sectors[level - 1].speed);
         }
         for(int i = 0; i < 9000 && game.phase == KCT_SATELLITE_PLAY; ++i)
         {
@@ -93,12 +96,13 @@ int main(void)
             for(int j = 0; j < KCT_SATELLITE_TARGETS; ++j)
             {
                 const kct_satellite_body s = game.satellites[j];
-                if(!s.life) continue;
+                if(!s.life)
+                    continue;
                 const float dx = s.x - game.ship.x;
                 const float dy = s.y - game.ship.y;
-                if(dx*dx + dy*dy < best)
+                if(dx * dx + dy * dy < best)
                 {
-                    best = dx*dx + dy*dy;
+                    best = dx * dx + dy * dy;
                     x = (int)s.x;
                     y = (int)s.y;
                 }
@@ -107,17 +111,19 @@ int main(void)
             if(best < 1e9f)
             {
                 const float dx = x - game.ship.x, dy = y - game.ship.y;
-                const float delta = atan2f(game.dx*dy - game.dy*dx, game.dx*dx + game.dy*dy);
+                const float delta = atan2f(game.dx * dy - game.dy * dx, game.dx * dx + game.dy * dy);
                 controls = KCT_SATELLITE_FIRE;
-                if(fabsf(delta) > 0.022f) controls |= delta > 0 ? KCT_SATELLITE_RIGHT : KCT_SATELLITE_LEFT;
+                if(fabsf(delta) > 0.022f)
+                    controls |= delta > 0 ? KCT_SATELLITE_RIGHT : KCT_SATELLITE_LEFT;
             }
             kct_satellite_step(&game, controls);
-            if(i == 20) kct_satellite_check_frame(&game);
+            if(i == 20)
+                kct_satellite_check_frame(&game);
         }
-        expected += sector.quota * 100 * (level+1);
+        expected += sector.quota * 100 * (level + 1);
         assert(game.cleared == sector.quota && game.score == expected);
         assert(game.phase == (level == 4 ? KCT_SATELLITE_WON : KCT_SATELLITE_CLEAR));
-        printf("Level %d: %d satellites cleared, %d points total.\n", level+1, game.cleared, game.score);
+        printf("Level %d: %d satellites cleared, %d points total.\n", level + 1, game.cleared, game.score);
     }
     kct_satellite_action(&game);
     assert(game.score == 0 && game.level == 0 && game.phase == KCT_SATELLITE_PLAY);

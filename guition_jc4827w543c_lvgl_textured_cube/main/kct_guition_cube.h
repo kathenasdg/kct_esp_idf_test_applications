@@ -29,7 +29,7 @@ extern const uint16_t kct_guition_cube_texture[KCT_CUBE_TEXTURE_PIXELS];
 /// @brief Project and texture the visible cube faces into a caller-owned RGB565 buffer.
 /// @note Pixel and texture counts are in uint16_t elements, not bytes. Buffers must not overlap.
 /// @return False for a null or undersized buffer; no pixels are written in that case.
-bool kct_guition_cube_render(uint16_t *pixels, size_t pixel_count,
-    const uint16_t *texture, size_t texture_count, int16_t yaw, int16_t pitch);
+bool kct_guition_cube_render(uint16_t *pixels, size_t pixel_count, const uint16_t *texture, size_t texture_count,
+    int16_t yaw, int16_t pitch);
 
 // End of file.

@@ -10,18 +10,38 @@
 
 #include "kct_guition_pongo_sound.h"
 
-size_t kct_guition_pongo_sound_render(kct_guition_pongo_sound sound,
-    int16_t *pcm, size_t capacity_frames)
+size_t kct_guition_pongo_sound_render(kct_guition_pongo_sound sound, int16_t *pcm, size_t capacity_frames)
 {
     unsigned first_hz, second_hz, duration_ms;
     switch(sound)
     {
-        case KCT_PONGO_SOUND_WALL: first_hz = 350; second_hz = 350; duration_ms = 25; break;
-        case KCT_PONGO_SOUND_PADDLE: first_hz = 660; second_hz = 660; duration_ms = 35; break;
-        case KCT_PONGO_SOUND_SCORE: first_hz = 220; second_hz = 160; duration_ms = 75; break;
-        case KCT_PONGO_SOUND_WIN: first_hz = 660; second_hz = 990; duration_ms = 100; break;
-        case KCT_PONGO_SOUND_LOSS: first_hz = 330; second_hz = 165; duration_ms = 100; break;
-        default: return 0;
+        case KCT_PONGO_SOUND_WALL:
+            first_hz = 350;
+            second_hz = 350;
+            duration_ms = 25;
+            break;
+        case KCT_PONGO_SOUND_PADDLE:
+            first_hz = 660;
+            second_hz = 660;
+            duration_ms = 35;
+            break;
+        case KCT_PONGO_SOUND_SCORE:
+            first_hz = 220;
+            second_hz = 160;
+            duration_ms = 75;
+            break;
+        case KCT_PONGO_SOUND_WIN:
+            first_hz = 660;
+            second_hz = 990;
+            duration_ms = 100;
+            break;
+        case KCT_PONGO_SOUND_LOSS:
+            first_hz = 330;
+            second_hz = 165;
+            duration_ms = 100;
+            break;
+        default:
+            return 0;
     }
 
     const size_t frames = KCT_PONGO_AUDIO_RATE * duration_ms / 1000u;

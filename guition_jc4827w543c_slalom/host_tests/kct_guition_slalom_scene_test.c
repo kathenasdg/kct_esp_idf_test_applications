@@ -142,8 +142,8 @@ static void test_courses(void)
         assert(level == 1 ? shortest == longest : shortest < longest);
         // Even the longest possible course must fit within the race time.
         assert(s.finish_tick == (unsigned)s.flags[s.flag_count - 1].crossing_tick + KCT_SLALOM_FINISH_GAP_TICKS);
-        assert(s.flags[0].crossing_tick + (s.flag_count - 1u) * max_gaps[level - 1] +
-            KCT_SLALOM_FINISH_GAP_TICKS < s.limit_ticks);
+        assert(s.flags[0].crossing_tick + (s.flag_count - 1u) * max_gaps[level - 1] + KCT_SLALOM_FINISH_GAP_TICKS <
+            s.limit_ticks);
         // Follow the indicated side using the real slider, not direct position changes.
         while(s.phase == KCT_SLALOM_PLAYING)
         {
@@ -302,8 +302,8 @@ static void test_error_limit(void)
         for(unsigned variant = 0; variant < 5; ++variant)
         {
             game s = base;
-            const unsigned errors = variant == 0 ? failure_limit - 1 :
-                (variant == 4 ? failure_limit + 1 : failure_limit);
+            const unsigned errors =
+                variant == 0 ? failure_limit - 1 : (variant == 4 ? failure_limit + 1 : failure_limit);
             unsigned expected_missed = 0, expected_falls = 0;
             for(unsigned i = 0; i < s.flag_count; ++i)
             {
@@ -399,8 +399,8 @@ static void test_audio(void)
     for(int sound = KCT_SLALOM_SOUND_TURN; sound <= KCT_SLALOM_SOUND_FINISH; ++sound)
     {
         assert(kct_guition_slalom_sound_render((kct_guition_slalom_sound)sound, pcm, 1) == 0);
-        size_t frames = kct_guition_slalom_sound_render((kct_guition_slalom_sound)sound, pcm,
-            KCT_SLALOM_AUDIO_MAX_FRAMES);
+        size_t frames =
+            kct_guition_slalom_sound_render((kct_guition_slalom_sound)sound, pcm, KCT_SLALOM_AUDIO_MAX_FRAMES);
         assert(frames > 0 && frames <= KCT_SLALOM_AUDIO_MAX_FRAMES);
         assert(pcm[0] == 0 && pcm[(frames - 1) * 2] == 0);
         bool nonzero = false;
@@ -494,3 +494,5 @@ int main(void)
     puts("All ten Slalom test groups passed.");
     return 0;
 }
+
+// End of file.

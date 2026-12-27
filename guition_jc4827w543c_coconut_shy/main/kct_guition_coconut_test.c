@@ -35,10 +35,8 @@ static const uint64_t touch_period_microseconds = 20000u;
 static esp_err_t kct_guition_validate_profile(void)
 {
     const char *expected_device_id = "guition_jc4827w543c";
-    kct_device_configuration_identity display_identity =
-        kct_device_configuration_get_display_identity();
-    kct_device_configuration_identity mcu_identity =
-        kct_device_configuration_get_mcu_board_identity();
+    kct_device_configuration_identity display_identity = kct_device_configuration_get_display_identity();
+    kct_device_configuration_identity mcu_identity = kct_device_configuration_get_mcu_board_identity();
 
     if(display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, expected_device_id) != 0 ||
@@ -77,8 +75,7 @@ static esp_err_t kct_guition_validate_profile(void)
     }
 
     if(touch_configuration.controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
-        touch_configuration.i2c_address != 0x5du ||
-        touch_configuration.screen_width_pixels != KCT_COCONUT_WIDTH ||
+        touch_configuration.i2c_address != 0x5du || touch_configuration.screen_width_pixels != KCT_COCONUT_WIDTH ||
         touch_configuration.screen_height_pixels != KCT_COCONUT_HEIGHT)
     {
         return ESP_ERR_INVALID_STATE;
@@ -93,19 +90,17 @@ static esp_err_t kct_guition_coconut_flush(void)
     kct_guition_coconut_rectangle rectangle = {0};
     while(kct_guition_coconut_scene_next_dirty(&scene, &rectangle))
     {
-        const size_t pixel_count = (size_t)(rectangle.x_end - rectangle.x_start) *
-            (size_t)(rectangle.y_end - rectangle.y_start);
-        if(!kct_guition_coconut_scene_render(&scene, &rectangle, render_pixels,
-            KCT_COCONUT_BUFFER_PIXELS))
+        const size_t pixel_count =
+            (size_t)(rectangle.x_end - rectangle.x_start) * (size_t)(rectangle.y_end - rectangle.y_start);
+        if(!kct_guition_coconut_scene_render(&scene, &rectangle, render_pixels, KCT_COCONUT_BUFFER_PIXELS))
         {
             return ESP_ERR_INVALID_SIZE;
         }
 
         // The KCT display API uses inclusive end coordinates and host-order RGB565.
         esp_err_t result = kct_touch_display_and_mcu_development_devices_draw_rgb565(&session.touch_display,
-            (uint16_t)rectangle.x_start, (uint16_t)rectangle.y_start,
-            (uint16_t)(rectangle.x_end - 1), (uint16_t)(rectangle.y_end - 1),
-            render_pixels, pixel_count);
+            (uint16_t)rectangle.x_start, (uint16_t)rectangle.y_start, (uint16_t)(rectangle.x_end - 1),
+            (uint16_t)(rectangle.y_end - 1), render_pixels, pixel_count);
         if(result != ESP_OK)
         {
             return result;
@@ -127,8 +122,8 @@ static esp_err_t kct_guition_coconut_poll_touch(void)
     const uint8_t ready_mask = 0x80u;
     uint8_t status = 0u;
 
-    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle,
-        status_register, sizeof(status_register), &status, sizeof(status), 20);
+    esp_err_t result = i2c_master_transmit_receive(session.touch_display.touch_i2c_device_handle, status_register,
+        sizeof(status_register), &status, sizeof(status), 20);
     if(result != ESP_OK || (status & ready_mask) == 0u)
     {
         return result;
@@ -136,8 +131,7 @@ static esp_err_t kct_guition_coconut_poll_touch(void)
 
     kct_touch_controllers_point points[5] = {0};
     size_t point_count = 0u;
-    result = kct_device_session_read_touch_points(&session, points,
-        sizeof(points) / sizeof(points[0]), &point_count);
+    result = kct_device_session_read_touch_points(&session, points, sizeof(points) / sizeof(points[0]), &point_count);
     if(result != ESP_OK)
     {
         return result;
@@ -147,8 +141,8 @@ static esp_err_t kct_guition_coconut_poll_touch(void)
     {
         if(points[index].is_pressed)
         {
-            kct_guition_coconut_scene_touch(&scene, true, points[index].x_position,
-                points[index].y_position, (uint64_t)esp_timer_get_time());
+            kct_guition_coconut_scene_touch(&scene, true, points[index].x_position, points[index].y_position,
+                (uint64_t)esp_timer_get_time());
 
             return ESP_OK;
         }
@@ -197,16 +191,15 @@ static esp_err_t kct_guition_coconut_run(kct_timer *timer)
                 previous_touch_result = result;
             }
             now_microseconds = (uint64_t)esp_timer_get_time();
-            next_touch_microseconds = kct_timer_next_deadline(next_touch_microseconds,
-                now_microseconds, touch_period_microseconds);
+            next_touch_microseconds =
+                kct_timer_next_deadline(next_touch_microseconds, now_microseconds, touch_period_microseconds);
         }
 
         if(now_microseconds >= next_frame_microseconds)
         {
-            next_frame_microseconds = kct_timer_next_deadline(next_frame_microseconds,
-                now_microseconds, frame_period_microseconds);
-            const bool animation_changed = kct_guition_coconut_scene_advance(&scene,
-                now_microseconds);
+            next_frame_microseconds =
+                kct_timer_next_deadline(next_frame_microseconds, now_microseconds, frame_period_microseconds);
+            const bool animation_changed = kct_guition_coconut_scene_advance(&scene, now_microseconds);
 
             result = kct_guition_coconut_flush();
             if(result != ESP_OK)
@@ -223,15 +216,14 @@ static esp_err_t kct_guition_coconut_run(kct_timer *timer)
             now_microseconds = (uint64_t)esp_timer_get_time();
             if(kct_guition_coconut_scene_update_fps(&scene, now_microseconds))
             {
-                printf("FPS: %u; coconuts: %u; throws: %u of %u\n",
-                    (unsigned int)scene.frames_per_second, scene.score,
+                printf("FPS: %u; coconuts: %u; throws: %u of %u\n", (unsigned int)scene.frames_per_second, scene.score,
                     scene.attempts, (unsigned int)KCT_COCONUT_SHOTS);
             }
         }
 
         // Wait for the next frame or touch poll. Yield if rendering has overrun.
-        const uint64_t deadline = next_frame_microseconds < next_touch_microseconds ?
-            next_frame_microseconds : next_touch_microseconds;
+        const uint64_t deadline =
+            next_frame_microseconds < next_touch_microseconds ? next_frame_microseconds : next_touch_microseconds;
         if(deadline <= kct_timer_now())
         {
             vTaskDelay(1u);
@@ -285,8 +277,8 @@ void app_main(void)
         return;
     }
 
-    printf("Render buffer: %zu bytes in PSRAM; internal free: %zu; PSRAM free: %zu\n",
-        render_bytes, heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
+    printf("Render buffer: %zu bytes in PSRAM; internal free: %zu; PSRAM free: %zu\n", render_bytes,
+        heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
         heap_caps_get_free_size(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
 
     result = kct_device_session_initialize_from_build_profile(&session, false);
@@ -299,12 +291,12 @@ void app_main(void)
 
     uint16_t width_pixels = 0u;
     uint16_t height_pixels = 0u;
-    result = kct_touch_display_and_mcu_development_devices_get_dimensions(&session.touch_display,
-        &width_pixels, &height_pixels);
+    result = kct_touch_display_and_mcu_development_devices_get_dimensions(&session.touch_display, &width_pixels,
+        &height_pixels);
     if(result != ESP_OK || width_pixels != KCT_COCONUT_WIDTH || height_pixels != KCT_COCONUT_HEIGHT)
     {
-        fprintf(stderr, "FAIL: unexpected display dimensions: %u x %u (%s)\n",
-            (unsigned int)width_pixels, (unsigned int)height_pixels, esp_err_to_name(result));
+        fprintf(stderr, "FAIL: unexpected display dimensions: %u x %u (%s)\n", (unsigned int)width_pixels,
+            (unsigned int)height_pixels, esp_err_to_name(result));
         kct_guition_coconut_cleanup();
 
         return;

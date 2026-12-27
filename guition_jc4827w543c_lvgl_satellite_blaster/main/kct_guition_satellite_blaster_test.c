@@ -38,8 +38,8 @@ static bool muted;
 static void kct_satellite_publish_audio(void)
 {
     sound.muted = muted || game.phase == KCT_SATELLITE_PAUSE;
-    sound.engine = game.phase == KCT_SATELLITE_PLAY &&
-        (game.controls & (KCT_SATELLITE_FORWARD | KCT_SATELLITE_REVERSE)) != 0;
+    sound.engine =
+        game.phase == KCT_SATELLITE_PLAY && (game.controls & (KCT_SATELLITE_FORWARD | KCT_SATELLITE_REVERSE)) != 0;
     kct_satellite_audio_submit(&sound);
 }
 
@@ -49,8 +49,8 @@ static esp_err_t kct_guition_satellite_blaster_validate_profile(void)
     const char *expected = "guition_jc4827w543c";
     const kct_device_configuration_identity display = kct_device_configuration_get_display_identity();
     const kct_device_configuration_identity mcu = kct_device_configuration_get_mcu_board_identity();
-    if(display.device_id == NULL || mcu.device_id == NULL ||
-        strcmp(display.device_id, expected) != 0 || strcmp(mcu.device_id, expected) != 0)
+    if(display.device_id == NULL || mcu.device_id == NULL || strcmp(display.device_id, expected) != 0 ||
+        strcmp(mcu.device_id, expected) != 0)
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -62,10 +62,8 @@ static esp_err_t kct_guition_satellite_blaster_validate_profile(void)
         return error;
     }
     if(panel.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
-        panel.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
-        panel.panel_width_pixels != KCT_SATELLITE_WIDTH ||
-        panel.panel_height_pixels != 272 ||
-        panel.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
+        panel.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI || panel.panel_width_pixels != KCT_SATELLITE_WIDTH ||
+        panel.panel_height_pixels != 272 || panel.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO)
     {
         return ESP_ERR_INVALID_STATE;
     }
@@ -81,9 +79,10 @@ static esp_err_t kct_guition_satellite_blaster_validate_profile(void)
     {
         return error;
     }
-    return touch.controller == KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 &&
-        touch.i2c_address == 0x5du && touch.screen_width_pixels == KCT_SATELLITE_WIDTH &&
-        touch.screen_height_pixels == 272 ? ESP_OK : ESP_ERR_INVALID_STATE;
+    return touch.controller == KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 && touch.i2c_address == 0x5du &&
+            touch.screen_width_pixels == KCT_SATELLITE_WIDTH && touch.screen_height_pixels == 272 ?
+        ESP_OK :
+        ESP_ERR_INVALID_STATE;
 }
 
 /// @brief Preserve valid reports, and suppress interrupted contacts after I2C errors.
@@ -93,8 +92,8 @@ static void kct_guition_satellite_blaster_read_touch(lv_indev_t *input, lv_indev
     kct_touch_controllers_point points[5] = {0};
     size_t count = 0u;
     bool fresh = false;
-    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(
-        &session.touch_display.touch_device, points, 5u, &count, &fresh, 20);
+    const esp_err_t error = kct_touch_controllers_gt911_read_fresh_points(&session.touch_display.touch_device, points,
+        5u, &count, &fresh, 20);
     if(error != ESP_OK)
     {
         if(!suppress_contact)
@@ -107,12 +106,14 @@ static void kct_guition_satellite_blaster_read_touch(lv_indev_t *input, lv_indev
     }
     else if(fresh)
     {
-        if(!count) suppress_contact = false;
+        if(!count)
+            suppress_contact = false;
         unsigned controls = 0;
         touch_pressed = false;
         for(size_t i = 0; !suppress_contact && i < count && i < 5; ++i)
         {
-            if(!points[i].is_pressed) continue;
+            if(!points[i].is_pressed)
+                continue;
             const int x = points[i].x_position;
             const int y = points[i].y_position;
             if(game.phase == KCT_SATELLITE_PLAY && y >= 32)
@@ -210,7 +211,8 @@ static void kct_satellite_refresh(void)
     kct_guition_satellite_blaster_text(shield_label, text);
     snprintf(text, sizeof(text), "%06d", game.score);
     kct_guition_satellite_blaster_text(score_label, text);
-    if(playing) return;
+    if(playing)
+        return;
 
     static const char *const titles[] = {"SATELLITE", "", "PAUSED", "CLEAR!", "SHIP LOST", "VICTORY"};
     static const char *const actions[] = {"LAUNCH", "", "RESUME", "NEXT LEVEL", "RETRY", "PLAY AGAIN"};
@@ -232,10 +234,11 @@ static void kct_satellite_refresh(void)
         }
         else
         {
-            snprintf(text, sizeof(text), "%s", game.phase == KCT_SATELLITE_PAUSE ?
-                "Hold FIRE for rapid shots.\nFWD and REV control thrust." :
-                (game.phase == KCT_SATELLITE_WON ? "70 satellites cleared.\nAll five orbits are clean!" :
-                "Shields depleted.\nLaunch again from level 1."));
+            snprintf(text, sizeof(text), "%s",
+                game.phase == KCT_SATELLITE_PAUSE ?
+                    "Hold FIRE for rapid shots.\nFWD and REV control thrust." :
+                    (game.phase == KCT_SATELLITE_WON ? "70 satellites cleared.\nAll five orbits are clean!" :
+                                                       "Shields depleted.\nLaunch again from level 1."));
         }
         kct_guition_satellite_blaster_text(hint, text);
     }
@@ -243,7 +246,8 @@ static void kct_satellite_refresh(void)
 
 static void kct_satellite_button_event(lv_event_t *event)
 {
-    if(suppress_contact) return;
+    if(suppress_contact)
+        return;
     if(lv_event_get_target(event) == lv_obj_get_parent(mute_label))
     {
         muted = !muted;
@@ -269,7 +273,8 @@ static void kct_satellite_button_event(lv_event_t *event)
 static lv_obj_t *kct_satellite_button(lv_obj_t *parent, int x, int y, int w, int h, const char *caption)
 {
     lv_obj_t *button = lv_button_create(parent);
-    if(button == NULL) return NULL;
+    if(button == NULL)
+        return NULL;
     lv_obj_remove_style_all(button);
     lv_obj_set_pos(button, x, y);
     lv_obj_set_size(button, w, h);
@@ -281,10 +286,11 @@ static lv_obj_t *kct_satellite_button(lv_obj_t *parent, int x, int y, int w, int
     lv_obj_set_style_bg_color(button, lv_color_hex(0xffdb5e), LV_STATE_PRESSED);
     lv_obj_set_style_border_width(button, 1, 0);
     lv_obj_set_style_border_color(button, lv_color_hex(0xbcffff), 0);
-    if(h <= 30 || parent == card) lv_obj_add_event_cb(button, kct_satellite_button_event, LV_EVENT_CLICKED, NULL);
-    lv_obj_t *label = kct_guition_satellite_blaster_label(button, 0, 0, caption,
-        &lv_font_montserrat_14, 0x051637);
-    if(label != NULL) lv_obj_center(label);
+    if(h <= 30 || parent == card)
+        lv_obj_add_event_cb(button, kct_satellite_button_event, LV_EVENT_CLICKED, NULL);
+    lv_obj_t *label = kct_guition_satellite_blaster_label(button, 0, 0, caption, &lv_font_montserrat_14, 0x051637);
+    if(label != NULL)
+        lv_obj_center(label);
     return label;
 }
 
@@ -302,20 +308,23 @@ static lv_obj_t *kct_satellite_caption(int y, const char *text, const lv_font_t 
 static esp_err_t kct_guition_satellite_blaster_create_screen(void)
 {
     lv_obj_t *screen = lv_screen_active();
-    if(screen == NULL) return ESP_ERR_INVALID_STATE;
+    if(screen == NULL)
+        return ESP_ERR_INVALID_STATE;
     lv_obj_remove_style_all(screen);
     lv_obj_set_scrollable(screen, false);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(screen, lv_color_hex(0x050a20), 0);
     canvas = lv_canvas_create(screen);
-    if(canvas == NULL) return ESP_ERR_NO_MEM;
-    lv_canvas_set_buffer(canvas, background_pixels + KCT_SATELLITE_PIXELS, KCT_SATELLITE_WIDTH,
-        KCT_SATELLITE_HEIGHT, LV_COLOR_FORMAT_RGB565);
+    if(canvas == NULL)
+        return ESP_ERR_NO_MEM;
+    lv_canvas_set_buffer(canvas, background_pixels + KCT_SATELLITE_PIXELS, KCT_SATELLITE_WIDTH, KCT_SATELLITE_HEIGHT,
+        LV_COLOR_FORMAT_RGB565);
     lv_obj_set_pos(canvas, 0, 32);
     lv_obj_set_clickable(canvas, false);
     lv_obj_set_scrollable(canvas, false);
     header = lv_obj_create(screen);
-    if(header == NULL) return ESP_ERR_NO_MEM;
+    if(header == NULL)
+        return ESP_ERR_NO_MEM;
     lv_obj_remove_style_all(header);
     lv_obj_set_size(header, 480, 32);
     lv_obj_set_scrollable(header, false);
@@ -324,17 +333,20 @@ static esp_err_t kct_guition_satellite_blaster_create_screen(void)
     shield_label = kct_guition_satellite_blaster_label(header, 231, 8, "", &lv_font_montserrat_14, 0xff8599);
     score_label = kct_guition_satellite_blaster_label(header, 316, 4, "", &lv_font_montserrat_20, 0xffdb65);
     lv_obj_t *pause_label = kct_satellite_button(header, 399, 1, 78, 30, "PAUSE");
-    if(!level_label || !quota_label || !shield_label || !score_label || !pause_label) return ESP_ERR_NO_MEM;
+    if(!level_label || !quota_label || !shield_label || !score_label || !pause_label)
+        return ESP_ERR_NO_MEM;
     pause_button = lv_obj_get_parent(pause_label);
     mute_label = kct_satellite_button(screen, 3, 1, 81, 30, "MUTE");
-    if(!mute_label) return ESP_ERR_NO_MEM;
+    if(!mute_label)
+        return ESP_ERR_NO_MEM;
     lv_obj_set_style_radius(lv_obj_get_parent(mute_label), 15, 0);
     for(int i = 0; i < KCT_SATELLITE_BUTTONS; ++i)
     {
         const kct_satellite_control *control = &kct_satellite_buttons[i];
-        lv_obj_t *label = kct_satellite_button(screen, control->x, control->y,
-            control->width, control->height, control->caption);
-        if(!label) return ESP_ERR_NO_MEM;
+        lv_obj_t *label =
+            kct_satellite_button(screen, control->x, control->y, control->width, control->height, control->caption);
+        if(!label)
+            return ESP_ERR_NO_MEM;
         lv_obj_t *button = lv_obj_get_parent(label);
         flight_buttons[i] = button;
         // The input callback handles concurrent contacts across these buttons.
@@ -350,7 +362,8 @@ static esp_err_t kct_guition_satellite_blaster_create_screen(void)
         lv_obj_set_style_border_color(button, lv_color_hex(fire ? 0xffefbd : 0xd0faff), 0);
     }
     card = lv_obj_create(screen);
-    if(!card) return ESP_ERR_NO_MEM;
+    if(!card)
+        return ESP_ERR_NO_MEM;
     lv_obj_remove_style_all(card);
     lv_obj_set_scrollable(card, false);
     lv_obj_set_pos(card, 104, 41);
@@ -366,7 +379,8 @@ static esp_err_t kct_guition_satellite_blaster_create_screen(void)
     subtitle = kct_satellite_caption(54, "", &lv_font_montserrat_20, 0xffae49);
     hint = kct_satellite_caption(91, "", &lv_font_montserrat_14, 0xd7e8ff);
     action_label = kct_satellite_button(card, 42, 147, 186, 46, "LAUNCH");
-    if(!heading || !subtitle || !hint || !action_label) return ESP_ERR_NO_MEM;
+    if(!heading || !subtitle || !hint || !action_label)
+        return ESP_ERR_NO_MEM;
     kct_satellite_refresh();
     return ESP_OK;
 }
@@ -374,7 +388,8 @@ static esp_err_t kct_guition_satellite_blaster_create_screen(void)
 static void kct_guition_satellite_blaster_animate(lv_timer_t *timer)
 {
     (void)timer;
-    if(game.phase != KCT_SATELLITE_PLAY) return;
+    if(game.phase != KCT_SATELLITE_PLAY)
+        return;
     const uint64_t now = kct_timer_now();
     const uint64_t elapsed = now - last_frame;
     last_frame = now;
@@ -435,9 +450,10 @@ void app_main(void)
         session_attempted = true;
         result = kct_device_session_initialize_from_build_profile(&session, false);
     }
-    if(result == ESP_OK && (session.touch_display.detected_touch_controller !=
-        KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 || session.touch_display.detected_touch_i2c_address != 0x5du ||
-        session.touch_display.touch_i2c_device_handle == NULL))
+    if(result == ESP_OK &&
+        (session.touch_display.detected_touch_controller != KCT_TOUCH_CONTROLLERS_CONTROLLER_GT911 ||
+            session.touch_display.detected_touch_i2c_address != 0x5du ||
+            session.touch_display.touch_i2c_device_handle == NULL))
     {
         result = ESP_ERR_INVALID_STATE;
     }

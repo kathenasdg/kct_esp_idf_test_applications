@@ -42,8 +42,8 @@ static void worker(void *arg)
         while(offset < sizeof(pcm))
         {
             size_t written = 0;
-            esp_err_t err = kct_audio_devices_write(&audio, (const uint8_t *)pcm + offset,
-                sizeof(pcm) - offset, &written, 20u);
+            esp_err_t err =
+                kct_audio_devices_write(&audio, (const uint8_t *)pcm + offset, sizeof(pcm) - offset, &written, 20u);
             if(err != ESP_OK && err != ESP_ERR_TIMEOUT)
             {
                 fprintf(stderr, "Witch audio stopped: %s\n", esp_err_to_name(err));
@@ -72,12 +72,10 @@ bool witch_audio_start(void)
 {
     esp_err_t err = kct_audio_devices_initialize_from_build_profile(&audio);
     if(err != ESP_OK || !audio.configuration.output_enabled || audio.configuration.input_enabled ||
-        audio.configuration.sample_rate_hertz != WITCH_AUDIO_RATE ||
-        audio.configuration.bits_per_sample != 16u ||
+        audio.configuration.sample_rate_hertz != WITCH_AUDIO_RATE || audio.configuration.bits_per_sample != 16u ||
         audio.configuration.channels != WITCH_AUDIO_CHANNELS)
     {
-        fprintf(stderr, "Witch audio unavailable: %s\n",
-            esp_err_to_name(err == ESP_OK ? ESP_ERR_NOT_SUPPORTED : err));
+        fprintf(stderr, "Witch audio unavailable: %s\n", esp_err_to_name(err == ESP_OK ? ESP_ERR_NOT_SUPPORTED : err));
         (void)kct_audio_devices_deinitialize(&audio);
         return false;
     }

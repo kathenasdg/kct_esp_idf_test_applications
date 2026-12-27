@@ -95,17 +95,25 @@ typedef struct
 } kct_guition_slalom_scene;
 
 void kct_guition_slalom_scene_initialize(kct_guition_slalom_scene *scene);
+
 void kct_guition_slalom_scene_set_audio_available(kct_guition_slalom_scene *scene, bool available);
-void kct_guition_slalom_scene_touch_report(kct_guition_slalom_scene *scene,
-    const kct_guition_slalom_contact *contacts, size_t count);
+
+void kct_guition_slalom_scene_touch_report(kct_guition_slalom_scene *scene, const kct_guition_slalom_contact *contacts,
+    size_t count);
+
 void kct_guition_slalom_scene_advance(kct_guition_slalom_scene *scene, uint64_t elapsed_us);
+
 kct_guition_slalom_sound kct_guition_slalom_scene_take_sound(kct_guition_slalom_scene *scene);
 /// @brief Copy the scene and consume pending dirty tiles. The caller must hold the scene lock.
-void kct_guition_slalom_scene_snapshot(kct_guition_slalom_scene *scene,
-    kct_guition_slalom_scene *snapshot);
+void kct_guition_slalom_scene_snapshot(kct_guition_slalom_scene *scene, kct_guition_slalom_scene *snapshot);
+
 bool kct_guition_slalom_scene_next_dirty(const kct_guition_slalom_scene *scene,
     kct_guition_slalom_rectangle *rectangle);
+
 void kct_guition_slalom_scene_clear_dirty(kct_guition_slalom_scene *scene,
     const kct_guition_slalom_rectangle *rectangle);
+
 bool kct_guition_slalom_scene_render(const kct_guition_slalom_scene *scene,
     const kct_guition_slalom_rectangle *rectangle, uint16_t *pixels, size_t capacity);
+
+// End of file.

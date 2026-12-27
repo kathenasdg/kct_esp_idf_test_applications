@@ -27,15 +27,15 @@ static void kct_guition_wireless_test_frequencies(void)
 {
     for(unsigned int channel = 1u; channel <= 13u; channel++)
     {
-        kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, channel) ==
-            2407u + 5u * channel, "Wi-Fi channel mapping");
-        kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_ESPNOW, channel) ==
-            2407u + 5u * channel, "ESP-NOW channel mapping");
+        kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, channel) == 2407u + 5u * channel,
+            "Wi-Fi channel mapping");
+        kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_ESPNOW, channel) == 2407u + 5u * channel,
+            "ESP-NOW channel mapping");
     }
-    kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, 14u) == 2484u,
-        "Wi-Fi channel 14 exception");
+    kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, 14u) == 2484u, "Wi-Fi channel 14 exception");
     kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, 0u) == 0u &&
-        kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, 15u) == 0u, "invalid Wi-Fi channel");
+            kct_guition_wireless_frequency(KCT_WIRELESS_WIFI, 15u) == 0u,
+        "invalid Wi-Fi channel");
     unsigned int frequencies[40] = {0};
     for(unsigned int channel = 0u; channel < 40u; channel++)
     {
@@ -48,16 +48,18 @@ static void kct_guition_wireless_test_frequencies(void)
         kct_unit_test_check(frequencies[index] == 1u, "all BLE frequencies exactly once");
     }
     kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 37u) == 2402u &&
-        kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 38u) == 2426u &&
-        kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 39u) == 2480u &&
-        kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 40u) == 0u, "BLE advertising mapping");
+            kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 38u) == 2426u &&
+            kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 39u) == 2480u &&
+            kct_guition_wireless_frequency(KCT_WIRELESS_BLE, 40u) == 0u,
+        "BLE advertising mapping");
     for(unsigned int channel = 0u; channel < 79u; channel++)
     {
-        kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_CLASSIC, channel) ==
-            2402u + channel, "Classic reference mapping");
+        kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_CLASSIC, channel) == 2402u + channel,
+            "Classic reference mapping");
     }
     kct_unit_test_check(kct_guition_wireless_frequency(KCT_WIRELESS_CLASSIC, 79u) == 0u &&
-        kct_guition_wireless_frequency(42u, 1u) == 0u, "invalid reference");
+            kct_guition_wireless_frequency(42u, 1u) == 0u,
+        "invalid reference");
 }
 
 static void kct_guition_wireless_test_records(void)
@@ -71,7 +73,8 @@ static void kct_guition_wireless_test_records(void)
     observation.name[0] = '\0';
     kct_guition_wireless_record(&model, &observation);
     kct_unit_test_check(model.counts[0] == 1u && model.entries[0][0].rssi == -40 &&
-        strcmp(model.entries[0][0].name, "AP") == 0, "update and retain name");
+            strcmp(model.entries[0][0].name, "AP") == 0,
+        "update and retain name");
     observation.protocol = KCT_WIRELESS_ESPNOW;
     kct_guition_wireless_record(&model, &observation);
     observation.address[0] = 1u;
@@ -88,7 +91,7 @@ static void kct_guition_wireless_test_records(void)
     kct_guition_wireless_record(&model, &observation);
     uint8_t indices[KCT_WIRELESS_CAPACITY];
     kct_unit_test_check(kct_guition_wireless_rank(&model, KCT_WIRELESS_BLE, indices) == 0u &&
-        model.counts[KCT_WIRELESS_WIFI] == 1u && model.counts[KCT_WIRELESS_ESPNOW] == 2u,
+            model.counts[KCT_WIRELESS_WIFI] == 1u && model.counts[KCT_WIRELESS_ESPNOW] == 2u,
         "BLE reference cannot retain observations");
     kct_unit_test_check(kct_guition_wireless_rank(&model, KCT_WIRELESS_CLASSIC, indices) == 0u,
         "no fabricated Classic observations");
@@ -118,20 +121,21 @@ static void kct_guition_wireless_test_capacity(void)
     }
     uint8_t indices[KCT_WIRELESS_CAPACITY];
     const size_t count = kct_guition_wireless_rank(&model, KCT_WIRELESS_WIFI, indices);
-    kct_unit_test_check(count == KCT_WIRELESS_CAPACITY && model.entries[0][indices[0]].address[0] ==
-        KCT_WIRELESS_CAPACITY, "bounded table and strongest first");
+    kct_unit_test_check(count == KCT_WIRELESS_CAPACITY &&
+            model.entries[0][indices[0]].address[0] == KCT_WIRELESS_CAPACITY,
+        "bounded table and strongest first");
     for(size_t index = 1u; index < count; index++)
     {
-        kct_unit_test_check(model.entries[0][indices[index - 1u]].rssi >=
-            model.entries[0][indices[index]].rssi && model.entries[0][indices[index]].address[0] != 0u,
+        kct_unit_test_check(model.entries[0][indices[index - 1u]].rssi >= model.entries[0][indices[index]].rssi &&
+                model.entries[0][indices[index]].address[0] != 0u,
             "descending RSSI and oldest eviction");
     }
 }
 
 static void kct_guition_wireless_test_display(void)
 {
-    kct_unit_test_check(kct_guition_wireless_strength(-110) == 0u &&
-        kct_guition_wireless_strength(-65) == 50u && kct_guition_wireless_strength(-10) == 100u,
+    kct_unit_test_check(kct_guition_wireless_strength(-110) == 0u && kct_guition_wireless_strength(-65) == 50u &&
+            kct_guition_wireless_strength(-10) == 100u,
         "RSSI visual scale clamps");
     char name[KCT_WIRELESS_NAME_SIZE];
     uint8_t bytes[] = {'A', 0x1bu, 0xffu, 'B', 0u, 'C'};

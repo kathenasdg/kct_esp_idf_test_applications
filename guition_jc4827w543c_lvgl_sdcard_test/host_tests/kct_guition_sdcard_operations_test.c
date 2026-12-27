@@ -46,8 +46,7 @@ esp_err_t kct_storage_controllers_deinitialize(kct_storage_controllers *storage)
     return unmount_error;
 }
 
-esp_err_t kct_storage_controllers_write_text(const kct_storage_controllers *storage, const char *name,
-    const char *text)
+esp_err_t kct_storage_controllers_write_text(const kct_storage_controllers *storage, const char *name, const char *text)
 {
     assert(storage->sdcard.mounted);
     writes++;
@@ -63,8 +62,8 @@ esp_err_t kct_storage_controllers_write_text(const kct_storage_controllers *stor
     return ESP_OK;
 }
 
-esp_err_t kct_storage_controllers_read_text(const kct_storage_controllers *storage, const char *name,
-    char *text, size_t capacity)
+esp_err_t kct_storage_controllers_read_text(const kct_storage_controllers *storage, const char *name, char *text,
+    size_t capacity)
 {
     assert(storage->sdcard.mounted);
     assert(strcmp(name, filename) == 0);
@@ -97,8 +96,8 @@ static void kct_guition_sdcard_test_fixtures(void)
         assert(!kct_guition_sdcard_make_text(fixture, text, fixture->length));
         assert(kct_guition_sdcard_make_text(fixture, text, fixture->length + 1u));
         assert(strlen(text) == lengths[index]);
-        assert(strncmp(text, fixture->text, strlen(fixture->text) < lengths[index] ?
-            strlen(fixture->text) : lengths[index]) == 0);
+        assert(strncmp(text, fixture->text,
+                   strlen(fixture->text) < lengths[index] ? strlen(fixture->text) : lengths[index]) == 0);
         memcpy(first_bytes[index], text, 2u);
         first_bytes[index][2] = '\0';
 

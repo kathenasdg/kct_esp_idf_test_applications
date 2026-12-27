@@ -26,8 +26,7 @@ static const uint32_t palette[KCT_PRISM_SHAPES] =
 
 static uint16_t kct_guition_prism_rgb565(uint32_t colour)
 {
-    return (uint16_t)(((colour >> 8u) & 0xf800u) |
-        ((colour >> 5u) & 0x07e0u) | ((colour >> 3u) & 0x001fu));
+    return (uint16_t)(((colour >> 8u) & 0xf800u) | ((colour >> 5u) & 0x07e0u) | ((colour >> 3u) & 0x001fu));
 }
 
 uint32_t kct_guition_prism_mix(uint32_t a, uint32_t b, unsigned int alpha)
@@ -45,8 +44,8 @@ uint32_t kct_guition_prism_mix(uint32_t a, uint32_t b, unsigned int alpha)
 }
 
 /// @brief Three-stop colour interpolation, with a shared midpoint.
-static uint32_t kct_guition_prism_spectrum(uint32_t left, uint32_t centre, uint32_t right,
-    unsigned int position, unsigned int extent)
+static uint32_t kct_guition_prism_spectrum(uint32_t left, uint32_t centre, uint32_t right, unsigned int position,
+    unsigned int extent)
 {
     const unsigned int half = extent / 2u;
     if(position <= half)
@@ -73,8 +72,7 @@ bool kct_guition_prism_draw_background(uint16_t *pixels, size_t capacity)
         const uint32_t right = kct_guition_prism_mix(0x268c83u, 0x173d68u, shade);
         for(unsigned int x = 0u; x < KCT_PRISM_BACKGROUND_WIDTH; ++x)
         {
-            uint32_t colour = kct_guition_prism_spectrum(left, centre, right, x,
-                KCT_PRISM_BACKGROUND_WIDTH - 1u);
+            uint32_t colour = kct_guition_prism_spectrum(left, centre, right, x, KCT_PRISM_BACKGROUND_WIDTH - 1u);
             const unsigned int facet = (x + 2u * y) % 112u;
             if(facet < 35u)
             {
@@ -95,13 +93,12 @@ static void kct_guition_prism_pixel(kct_guition_prism_surface surface, int x, in
 {
     if(x >= 0 && y >= 0 && x < surface.width && y < surface.height)
     {
-        surface.pixels[(size_t)y * (size_t)surface.width + (size_t)x] =
-            kct_guition_prism_rgb565(colour);
+        surface.pixels[(size_t)y * (size_t)surface.width + (size_t)x] = kct_guition_prism_rgb565(colour);
     }
 }
 
-static void kct_guition_prism_rectangle(kct_guition_prism_surface surface, int x, int y,
-    int width, int height, uint32_t colour)
+static void kct_guition_prism_rectangle(kct_guition_prism_surface surface, int x, int y, int width, int height,
+    uint32_t colour)
 {
     for(int row = y; row < y + height; ++row)
     {
@@ -113,8 +110,8 @@ static void kct_guition_prism_rectangle(kct_guition_prism_surface surface, int x
 }
 
 /// @brief Hand-shaded jewel face with highlight, beveled edge and depth.
-static void kct_guition_prism_jewel(kct_guition_prism_surface surface, int x, int y, int size,
-    uint32_t colour, bool ghost, bool active)
+static void kct_guition_prism_jewel(kct_guition_prism_surface surface, int x, int y, int size, uint32_t colour,
+    bool ghost, bool active)
 {
     const uint32_t dark = kct_guition_prism_mix(colour, 0x10152au, 133u);
     const uint32_t light = kct_guition_prism_mix(colour, 0xffffffu, 155u);
@@ -123,8 +120,7 @@ static void kct_guition_prism_jewel(kct_guition_prism_surface surface, int x, in
     {
         for(int column = 1; column < size - 1; ++column)
         {
-            const bool clipped_corner = (column == 1 || column == size - 2) &&
-                (row == 1 || row == size - 2);
+            const bool clipped_corner = (column == 1 || column == size - 2) && (row == 1 || row == size - 2);
             if(clipped_corner)
             {
                 continue;
@@ -172,8 +168,8 @@ static void kct_guition_prism_jewel(kct_guition_prism_surface surface, int x, in
     }
 }
 
-static void kct_guition_prism_piece_art(kct_guition_prism_surface surface,
-    unsigned int kind, unsigned int rotation, int x, int y, int size, bool ghost, bool active)
+static void kct_guition_prism_piece_art(kct_guition_prism_surface surface, unsigned int kind, unsigned int rotation,
+    int x, int y, int size, bool ghost, bool active)
 {
     const kct_guition_prism_shape shape = kct_guition_prism_shape_at(kind, rotation);
     if(kind >= KCT_PRISM_SHAPES)
@@ -186,8 +182,8 @@ static void kct_guition_prism_piece_art(kct_guition_prism_surface surface,
         {
             if((shape.mask & (1u << (row * 4u + column))) != 0u)
             {
-                kct_guition_prism_jewel(surface, x + (int)column * size, y + (int)row * size,
-                    size, palette[kind], ghost, active);
+                kct_guition_prism_jewel(surface, x + (int)column * size, y + (int)row * size, size, palette[kind],
+                    ghost, active);
             }
         }
     }
@@ -214,8 +210,8 @@ bool kct_guition_prism_draw_board(uint16_t *pixels, size_t capacity, const kct_g
         uint32_t well[KCT_PRISM_COLUMNS], grid[KCT_PRISM_COLUMNS], glint[KCT_PRISM_COLUMNS];
         for(unsigned int column = 0u; column < KCT_PRISM_COLUMNS; ++column)
         {
-            well[column] = kct_guition_prism_spectrum(upper_left, upper_middle, upper_right,
-                column, KCT_PRISM_COLUMNS - 1u);
+            well[column] =
+                kct_guition_prism_spectrum(upper_left, upper_middle, upper_right, column, KCT_PRISM_COLUMNS - 1u);
             grid[column] = kct_guition_prism_mix(well[column], 0xa4baddu, 42u);
             glint[column] = kct_guition_prism_mix(well[column], 0xcebdffu, 23u);
         }
@@ -249,8 +245,7 @@ bool kct_guition_prism_draw_board(uint16_t *pixels, size_t capacity, const kct_g
                     colour = kct_guition_prism_mix(colour, 0x121a32u, 115u);
                 }
             }
-            surface.pixels[(size_t)y * (size_t)surface.width + (size_t)x] =
-                kct_guition_prism_rgb565(colour);
+            surface.pixels[(size_t)y * (size_t)surface.width + (size_t)x] = kct_guition_prism_rgb565(colour);
         }
     }
 
@@ -266,8 +261,7 @@ bool kct_guition_prism_draw_board(uint16_t *pixels, size_t capacity, const kct_g
             if(kind != 0u && kind <= KCT_PRISM_SHAPES)
             {
                 kct_guition_prism_jewel(surface, KCT_PRISM_FIELD_X + x * KCT_PRISM_CELL,
-                    KCT_PRISM_FIELD_Y + y * KCT_PRISM_CELL, KCT_PRISM_CELL, palette[kind - 1u],
-                    false, false);
+                    KCT_PRISM_FIELD_Y + y * KCT_PRISM_CELL, KCT_PRISM_CELL, palette[kind - 1u], false, false);
             }
         }
     }
@@ -310,11 +304,10 @@ bool kct_guition_prism_draw_board(uint16_t *pixels, size_t capacity, const kct_g
         const int landing = kct_guition_prism_landing(game);
         if(landing > game->piece.y)
         {
-            kct_guition_prism_piece_art(surface, game->piece.kind, game->piece.rotation,
-                x, KCT_PRISM_FIELD_Y + landing * KCT_PRISM_CELL, KCT_PRISM_CELL, true, false);
+            kct_guition_prism_piece_art(surface, game->piece.kind, game->piece.rotation, x,
+                KCT_PRISM_FIELD_Y + landing * KCT_PRISM_CELL, KCT_PRISM_CELL, true, false);
         }
-        kct_guition_prism_piece_art(surface, game->piece.kind, game->piece.rotation,
-            x, y, KCT_PRISM_CELL, false, true);
+        kct_guition_prism_piece_art(surface, game->piece.kind, game->piece.rotation, x, y, KCT_PRISM_CELL, false, true);
     }
 
     return true;
@@ -334,7 +327,7 @@ bool kct_guition_prism_draw_preview(uint16_t *pixels, size_t capacity, const kct
             const bool first = x < surface.width / 2;
             const unsigned int shade = (unsigned int)(y * 255 / (surface.height - 1));
             uint32_t colour = first ? kct_guition_prism_mix(0x49326bu, 0x242344u, shade) :
-                kct_guition_prism_mix(0x205e57u, 0x133a45u, shade);
+                                      kct_guition_prism_mix(0x205e57u, 0x133a45u, shade);
             if(y == 0 || y == surface.height - 1 || x == 0 || x == 63 || x == 127)
             {
                 colour = first ? 0x9c78c5u : 0x57a99eu;

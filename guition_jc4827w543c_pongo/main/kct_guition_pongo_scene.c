@@ -43,17 +43,17 @@ static kct_guition_pongo_rectangle paddle_rect(int x, float y)
 {
     int top = rounded(y) - KCT_PONGO_PADDLE_HEIGHT / 2;
 
-    return (kct_guition_pongo_rectangle){x, top, x + KCT_PONGO_PADDLE_WIDTH,
-        top + KCT_PONGO_PADDLE_HEIGHT};
+    return (kct_guition_pongo_rectangle){x, top, x + KCT_PONGO_PADDLE_WIDTH, top + KCT_PONGO_PADDLE_HEIGHT};
 }
 
 static kct_guition_pongo_rectangle ball_rect(const kct_guition_pongo_scene *scene)
 {
     int x = rounded(scene->ball_x), y = rounded(scene->ball_y);
 
-    return (kct_guition_pongo_rectangle){x - KCT_PONGO_BALL_RADIUS,
-        y - KCT_PONGO_BALL_RADIUS, x + KCT_PONGO_BALL_RADIUS,
-        y + KCT_PONGO_BALL_RADIUS};
+    return (kct_guition_pongo_rectangle)
+    {
+        x - KCT_PONGO_BALL_RADIUS, y - KCT_PONGO_BALL_RADIUS, x + KCT_PONGO_BALL_RADIUS, y + KCT_PONGO_BALL_RADIUS
+    };
 }
 
 static void mark(kct_guition_pongo_scene *scene, kct_guition_pongo_rectangle rectangle)
@@ -77,11 +77,11 @@ static void mark(kct_guition_pongo_scene *scene, kct_guition_pongo_rectangle rec
     }
 }
 
-static void mark_movement(kct_guition_pongo_scene *scene,
-    kct_guition_pongo_rectangle old, kct_guition_pongo_rectangle current)
+static void mark_movement(kct_guition_pongo_scene *scene, kct_guition_pongo_rectangle old,
+    kct_guition_pongo_rectangle current)
 {
-    if(old.x_start != current.x_start || old.y_start != current.y_start ||
-        old.x_end != current.x_end || old.y_end != current.y_end)
+    if(old.x_start != current.x_start || old.y_start != current.y_start || old.x_end != current.x_end ||
+        old.y_end != current.y_end)
     {
         mark(scene, old);
         mark(scene, current);
@@ -116,8 +116,11 @@ void kct_guition_pongo_scene_initialize(kct_guition_pongo_scene *scene)
 
 static kct_guition_pongo_rectangle mute_rect(void)
 {
-    return (kct_guition_pongo_rectangle){KCT_PONGO_MUTE_X, KCT_PONGO_MUTE_Y,
-        KCT_PONGO_MUTE_X + KCT_PONGO_MUTE_WIDTH, KCT_PONGO_MUTE_Y + KCT_PONGO_MUTE_HEIGHT};
+    return (kct_guition_pongo_rectangle)
+    {
+        KCT_PONGO_MUTE_X, KCT_PONGO_MUTE_Y, KCT_PONGO_MUTE_X + KCT_PONGO_MUTE_WIDTH,
+        KCT_PONGO_MUTE_Y + KCT_PONGO_MUTE_HEIGHT
+    };
 }
 
 void kct_guition_pongo_scene_set_audio_available(kct_guition_pongo_scene *scene, bool available)
@@ -148,8 +151,8 @@ kct_guition_pongo_sound kct_guition_pongo_scene_take_sound(kct_guition_pongo_sce
     return scene->muted || !scene->audio_available ? KCT_PONGO_SOUND_NONE : sound;
 }
 
-void kct_guition_pongo_scene_touch(kct_guition_pongo_scene *scene,
-    bool pressed, uint16_t x_position, uint16_t y_position)
+void kct_guition_pongo_scene_touch(kct_guition_pongo_scene *scene, bool pressed, uint16_t x_position,
+    uint16_t y_position)
 {
     if(!pressed)
     {
@@ -180,8 +183,7 @@ void kct_guition_pongo_scene_touch(kct_guition_pongo_scene *scene,
         return;
     }
 
-    if(!scene->touch_pressed &&
-        (scene->phase == KCT_PONGO_READY || scene->phase == KCT_PONGO_FINISHED))
+    if(!scene->touch_pressed && (scene->phase == KCT_PONGO_READY || scene->phase == KCT_PONGO_FINISHED))
     {
         const bool muted = scene->muted, available = scene->audio_available;
         kct_guition_pongo_scene_initialize(scene);
@@ -193,8 +195,8 @@ void kct_guition_pongo_scene_touch(kct_guition_pongo_scene *scene,
     scene->touch_pressed = true;
     if(y_position < KCT_PONGO_HEIGHT)
     {
-        scene->target_y = clamp((float)y_position, KCT_PONGO_COURT_TOP + HALF_PADDLE,
-            KCT_PONGO_COURT_BOTTOM - HALF_PADDLE);
+        scene->target_y =
+            clamp((float)y_position, KCT_PONGO_COURT_TOP + HALF_PADDLE, KCT_PONGO_COURT_BOTTOM - HALF_PADDLE);
     }
 }
 
@@ -244,8 +246,7 @@ static void step(kct_guition_pongo_scene *scene)
     scene->player_y = move_towards(scene->player_y, scene->target_y, 480.0f * dt);
     // The opponent is slower than the player and does not track a ball moving away.
     float cpu_target = scene->vx > 0.0f ? scene->ball_y : CENTRE_Y;
-    cpu_target = clamp(cpu_target, KCT_PONGO_COURT_TOP + HALF_PADDLE,
-        KCT_PONGO_COURT_BOTTOM - HALF_PADDLE);
+    cpu_target = clamp(cpu_target, KCT_PONGO_COURT_TOP + HALF_PADDLE, KCT_PONGO_COURT_BOTTOM - HALF_PADDLE);
     if(fabsf(cpu_target - scene->cpu_y) > 5.0f)
     {
         scene->cpu_y = move_towards(scene->cpu_y, cpu_target, 145.0f * dt);
@@ -346,8 +347,7 @@ void kct_guition_pongo_scene_advance(kct_guition_pongo_scene *scene, uint64_t el
     }
 }
 
-bool kct_guition_pongo_scene_next_dirty(const kct_guition_pongo_scene *scene,
-    kct_guition_pongo_rectangle *rectangle)
+bool kct_guition_pongo_scene_next_dirty(const kct_guition_pongo_scene *scene, kct_guition_pongo_rectangle *rectangle)
 {
     for(int y = 0; y < KCT_PONGO_TILE_ROWS; ++y)
     {
@@ -363,8 +363,11 @@ bool kct_guition_pongo_scene_next_dirty(const kct_guition_pongo_scene *scene,
             {
                 ++end;
             }
-            *rectangle = (kct_guition_pongo_rectangle){x * KCT_PONGO_TILE_WIDTH,
-                y * KCT_PONGO_TILE_HEIGHT, end * KCT_PONGO_TILE_WIDTH, (y + 1) * KCT_PONGO_TILE_HEIGHT};
+            *rectangle = (kct_guition_pongo_rectangle)
+            {
+                x * KCT_PONGO_TILE_WIDTH, y * KCT_PONGO_TILE_HEIGHT, end * KCT_PONGO_TILE_WIDTH,
+                (y + 1) * KCT_PONGO_TILE_HEIGHT
+            };
 
             return true;
         }
@@ -374,18 +377,16 @@ bool kct_guition_pongo_scene_next_dirty(const kct_guition_pongo_scene *scene,
 
 static bool valid_rectangle(const kct_guition_pongo_rectangle *r)
 {
-    return r && r->x_start >= 0 && r->y_start >= 0 && r->x_end <= KCT_PONGO_WIDTH &&
-        r->y_end <= KCT_PONGO_HEIGHT && r->x_start < r->x_end && r->y_start < r->y_end;
+    return r && r->x_start >= 0 && r->y_start >= 0 && r->x_end <= KCT_PONGO_WIDTH && r->y_end <= KCT_PONGO_HEIGHT &&
+        r->x_start < r->x_end && r->y_start < r->y_end;
 }
 
-void kct_guition_pongo_scene_clear_dirty(kct_guition_pongo_scene *scene,
-    const kct_guition_pongo_rectangle *r)
+void kct_guition_pongo_scene_clear_dirty(kct_guition_pongo_scene *scene, const kct_guition_pongo_rectangle *r)
 {
-    if(!valid_rectangle(r) || r->x_start % KCT_PONGO_TILE_WIDTH ||
-        r->x_end % KCT_PONGO_TILE_WIDTH || r->y_start % KCT_PONGO_TILE_HEIGHT ||
-        r->y_end % KCT_PONGO_TILE_HEIGHT)
+    if(!valid_rectangle(r) || r->x_start % KCT_PONGO_TILE_WIDTH || r->x_end % KCT_PONGO_TILE_WIDTH ||
+        r->y_start % KCT_PONGO_TILE_HEIGHT || r->y_end % KCT_PONGO_TILE_HEIGHT)
     {
-         return;
+        return;
     }
 
     for(int y = r->y_start / KCT_PONGO_TILE_HEIGHT; y < r->y_end / KCT_PONGO_TILE_HEIGHT; ++y)
@@ -435,8 +436,7 @@ static void fill(const canvas *c, int x, int y, int w, int h, uint16_t colour)
 
     for(int row = y0; row < y1; ++row)
     {
-        uint16_t *out = c->pixels + (size_t)(row - c->clip->y_start) * c->stride +
-            (size_t)(x0 - c->clip->x_start);
+        uint16_t *out = c->pixels + (size_t)(row - c->clip->y_start) * c->stride + (size_t)(x0 - c->clip->x_start);
         for(int col = x0; col < x1; ++col)
         {
             *out++ = colour;
@@ -453,8 +453,7 @@ static void text(const canvas *c, int x, int y, int scale, const char *s, uint16
 {
     for(; *s; ++s, x += 6 * scale)
     {
-        int index = *s >= '0' && *s <= '9' ? *s - '0' :
-            (*s >= 'A' && *s <= 'Z' ? *s - 'A' + 10 : -1);
+        int index = *s >= '0' && *s <= '9' ? *s - '0' : (*s >= 'A' && *s <= 'Z' ? *s - 'A' + 10 : -1);
         if(index < 0)
         {
             continue;
@@ -478,8 +477,8 @@ static void centred(const canvas *c, int centre, int y, int scale, const char *s
     text(c, centre - ((int)strlen(s) * 6 - 1) * scale / 2, y, scale, s, colour);
 }
 
-bool kct_guition_pongo_scene_render(const kct_guition_pongo_scene *scene,
-    const kct_guition_pongo_rectangle *r, uint16_t *pixels, size_t capacity)
+bool kct_guition_pongo_scene_render(const kct_guition_pongo_scene *scene, const kct_guition_pongo_rectangle *r,
+    uint16_t *pixels, size_t capacity)
 {
     if(!scene || !pixels || !valid_rectangle(r))
     {
@@ -511,8 +510,7 @@ bool kct_guition_pongo_scene_render(const kct_guition_pongo_scene *scene,
     centred(&c, 315, 5, 4, cpu, white);
     centred(&c, 240, 12, 2, "PONGO", white);
     draw_rect(&c, mute_rect(), grey);
-    fill(&c, KCT_PONGO_MUTE_X + 1, KCT_PONGO_MUTE_Y + 1,
-        KCT_PONGO_MUTE_WIDTH - 2, KCT_PONGO_MUTE_HEIGHT - 2, black);
+    fill(&c, KCT_PONGO_MUTE_X + 1, KCT_PONGO_MUTE_Y + 1, KCT_PONGO_MUTE_WIDTH - 2, KCT_PONGO_MUTE_HEIGHT - 2, black);
     const int mute_centre = KCT_PONGO_MUTE_X + KCT_PONGO_MUTE_WIDTH / 2;
     if(!scene->audio_available)
     {
@@ -534,12 +532,15 @@ bool kct_guition_pongo_scene_render(const kct_guition_pongo_scene *scene,
     {
         fill(&c, 88, 108, 304, 84, grey);
         fill(&c, 90, 110, 300, 80, black);
-        const char *heading = scene->phase == KCT_PONGO_READY ? "PONGO" :
+        const char *heading = scene->phase == KCT_PONGO_READY ?
+            "PONGO" :
             (scene->phase == KCT_PONGO_SERVE ? "GET READY" :
-                (scene->player_score == KCT_PONGO_WIN_SCORE ? "YOU WIN" : "CPU WINS"));
+                                               (scene->player_score == KCT_PONGO_WIN_SCORE ? "YOU WIN" : "CPU WINS"));
         centred(&c, 240, 119, 3, heading, white);
-        centred(&c, 240, 151, 2, scene->phase == KCT_PONGO_READY ? "TAP TO START" :
-            (scene->phase == KCT_PONGO_SERVE ? "DRAG TO MOVE" : "TAP TO REPLAY"), white);
+        centred(&c, 240, 151, 2,
+            scene->phase == KCT_PONGO_READY ? "TAP TO START" :
+                                              (scene->phase == KCT_PONGO_SERVE ? "DRAG TO MOVE" : "TAP TO REPLAY"),
+            white);
         char target[] = "FIRST TO 0";
         target[sizeof(target) - 2] = (char)('0' + KCT_PONGO_WIN_SCORE);
         centred(&c, 240, 173, 1, target, grey);
@@ -547,3 +548,5 @@ bool kct_guition_pongo_scene_render(const kct_guition_pongo_scene *scene,
 
     return true;
 }
+
+// End of file.

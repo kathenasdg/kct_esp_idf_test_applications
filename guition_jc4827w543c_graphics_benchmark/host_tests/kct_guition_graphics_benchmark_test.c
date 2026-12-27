@@ -55,12 +55,14 @@ static void check_clock(void)
 {
     kct_bench_result timed = {0};
     uint64_t t = 0;
-    while(kct_bench_record(&timed, t, t + 50000u)) t += 50000u;
+    while(kct_bench_record(&timed, t, t + 50000u))
+        t += 50000u;
     assert(timed.frames[0] == 1200 && timed.frames[1] == 2400 && timed.frames[2] == 1200);
     assert(timed.elapsed[0] + timed.elapsed[1] + timed.elapsed[2] == KCT_BENCH_DURATION_US);
     timed = (kct_bench_result){0};
     t = 0;
-    while(kct_bench_record(&timed, t, t + 71231u)) t += 71231u;
+    while(kct_bench_record(&timed, t, t + 71231u))
+        t += 71231u;
     assert(timed.frames[0] + timed.frames[1] + timed.frames[2] == KCT_BENCH_DURATION_US / 71231u);
     assert(timed.elapsed[0] + timed.elapsed[1] + timed.elapsed[2] == KCT_BENCH_DURATION_US);
 }

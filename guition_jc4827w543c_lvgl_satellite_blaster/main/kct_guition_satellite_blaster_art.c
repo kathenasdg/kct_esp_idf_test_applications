@@ -10,6 +10,7 @@
 
 #include <math.h>
 #include <string.h>
+
 #include "kct_guition_satellite_blaster_art.h"
 
 static uint16_t kct_satellite_rgb(uint32_t c)
@@ -51,9 +52,10 @@ void kct_satellite_sky(uint16_t *sky, int level)
             {
                 const unsigned rim = (unsigned)r2 * r2 / 410000u;
                 const int stripe = (y * 3 + x + dx * dx / 160) & 63;
-                c = kct_satellite_mix(stripe < 12 ? 0x171747 : 0x111136,
-                    tint, (rim * (unsigned)(245 - dy - dx / 2)) / 440u);
-                if(r2 > 9850) c = kct_satellite_mix(c, tint, 105);
+                c = kct_satellite_mix(stripe < 12 ? 0x171747 : 0x111136, tint,
+                    (rim * (unsigned)(245 - dy - dx / 2)) / 440u);
+                if(r2 > 9850)
+                    c = kct_satellite_mix(c, tint, 105);
             }
             const int ring = (dx + 3 * dy) * (dx + 3 * dy) / 5 + dx * dx / 13;
             if((r2 > 10200 || dx + 3 * dy > 0) && ring > 1040 && ring < 1580)
@@ -69,21 +71,22 @@ void kct_satellite_sky(uint16_t *sky, int level)
         seed = 1664525u * seed + 1013904223u;
         const int x = (seed >> 12) % KCT_SATELLITE_WIDTH;
         const int y = (seed >> 2) % KCT_SATELLITE_HEIGHT;
-        if((x-431)*(x-431) + (y-207)*(y-207) < 10200) continue;
+        if((x - 431) * (x - 431) + (y - 207) * (y - 207) < 10200)
+            continue;
         if(i % 31 == 0)
         {
             for(int j = -2; j <= 2; ++j)
             {
-                kct_satellite_dot(sky, x+j, y, 0x657fe2);
-                kct_satellite_dot(sky, x, y+j, 0x657fe2);
+                kct_satellite_dot(sky, x + j, y, 0x657fe2);
+                kct_satellite_dot(sky, x, y + j, 0x657fe2);
             }
         }
         kct_satellite_dot(sky, x, y, i % 5 ? 0x5865a1 : 0xfaffff);
     }
 }
 
-static void kct_satellite_sprite(uint16_t *pixels, int x, int y, float dx, float dy,
-    bool ship, int scale, uint32_t colour, unsigned tick)
+static void kct_satellite_sprite(uint16_t *pixels, int x, int y, float dx, float dy, bool ship, int scale,
+    uint32_t colour, unsigned tick)
 {
     const int extent = 18 * scale;
     for(int row = -extent; row <= extent; ++row)
@@ -97,7 +100,7 @@ static void kct_satellite_sprite(uint16_t *pixels, int x, int y, float dx, float
             uint32_t c = 0;
             if(ship)
             {
-                if(tick && u < -6 && u > -16 - (int)(tick % 3) && a < (19+u)/2)
+                if(tick && u < -6 && u > -16 - (int)(tick % 3) && a < (19 + u) / 2)
                     c = a < 2 ? 0xffef91 : 0xff507f;
                 if(u >= -10 && u <= 7 && a <= 10 && a * 2 + u <= 11 && u < a - 1)
                     c = a > 7 ? 0xff4776 : (v < 0 ? 0x83ceff : 0x4269b9);
@@ -105,29 +108,35 @@ static void kct_satellite_sprite(uint16_t *pixels, int x, int y, float dx, float
                     c = v < 1 ? 0xf1ffff : 0x86b4ef;
                 if(u >= -3 && u <= 6 && a <= 2)
                     c = a == 2 ? 0x102657 : (v == -1 ? 0xcaffff : 0x0bbadf);
-                if(u >= -10 && u <= -7 && a <= 3) c = u == -10 ? 0xffbd38 : 0x213771;
+                if(u >= -10 && u <= -7 && a <= 3)
+                    c = u == -10 ? 0xffbd38 : 0x213771;
             }
             else
             {
-                if(b <= 14 && a <= 1) c = 0xffbc56;
+                if(b <= 14 && a <= 1)
+                    c = 0xffbc56;
                 if(b >= 6 && b <= 15 && a <= 5)
                 {
-                    c = a == 5 || b == 6 || b == 15 ? 0xb0deff :
-                        ((b % 3 == 0 || a == 0) ? 0x13215b : colour);
+                    c = a == 5 || b == 6 || b == 15 ? 0xb0deff : ((b % 3 == 0 || a == 0) ? 0x13215b : colour);
                 }
-                if(b <= 4 && a <= 5) c = a == 5 || b == 4 ? 0xffad45 : 0xffedaf;
-                if(b <= 3 && a <= 3) c = 0x252550;
-                if(b <= 1 && a <= 1) c = tick % 32 < 16 ? 0xff375d : 0xffffff;
-                if(b == 0 && v < -5 && v >= -9) c = 0xf7ffff;
-                if(v == -9 && b <= 2) c = 0xff6476;
+                if(b <= 4 && a <= 5)
+                    c = a == 5 || b == 4 ? 0xffad45 : 0xffedaf;
+                if(b <= 3 && a <= 3)
+                    c = 0x252550;
+                if(b <= 1 && a <= 1)
+                    c = tick % 32 < 16 ? 0xff375d : 0xffffff;
+                if(b == 0 && v < -5 && v >= -9)
+                    c = 0xf7ffff;
+                if(v == -9 && b <= 2)
+                    c = 0xff6476;
             }
-            if(c) kct_satellite_dot(pixels, x + col, y + row, c);
+            if(c)
+                kct_satellite_dot(pixels, x + col, y + row, c);
         }
     }
 }
 
-void kct_satellite_render(uint16_t *pixels, const uint16_t *sky,
-    const kct_guition_satellite_blaster_game *game)
+void kct_satellite_render(uint16_t *pixels, const uint16_t *sky, const kct_guition_satellite_blaster_game *game)
 {
     memcpy(pixels, sky, KCT_SATELLITE_PIXELS * sizeof(*pixels));
     const uint32_t colour = kct_satellite_sectors[game->level].colour;
@@ -159,47 +168,51 @@ void kct_satellite_render(uint16_t *pixels, const uint16_t *sky,
     for(int i = 0; i < KCT_SATELLITE_TARGETS; ++i)
     {
         const kct_satellite_body s = game->satellites[i];
-        if(!s.life) continue;
+        if(!s.life)
+            continue;
         const float angle = i * 2.1f + game->tick * 0.009f;
-        kct_satellite_sprite(pixels, s.x, s.y, cosf(angle), sinf(angle), false, 1,
-            i % 2 ? 0x557dff : 0xc45eff, game->tick);
+        kct_satellite_sprite(pixels, s.x, s.y, cosf(angle), sinf(angle), false, 1, i % 2 ? 0x557dff : 0xc45eff,
+            game->tick);
     }
     for(int i = 0; i < KCT_SATELLITE_BOLTS; ++i)
     {
         const kct_satellite_body b = game->bolts[i];
-        if(!b.life) continue;
+        if(!b.life)
+            continue;
         for(int j = 0; j < 10; ++j)
         {
             const int x = (int)(b.x - b.vx * j / 350);
             const int y = (int)(b.y - b.vy * j / 350);
             kct_satellite_dot(pixels, x, y, j < 4 ? 0xffffff : 0x19edff);
-            kct_satellite_dot(pixels, x, y+1, 0x36ddff);
+            kct_satellite_dot(pixels, x, y + 1, 0x36ddff);
         }
     }
     for(int i = 0; i < KCT_SATELLITE_BURSTS; ++i)
     {
         const kct_satellite_body b = game->bursts[i];
-        if(!b.life) continue;
+        if(!b.life)
+            continue;
         for(int j = 0; j < 16; ++j)
         {
             const float r = (42 - b.life) * (0.4f + 0.18f * (j % 4));
             const int x = (int)(b.x + r * cosf(j * 2.4f));
             const int y = (int)(b.y + r * sinf(j * 2.4f));
             kct_satellite_dot(pixels, x, y, j % 2 ? 0xff547b : colour);
-            kct_satellite_dot(pixels, x+1, y, 0xffdc63);
-            if(b.life > 24) kct_satellite_dot(pixels, x, y+1, 0xffffff);
+            kct_satellite_dot(pixels, x + 1, y, 0xffdc63);
+            if(b.life > 24)
+                kct_satellite_dot(pixels, x, y + 1, 0xffffff);
         }
     }
     if(game->protection)
     {
         for(int j = 0; j < 60; ++j)
         {
-            kct_satellite_dot(pixels, game->ship.x + 19*cosf(j*0.105f),
-                game->ship.y + 19*sinf(j*0.105f), game->tick % 16 < 8 ? colour : 0xffffff);
+            kct_satellite_dot(pixels, game->ship.x + 19 * cosf(j * 0.105f), game->ship.y + 19 * sinf(j * 0.105f),
+                game->tick % 16 < 8 ? colour : 0xffffff);
         }
     }
-    kct_satellite_sprite(pixels, game->ship.x, game->ship.y, game->dx, game->dy,
-        true, 1, colour, (game->controls & KCT_SATELLITE_FORWARD) ? game->tick : 0);
+    kct_satellite_sprite(pixels, game->ship.x, game->ship.y, game->dx, game->dy, true, 1, colour,
+        (game->controls & KCT_SATELLITE_FORWARD) ? game->tick : 0);
 }
 
 // End of file.

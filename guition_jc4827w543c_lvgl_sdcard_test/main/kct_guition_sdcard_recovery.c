@@ -17,8 +17,7 @@ static void kct_guition_sdcard_interrupt_contact(kct_guition_sdcard_recovery *re
     recovery->release_seen = false;
 }
 
-void kct_guition_sdcard_touch_sample(kct_guition_sdcard_recovery *recovery,
-    bool valid, bool fresh, bool pressed)
+void kct_guition_sdcard_touch_sample(kct_guition_sdcard_recovery *recovery, bool valid, bool fresh, bool pressed)
 {
     if(!valid)
     {
@@ -73,8 +72,7 @@ bool kct_guition_sdcard_restart_required(const kct_guition_sdcard_recovery *reco
 
 bool kct_guition_sdcard_input_allowed(const kct_guition_sdcard_recovery *recovery)
 {
-    return recovery->touch_errors == 0u && recovery->draw_errors == 0u &&
-        !recovery->suppress_contact;
+    return recovery->touch_errors == 0u && recovery->draw_errors == 0u && !recovery->suppress_contact;
 }
 
 // End of file.

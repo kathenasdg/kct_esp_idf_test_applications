@@ -71,8 +71,7 @@ typedef struct
 } kct_guition_rocket_simulation;
 
 /// @brief Reset to an empty vehicle on the launch pad.
-void kct_guition_rocket_simulation_initialize(kct_guition_rocket_simulation *simulation,
-    uint64_t now_microseconds);
+void kct_guition_rocket_simulation_initialize(kct_guition_rocket_simulation *simulation, uint64_t now_microseconds);
 
 /// @brief Apply one legal control action; return false for an invalid phase.
 bool kct_guition_rocket_simulation_command(kct_guition_rocket_simulation *simulation,
@@ -80,8 +79,7 @@ bool kct_guition_rocket_simulation_command(kct_guition_rocket_simulation *simula
 
 /// @brief Advance fixed 20 ms simulated steps from a monotonic real-time clock.
 /// @note Eight times real time; stalls beyond 250 ms are intentionally discarded.
-void kct_guition_rocket_simulation_advance(kct_guition_rocket_simulation *simulation,
-    uint64_t now_microseconds);
+void kct_guition_rocket_simulation_advance(kct_guition_rocket_simulation *simulation, uint64_t now_microseconds);
 
 /// @brief Integrate exactly one fixed simulation step (also used by native tests).
 void kct_guition_rocket_simulation_step(kct_guition_rocket_simulation *simulation);

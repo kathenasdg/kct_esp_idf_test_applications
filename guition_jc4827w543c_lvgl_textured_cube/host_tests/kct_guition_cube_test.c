@@ -24,8 +24,7 @@ static void render(const uint16_t *texture, int16_t yaw, int16_t pitch)
 {
     guarded[0] = 0xa55au;
     guarded[KCT_CUBE_PIXELS + 1] = 0x5aa5u;
-    assert(kct_guition_cube_render(pixels, KCT_CUBE_PIXELS, texture,
-        KCT_CUBE_TEXTURE_PIXELS, yaw, pitch));
+    assert(kct_guition_cube_render(pixels, KCT_CUBE_PIXELS, texture, KCT_CUBE_TEXTURE_PIXELS, yaw, pitch));
     assert(guarded[0] == 0xa55au);
     assert(guarded[KCT_CUBE_PIXELS + 1] == 0x5aa5u);
     ++rendered;
@@ -33,16 +32,14 @@ static void render(const uint16_t *texture, int16_t yaw, int16_t pitch)
 
 static void test_rejected_inputs(void)
 {
-    for(size_t i = 0; i < KCT_CUBE_PIXELS + 2u; ++i) guarded[i] = 0x5a5au;
-    assert(!kct_guition_cube_render(NULL, KCT_CUBE_PIXELS, test_texture,
-        KCT_CUBE_TEXTURE_PIXELS, 0, 0));
-    assert(!kct_guition_cube_render(pixels, KCT_CUBE_PIXELS, NULL,
-        KCT_CUBE_TEXTURE_PIXELS, 0, 0));
-    assert(!kct_guition_cube_render(pixels, KCT_CUBE_PIXELS - 1u, test_texture,
-        KCT_CUBE_TEXTURE_PIXELS, 0, 0));
-    assert(!kct_guition_cube_render(pixels, KCT_CUBE_PIXELS, test_texture,
-        KCT_CUBE_TEXTURE_PIXELS - 1u, 0, 0));
-    for(size_t i = 0; i < KCT_CUBE_PIXELS + 2u; ++i) assert(guarded[i] == 0x5a5au);
+    for(size_t i = 0; i < KCT_CUBE_PIXELS + 2u; ++i)
+        guarded[i] = 0x5a5au;
+    assert(!kct_guition_cube_render(NULL, KCT_CUBE_PIXELS, test_texture, KCT_CUBE_TEXTURE_PIXELS, 0, 0));
+    assert(!kct_guition_cube_render(pixels, KCT_CUBE_PIXELS, NULL, KCT_CUBE_TEXTURE_PIXELS, 0, 0));
+    assert(!kct_guition_cube_render(pixels, KCT_CUBE_PIXELS - 1u, test_texture, KCT_CUBE_TEXTURE_PIXELS, 0, 0));
+    assert(!kct_guition_cube_render(pixels, KCT_CUBE_PIXELS, test_texture, KCT_CUBE_TEXTURE_PIXELS - 1u, 0, 0));
+    for(size_t i = 0; i < KCT_CUBE_PIXELS + 2u; ++i)
+        assert(guarded[i] == 0x5a5au);
 }
 
 /// @brief Use an asymmetric U/V encoding to detect mirrored or inverted cardinal faces.
@@ -96,7 +93,8 @@ static void check_silhouette(void)
             const uint16_t pixel = pixels[y * KCT_CUBE_SIZE + x];
             if(pixel == KCT_CUBE_BACKGROUND)
             {
-                if(inside) ended = true;
+                if(inside)
+                    ended = true;
                 continue;
             }
             assert(!ended);
@@ -134,8 +132,8 @@ int main(void)
     assert(kct_guition_cube_texture[0] == 0u);
     size_t gold = 0;
     for(size_t i = 0; i < KCT_CUBE_PIXELS; ++i)
-        if((pixels[i] >> 11u) > 8u && ((pixels[i] >> 5u) & 63u) > 14u &&
-            (pixels[i] & 31u) < 7u) ++gold;
+        if((pixels[i] >> 11u) > 8u && ((pixels[i] >> 5u) & 63u) > 14u && (pixels[i] & 31u) < 7u)
+            ++gold;
     assert(gold > 1000u);
     printf("PASS: %u renders, six cardinal faces, full-angle sweep, bounds and texture.\n", rendered);
     return 0;
