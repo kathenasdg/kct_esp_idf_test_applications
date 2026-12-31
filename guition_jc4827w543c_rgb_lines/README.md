@@ -33,7 +33,7 @@ device session without LVGL.
 ## Requirements
 
 - ESP-IDF 6.1.1 development environment.
-- Compatible KCT Framework Core Components and Guition board profiles.
+- Compatible KCT Framework Core Components and Guition device profile.
 - Guition JC4827W543C and a USB connection for flashing.
 
 Keep both repositories in the same parent directory using their normal checkout names:

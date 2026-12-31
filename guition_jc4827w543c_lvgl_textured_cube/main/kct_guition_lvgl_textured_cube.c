@@ -57,12 +57,13 @@ static esp_err_t kct_validate_profile(void)
     esp_err_t result = kct_display_with_mcu_devices_get_build_configuration(&configuration);
     if(result != ESP_OK)
         return result;
+    const kct_device_configuration_active_profiles profiles = kct_device_configuration_get_profiles();
     if(configuration.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
         configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
         configuration.panel_width_pixels != SCREEN_WIDTH || configuration.panel_height_pixels != SCREEN_HEIGHT ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO ||
-        kct_device_configuration_check_active_peripherals(kct_device_configuration_get_profiles(), false, false, false,
-            NULL) != KCT_DEVICE_CONFIGURATION_VALID)
+        kct_device_configuration_check_active_peripherals(&profiles, false, false, false, NULL) !=
+            KCT_DEVICE_CONFIGURATION_VALID)
     {
         return ESP_ERR_INVALID_STATE;
     }

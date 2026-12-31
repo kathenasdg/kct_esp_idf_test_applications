@@ -76,16 +76,16 @@ static kct_guition_sdcard_command button_commands[] =
 /// @brief Check the selected board, display, touch and SD-card wiring before hardware startup.
 static esp_err_t kct_guition_sdcard_validate_profile(void)
 {
-    const kct_device_configuration_active_profiles *profiles = kct_device_configuration_get_profiles();
+    const kct_device_configuration_active_profiles profiles = kct_device_configuration_get_profiles();
     const kct_device_configuration_identity display_identity = kct_device_configuration_get_display_identity();
     const kct_device_configuration_identity mcu_identity = kct_device_configuration_get_mcu_board_identity();
 
-    if(profiles == NULL || profiles->display == NULL || profiles->mcu_board == NULL ||
+    if(profiles.display == NULL || profiles.mcu_board == NULL ||
         display_identity.device_id == NULL || mcu_identity.device_id == NULL ||
         strcmp(display_identity.device_id, "guition_jc4827w543c") != 0 ||
-        strcmp(mcu_identity.device_id, "guition_jc4827w543c") != 0 || profiles->display->display_qspi_host != 1u ||
-        profiles->mcu_board->sd_card_spi_host != KCT_MCU_DEVELOPMENT_DEVICES_SD_CARD_SPI_HOST_SPI3 ||
-        kct_device_configuration_check_active_peripherals(profiles, true, false, false, NULL) !=
+        strcmp(mcu_identity.device_id, "guition_jc4827w543c") != 0 || profiles.display->display_qspi_host != 1u ||
+        profiles.mcu_board->sd_card_spi_host != KCT_MCU_DEVELOPMENT_DEVICES_SD_CARD_SPI_HOST_SPI3 ||
+        kct_device_configuration_check_active_peripherals(&profiles, true, false, false, NULL) !=
             KCT_DEVICE_CONFIGURATION_VALID)
     {
         return ESP_ERR_INVALID_STATE;

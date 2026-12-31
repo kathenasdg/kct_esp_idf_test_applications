@@ -32,10 +32,10 @@ sprite load.
 ## Requirements
 
 - ESP-IDF 6.1.1 development environment.
-- Compatible KCT Framework Core Components and Guition board profiles.
+- Compatible KCT Framework Core Components and Guition device profile.
 - Guition JC4827W543C and a USB connection for flashing.
 - Core components providing the LVGL system (managed LVGL ^9.6.0), device session, timers and
-  Guition board profiles. The ESP-IDF Component Manager fetches managed dependencies on the first
+  Guition device profile. The ESP-IDF Component Manager fetches managed dependencies on the first
   build.
 
 The optional SD card is not mounted.

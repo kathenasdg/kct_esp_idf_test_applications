@@ -48,13 +48,14 @@ static esp_err_t kct_guition_colour_card_validate_profile(void)
         return result;
     }
 
+    const kct_device_configuration_active_profiles profiles = kct_device_configuration_get_profiles();
     if(configuration.controller != KCT_DISPLAY_WITH_MCU_DEVICES_CONTROLLER_NV3041A ||
         configuration.bus != KCT_DISPLAY_WITH_MCU_DEVICES_BUS_QSPI ||
         configuration.panel_width_pixels != KCT_COLOUR_CARD_WIDTH ||
         configuration.panel_height_pixels != KCT_COLOUR_CARD_HEIGHT ||
         configuration.rotation != KCT_DISPLAY_WITH_MCU_DEVICES_ROTATION_ZERO ||
-        kct_device_configuration_check_active_peripherals(kct_device_configuration_get_profiles(), false, false, false,
-            NULL) != KCT_DEVICE_CONFIGURATION_VALID)
+        kct_device_configuration_check_active_peripherals(&profiles, false, false, false, NULL) !=
+            KCT_DEVICE_CONFIGURATION_VALID)
     {
         return ESP_ERR_INVALID_STATE;
     }

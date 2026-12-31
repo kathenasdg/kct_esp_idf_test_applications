@@ -34,7 +34,7 @@ effects, and I2S audio.
 ## Requirements
 
 - ESP-IDF 6.1.1 development environment.
-- Compatible KCT Framework Core Components and Guition board profiles.
+- Compatible KCT Framework Core Components and Guition device profile.
 - Guition JC4827W543C and a USB connection for flashing.
 - Core LVGL system and its managed LVGL dependency.
 

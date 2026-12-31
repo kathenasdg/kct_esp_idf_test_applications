@@ -34,7 +34,7 @@ recovery through repeated safe card removal and reinsertion.
 ## Requirements
 
 - ESP-IDF 6.1.1 development environment.
-- Compatible KCT Framework Core Components and Guition board profiles.
+- Compatible KCT Framework Core Components and Guition device profile.
 - Guition JC4827W543C and a USB connection for flashing.
 - Core components providing the SD-card text facade, active-peripheral pin-claim check and GT911
   fresh-report API.

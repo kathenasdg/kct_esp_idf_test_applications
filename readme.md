@@ -12,6 +12,14 @@ Applications here are not intended to be production grade, just testers and for 
 educational purposes. File bugs against the applications by all means, as we do wish them to be
 of the highest quality for developers, hobbyists and the curious user.
 
+## Device profile
+
+All applications use [the Guition configuration](cmake/kct_guition_device_profile.cmake) to set
+`KCT_DEVICE_PROFILE` to `guition_jc4827w543c` before ESP-IDF loads the components. Use a sibling
+`kct_esp_idf_core_components` checkout with `kct_device_configuration/devices/guition_jc4827w543c.yaml`.
+When upgrading, rerun the application build script to reconfigure the selected build directory.
+The shared configuration clears the old display and MCU profile cache entries automatically.
+
 ## Test applications
 
 Each application has a README covering purpose, hardware, requirements, build profiles, operation,

@@ -33,7 +33,7 @@ accounting.
 ## Requirements
 
 - ESP-IDF 6.1.1 development environment.
-- Compatible KCT Framework Core Components and Guition board profiles.
+- Compatible KCT Framework Core Components and Guition device profile.
 - Guition JC4827W543C and a USB connection for flashing.
 - Core LVGL system and its managed LVGL dependency.
 
@@ -129,7 +129,7 @@ performance. Run the hardware checklist separately.
   build profile.
 - **Blank or incorrect display:** inspect the serial monitor and confirm the board profile, panel
   controller and power supply.
-- **Touch or widget issues:** verify the GT911 and display profiles and examine the serial log.
+- **Touch or widget issues:** check GT911 and display settings in the Guition profile and review the serial log.
 
 ## Licence
 

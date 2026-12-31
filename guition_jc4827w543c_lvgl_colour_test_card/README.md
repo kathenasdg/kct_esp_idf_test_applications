@@ -41,7 +41,7 @@ Framework version appears in the top-right corner.
 ## Requirements
 
 - ESP-IDF 6.1.1 development environment.
-- Compatible KCT Framework Core Components and Guition board profiles.
+- Compatible KCT Framework Core Components and Guition device profile.
 - Guition JC4827W543C and a USB connection for flashing.
 - Core components with the macro-free `kct_framework_version` component
   (`kct_framework_version_format_name(char *, size_t)`). Apply the matching core version patch first if

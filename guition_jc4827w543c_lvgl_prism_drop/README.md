@@ -156,7 +156,7 @@ ESP-IDF compilation, physical display or touch controller.
 
 ## Troubleshooting
 
-- **Blank display:** inspect the serial monitor, verify board/panel profiles and confirm the core
+- **Blank display:** inspect the serial monitor, verify Guition device profile and confirm the core
   LVGL component is installed.
 - **Missing fresh-report API:** update the core touch component to the version used by the SD-card
   recovery application.
